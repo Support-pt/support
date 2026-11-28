@@ -474,6 +474,7 @@
       for (const r of recs) { r.pubAt = r.updated; await S.userLib.put(r); }
       store.set(DEL_KEY, pendingDeletes().map(d => (dels.includes(d.id) ? { id: d.id, pub: true } : d)));
       store.set('support.lastPublish', Date.now());
+      store.set('support.lastPublishError', '');
       await reloadLibrary();
       busy(false);
       if (res.skippedVideos.length) {
@@ -487,6 +488,7 @@
     } catch (e) {
       console.error(e);
       busy(false);
+      store.set('support.lastPublishError', (e && e.message ? e.message : String(e)) + ' · ' + new Date().toLocaleString('ar'));
       const st = e && e.status;
       toast(st === 401 ? 'مفتاح GitHub منتهي أو غلط. افتح «نشر على الموقع» وحط مفتاح جديد'
         : st === 403 || st === 404 ? 'المفتاح ما إله صلاحية على المستودع. شوف خطوات المفتاح'
@@ -525,6 +527,7 @@
       (names ? '<p style="margin-top:0">في ' + (pend.length + dels.length) + ' تغييرات على هاد الجهاز لسا مش على الموقع:</p><ul class="steps-ol">' + names + '</ul>'
         : '<p style="margin-top:0">كل تمارينك منشورة على الموقع ✓ وبتطلع بكل الأجهزة.</p>') +
       '<p class="note-muted">مربوط مع <span class="en">' + esc(r.owner + '/' + r.repo) + '</span>. لما تحفظ تمرين، بينشر تلقائياً. بعد النشر الموقع بيتحدث خلال دقيقة أو دقيقتين.</p>' +
+      (store.get('support.lastPublishError', '') && names ? '<p class="note-muted en" style="direction:ltr;text-align:left">' + esc(store.get('support.lastPublishError', '')) + '</p>' : '') +
       '<button type="button" class="linkish" data-gh-forget>تغيير أو شيل المفتاح من هاد الجهاز</button></div>';
     modal.open('نشر على الموقع', body,
       '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>' +
