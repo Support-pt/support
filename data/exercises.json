@@ -1,38 +1,74 @@
 {
-  "_note": "تمارين ثابتة على الموقع (اختياري). التمارين بتنضاف عادة من داخل البرنامج بزر «تمرين جديد». شوف README.",
-  "joints": {
-    "neck": {
-      "ar": "الرقبة",
-      "en": "Neck"
-    },
-    "shoulder": {
-      "ar": "الكتف",
-      "en": "Shoulder"
-    },
-    "elbow": {
-      "ar": "الكوع",
-      "en": "Elbow"
-    },
-    "wrist": {
-      "ar": "الرسغ",
-      "en": "Wrist & Hand"
-    },
-    "lowback": {
-      "ar": "أسفل الظهر",
-      "en": "Lower Back"
-    },
-    "pelvis": {
-      "ar": "الحوض",
-      "en": "Hip & Pelvis"
-    },
-    "knee": {
-      "ar": "الركبة",
-      "en": "Knee"
-    },
-    "ankle": {
-      "ar": "الكاحل",
-      "en": "Ankle & Foot"
-    }
+ "_note": "هاد الملف بيكتبه التطبيق لما تضغط «نشر على الموقع». الأفضل ما تعدله باليد.",
+ "joints": {
+  "neck": {
+   "ar": "الرقبة",
+   "en": "Neck"
   },
-  "exercises": []
+  "shoulder": {
+   "ar": "الكتف",
+   "en": "Shoulder"
+  },
+  "elbow": {
+   "ar": "الكوع",
+   "en": "Elbow"
+  },
+  "wrist": {
+   "ar": "الرسغ",
+   "en": "Wrist & Hand"
+  },
+  "lowback": {
+   "ar": "أسفل الظهر",
+   "en": "Lower Back"
+  },
+  "pelvis": {
+   "ar": "الحوض",
+   "en": "Hip & Pelvis"
+  },
+  "knee": {
+   "ar": "الركبة",
+   "en": "Knee"
+  },
+  "ankle": {
+   "ar": "الكاحل",
+   "en": "Ankle & Foot"
+  }
+ },
+ "exercises": [
+  {
+   "id": "c-mx0g22qcy066",
+   "joint": "lowback",
+   "name_ar": "الجسر",
+   "name_en": "",
+   "steps_ar": [],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "updated": 1795872397908,
+   "video": ""
+  },
+  {
+   "id": "c-mx0g4oil9e35",
+   "joint": "lowback",
+   "name_ar": "مكنزي",
+   "name_en": "",
+   "steps_ar": [],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "updated": 1795872519453,
+   "video": ""
+  }
+ ],
+ "_updated": "2026-11-28T13:34:27.884Z"
 }
