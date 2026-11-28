@@ -223,49 +223,112 @@
     return lines;
   }
 
-  /** PNG data-URL placeholder for an exercise (until the clinic photo is added). */
-  function placeholder(ex) {
-    if (phCache[ex.id]) return phCache[ex.id];
+  /*
+   * Exercise cover: one designed picture per joint, in the style of the center's posts
+   * (light background, the body with the worked area glowing, teal fade at the bottom, a green pill with
+   * the area's name and the logo). Used for cards, the patient page (as the video's poster) and the PDF.
+   * The exercise's own video is shown when the exercise is opened.
+   */
+  const JOINT_AR = { neck: 'الرقبة', shoulder: 'الكتف', elbow: 'الكوع', wrist: 'الرسغ واليد', lowback: 'أسفل الظهر', pelvis: 'الحوض', knee: 'الركبة', ankle: 'الكاحل' };
+  const coverCache = {};
+  const LOGO_IMG = new Image();
+  LOGO_IMG.src = 'assets/logo-mark.png';
+  const logoReady = new Promise(res => {
+    if (LOGO_IMG.complete && LOGO_IMG.naturalWidth) res();
+    LOGO_IMG.onload = () => res(); LOGO_IMG.onerror = () => res();
+  });
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawCover(joint) {
     const W = 800, H = 600;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    const colors = JOINT_COLORS[ex.joint] || JOINT_COLORS.knee;
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
+    // background
+    let g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#F7FBFB'); g.addColorStop(1, '#D9ECEC');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(W * 0.62, H * 0.42, 20, W * 0.62, H * 0.42, 420);
+    g.addColorStop(0, 'rgba(91,179,107,0.22)'); g.addColorStop(1, 'rgba(91,179,107,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // soft decorative circles
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.beginPath(); ctx.arc(W * 0.12, H * 0.95, 260, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(W * 0.95, H * 0.05, 180, 0, Math.PI * 2); ctx.fill();
+    // body, zoomed on the worked area
+    const j = FIGURE.joints[joint] || FIGURE.joints.knee;
+    const zoom = joint === 'neck' ? 2.3 : joint === 'wrist' ? 1.6 : 1.85;
+    const cx = W * 0.6, cy = H * 0.44;
+    const back = joint === 'lowback';
+    ctx.save();
+    ctx.translate(cx - j.x * zoom, cy - j.y * zoom);
+    ctx.scale(zoom, zoom);
+    ctx.shadowColor = 'rgba(31,95,92,0.25)'; ctx.shadowBlur = 18;
+    g = ctx.createLinearGradient(0, 0, FIGURE.w, 0);
+    g.addColorStop(0, '#E4F1F2'); g.addColorStop(0.5, '#FFFFFF'); g.addColorStop(1, '#E4F1F2');
+    ctx.fillStyle = g;
+    ctx.fill(new Path2D(FIGURE.body));
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(46,134,160,0.55)'; ctx.lineWidth = 1.6;
+    ctx.stroke(new Path2D(FIGURE.body));
+    ctx.strokeStyle = 'rgba(46,134,160,0.28)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    (back ? FIGURE.details.back : FIGURE.details.front).forEach(d => ctx.stroke(new Path2D(d)));
+    if (back || joint === 'neck') { // spine dots, like the logo
+      ctx.fillStyle = 'rgba(62,155,79,0.65)';
+      for (let y = FIGURE.spine.y1 + 6; y < FIGURE.spine.y2; y += 13) { ctx.beginPath(); ctx.arc(FIGURE.spine.x, y, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
 
-    drawFigure(ctx, ex.joint, W - 330, 40, 0.9, colors);
+    // glow on the worked area
+    const gx = cx, gy = cy;
+    g = ctx.createRadialGradient(gx, gy, 4, gx, gy, 120);
+    g.addColorStop(0, 'rgba(255,214,120,0.95)'); g.addColorStop(0.25, 'rgba(255,128,64,0.75)');
+    g.addColorStop(0.6, 'rgba(240,90,60,0.22)'); g.addColorStop(1, 'rgba(240,90,60,0)');
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 46);
+    g.addColorStop(0, 'rgba(255,240,200,0.9)'); g.addColorStop(1, 'rgba(255,200,140,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 46, 0, Math.PI * 2); ctx.fill();
 
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'right';
+    // top-left white fade + logo
+    g = ctx.createLinearGradient(0, 0, 0, H * 0.32);
+    g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.32);
+    if (LOGO_IMG.complete && LOGO_IMG.naturalWidth) {
+      const lh = 118, lw = lh * LOGO_IMG.naturalWidth / LOGO_IMG.naturalHeight;
+      ctx.drawImage(LOGO_IMG, 34, 26, lw, lh);
+    }
+
+    // bottom teal fade + pill
+    g = ctx.createLinearGradient(0, H, 0, H * 0.58);
+    g.addColorStop(0, 'rgba(31,95,92,0.95)'); g.addColorStop(0.45, 'rgba(42,111,106,0.55)'); g.addColorStop(1, 'rgba(42,111,106,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.58, W, H * 0.42);
+    const label = 'تمارين ' + (JOINT_AR[joint] || '');
+    ctx.font = '800 50px Tajawal, sans-serif';
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(label).width;
+    const pw = tw + 84, ph = 86, px = W - 40 - pw, py = H - 40 - ph;
+    ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#6BB38A'; roundRect(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+    ctx.shadowColor = 'transparent';
     ctx.fillStyle = '#fff';
-    ctx.font = '800 54px Tajawal, sans-serif';
-    const lines = wrapLines(ctx, ex.name_ar, 430).slice(0, 3);
-    let y = H / 2 - (lines.length - 1) * 34 - 20;
-    lines.forEach(l => { ctx.fillText(l, W - 340, y); y += 68; });
-    ctx.direction = 'ltr';
-    ctx.textAlign = 'right';
-    ctx.font = '500 30px Tajawal, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.fillText(ex.name_en, W - 340, y + 2);
-
-    ctx.direction = 'rtl';
-    ctx.font = '500 24px Tajawal, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.fillText('صورة توضيحية', W - 40, H - 34);
-
-    phCache[ex.id] = c.toDataURL('image/png');
-    return phCache[ex.id];
+    ctx.fillText(label, px + pw / 2, py + ph / 2 + 3);
+    return c.toDataURL('image/jpeg', 0.9);
   }
-
-  /* Resolve the real image if it exists, otherwise the placeholder. */
-  const imgState = {}; // src -> 'ok' | 'fail' | Promise
+  /** Cover picture (data URL) for an exercise. Synchronous; may be redrawn once the font and logo are ready. */
+  function placeholder(ex) {
+    const j = (ex && ex.joint) || 'knee';
+    return coverCache[j] || drawCover(j);
+  }
+  /** The final cover, after the Arabic font and the logo have loaded. */
+  function resolveImage(ex) {
+    const j = (ex && ex.joint) || 'knee';
+    if (coverCache[j]) return Promise.resolve(coverCache[j]);
+    const fonts = document.fonts ? document.fonts.load('800 50px Tajawal', 'تمارين').catch(() => {}) : Promise.resolve();
+    return Promise.all([fonts, logoReady]).then(() => (coverCache[j] = coverCache[j] || drawCover(j)));
+  }
+  const imgState = {}; // kept for imageExists()
   function imageExists(src) {
     if (!src) return Promise.resolve(false);
     if (imgState[src] === 'ok') return Promise.resolve(true);
@@ -280,16 +343,14 @@
     imgState[src] = p;
     return p;
   }
-  function resolveImage(ex) {
-    return imageExists(ex.image).then(ok => (ok ? ex.image : placeholder(ex)));
-  }
-  /** Fill every <img data-ex="id"> inside root with its real image or the placeholder. */
+  /** Fill every <img data-ex="id"> with the joint cover, and use it as the poster of <video data-ex="id">. */
   function hydrateImages(root, byId) {
-    root.querySelectorAll('img[data-ex]').forEach(img => {
-      const ex = byId[img.dataset.ex];
+    root.querySelectorAll('img[data-ex], video[data-ex]').forEach(el => {
+      const ex = byId[el.dataset.ex];
       if (!ex) return;
-      if (imgState[ex.image] !== 'ok') img.src = placeholder(ex);
-      resolveImage(ex).then(src => { if (img.getAttribute('src') !== src) img.src = src; });
+      const set = src => { if (el.tagName === 'IMG') { if (el.getAttribute('src') !== src) el.src = src; } else el.poster = src; };
+      set(placeholder(ex));
+      resolveImage(ex).then(set);
     });
   }
 
@@ -418,7 +479,7 @@
         '?rel=0&modestbranding=1&playsinline=1" title="' + esc(ex.name_ar) +
         '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
     }
-    return '<div class="video-wrap"><video controls playsinline preload="metadata"' +
+    return '<div class="video-wrap"><video controls playsinline preload="none" data-ex="' + esc(ex.id) + '"' +
       (posterSrc ? ' poster="' + esc(posterSrc) + '"' : '') + ' src="' + esc(ex.video) + '"></video></div>';
   }
 
