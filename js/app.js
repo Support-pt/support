@@ -1613,6 +1613,23 @@
         console.warn(e); busy(false);
         toast('الرابط ما رد صح. تأكد إنه Who has access = Anyone وجرّب مرة ثانية', 5000); return;
       }
+      // Round trip: log a test open the same way the patient page does, then read it back.
+      busy(true, 'جاري تجربة التسجيل…');
+      let wrote = false;
+      try {
+        const code = 'test-' + Math.random().toString(36).slice(2, 8);
+        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: code, d: 'test' }) });
+        for (let i = 0; i < 3 && !wrote; i++) {
+          await new Promise(r => setTimeout(r, 1200));
+          const j = await (await fetch(url + '?codes=' + code, { cache: 'no-store' })).json();
+          wrote = !!(j && j.visits && j.visits[code] && j.visits[code].length);
+        }
+      } catch (e) { console.warn(e); }
+      if (!wrote) {
+        busy(false);
+        toast('الرابط بيقرأ بس ما بيسجّل. بـ Apps Script اعمل Deploy ← New deployment من جديد (Execute as = Me، Who has access = Anyone) وحط الرابط الجديد', 9000);
+        return;
+      }
     }
     store.set(TRK_KEY, { url });
     if (!canPublish()) { busy(false); modal.close(); toast('انحفظ ✓ الروابط الجديدة اللي تبعتها من هون رح تسجّل مين فتحها', 5000); return; }
