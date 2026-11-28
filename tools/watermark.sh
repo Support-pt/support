@@ -101,7 +101,7 @@ for f in "${files[@]}"; do
   LW=$(awk -v w="$OW" -v r="$LOGO_RATIO" 'BEGIN{printf "%d", w*r/2*2}')
   M=$(( OW * 3 / 100 ))
   # video: scale -> bottom bar + text ; logo: scale + opacity ; overlay top-right
-  FILTER="[0:v]scale=${OW}:-2:flags=lanczos,setsar=1,format=yuv420p,drawbox=x=0:y=ih-ih*0.075:w=iw:h=ih*0.075:color=black@0.38:t=fill,drawtext=${FONT_OPT}text='${TEXT}':fontcolor=white:fontsize=h*0.032:x=(w-text_w)/2:y=h-h*0.0375-text_h/2[v];[1:v]scale=${LW}:-1,format=rgba,colorchannelmixer=aa=${OPACITY}[lg];[v][lg]overlay=x=W-w-${M}:y=${M}:eof_action=repeat:format=auto[out]"
+  FILTER="[0:v]scale=${OW}:-2:flags=lanczos,setsar=1,format=yuv420p,drawbox=x=0:y=ih-ih*0.075:w=iw:h=ih*0.075:color=black@0.38:t=fill,drawtext=${FONT_OPT}text='${TEXT}':fontcolor=white:fontsize='min(h*0.032\,w*0.045)':x=(w-text_w)/2:y=h-h*0.0375-text_h/2[v];[1:v]scale=${LW}:-1,format=rgba,colorchannelmixer=aa=${OPACITY}[lg];[v][lg]overlay=x=W-w-${M}:y=${M}:eof_action=repeat:format=auto[out]"
   if ffmpeg -hide_banner -loglevel error -y \
       -i "$f" -i "$LOGO" \
       -filter_complex "$FILTER" -map "[out]" -map "0:a?" \

@@ -68,6 +68,24 @@
    },
    "updated": 1795872519453,
    "video": ""
+  },
+  {
+   "id": "neck-cervical-strength",
+   "joint": "neck",
+   "name_ar": "تقوية عضلات الفقرات العنقية",
+   "name_en": "",
+   "steps_ar": [],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795873878322,
+   "image": "assets/images/neck-cervical-strength.jpg?v=b8acb9e4",
+   "video": "assets/videos/neck-cervical-strength.mp4?v=177ac47d"
   }
  ],
  "_updated": "2026-11-28T13:34:27.884Z"
