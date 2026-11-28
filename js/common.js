@@ -3,6 +3,7 @@
   'use strict';
 
   const CFG = window.SUPPORT_CONFIG || {};
+  const T = s => (window.I18N ? window.I18N.T(s) : s);
 
   const JOINT_ORDER = ['neck', 'shoulder', 'elbow', 'wrist', 'lowback', 'pelvis', 'knee', 'ankle'];
 
@@ -151,6 +152,16 @@
 
   /** Returns the list of detail phrases for an exercise's settings. */
   function detailParts(s) {
+    const I = window.I18N;
+    if (I && I.isEn()) {
+      const en = [];
+      en.push((Number(s.sets) || 0) + (Number(s.sets) === 1 ? ' set' : ' sets') + ' × ' + (Number(s.reps) || 0) + (Number(s.reps) === 1 ? ' rep' : ' reps'));
+      if (Number(s.hold) > 0) en.push('hold ' + s.hold + 's');
+      if (Number(s.rest) > 0) en.push('rest ' + s.rest + 's');
+      if (Number(s.perDay) > 0) en.push(Number(s.perDay) === 1 ? 'once a day' : Number(s.perDay) === 2 ? 'twice a day' : s.perDay + '× a day');
+      if (SIDES[s.side]) en.push(I.T(SIDES[s.side]));
+      return en;
+    }
     const parts = [];
     parts.push(counted(s.sets, 'جولة وحدة', 'جولتين', 'جولات', 'جولة') + ' × ' +
       counted(s.reps, 'تكرار واحد', 'تكرارين', 'تكرارات', 'تكرار'));
@@ -472,7 +483,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t === 'dark' ? '#14242A' : '#2E86A0');
     document.querySelectorAll('[data-theme-toggle]').forEach(b => {
-      b.setAttribute('aria-label', t === 'dark' ? 'الوضع الصباحي' : 'الوضع الليلي');
+      b.setAttribute('aria-label', T(t === 'dark' ? 'الوضع الصباحي' : 'الوضع الليلي'));
       b.title = b.getAttribute('aria-label');
     });
   }
@@ -532,6 +543,7 @@
   };
 
   window.S = {
+    T, LANG: window.I18N ? window.I18N.lang : 'ar',
     CFG, JOINT_ORDER, JOINT_COLORS, SIDES, SIDE_OPTIONS, FIGURE,
     esc, counted, detailParts, todayISO, formatDate,
     loadLibrary, placeholder, resolveImage, imageExists, hydrateImages,

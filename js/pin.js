@@ -30,7 +30,7 @@
 
   async function check() {
     if (!window.crypto || !crypto.subtle) {
-      err.textContent = 'افتح الموقع من رابط https عشان يشتغل الرمز.';
+      err.textContent = S.T('افتح الموقع من رابط https عشان يشتغل الرمز.');
       return;
     }
     const h = await sha256(pin);
@@ -40,7 +40,7 @@
       document.documentElement.style.overflow = '';
     } else {
       dots.classList.add('err');
-      err.textContent = 'الرمز غلط، جرّب مرة ثانية';
+      err.textContent = S.T('الرمز غلط، جرّب مرة ثانية');
       setTimeout(() => { dots.classList.remove('err'); pin = ''; draw(); }, 450);
     }
   }

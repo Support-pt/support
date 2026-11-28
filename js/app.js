@@ -1,6 +1,7 @@
 /* Therapist app: body chart, exercise library, program builder, sending. */
 (function () {
   'use strict';
+  const T = S.T;
   const { esc, FIGURE, JOINT_ORDER, SIDE_OPTIONS, detailParts, toast, store } = S;
 
   const $ = sel => document.querySelector(sel);
@@ -17,6 +18,8 @@
     selected: [],
     guides: [],
     patient: { name: '', date: '', phone: '', note: '' },
+    patientId: null,
+    programId: null,
     view: 'front'
   }, store.get(DRAFT_KEY, {}));
   if (!state.patient) state.patient = { name: '', date: '', phone: '', note: '' };
@@ -26,7 +29,11 @@
   let panelMode = { type: 'all' };
   let searchQ = '';
 
-  function save() { store.set(DRAFT_KEY, state); }
+  function save() { syncToFile(); store.set(DRAFT_KEY, state); }
+  const EN = S.LANG === 'en';
+  const exName = ex => (EN && ex.name_en) || ex.name_ar;
+  const exAlt = ex => (EN && ex.name_en ? ex.name_ar : ex.name_en) || '';
+  const jName = j => (LIB && LIB.joints[j] ? (EN ? LIB.joints[j].en : LIB.joints[j].ar) : j);
   function isSelected(id) { return state.selected.some(s => s.id === id); }
 
   /* ======================= Layers + Android back button ======================= */
@@ -88,7 +95,7 @@
     let html = figureSVG(state.view);
     JOINT_ORDER.forEach(j => {
       const p = FIGURE.joints[j];
-      const name = LIB ? LIB.joints[j].ar : j;
+      const name = jName(j);
       const cls = (activeJ === j ? ' active' : '') + (counts[j] ? ' has' : '');
       html += '<button type="button" class="joint-dot' + cls + '" data-joint="' + j + '" style="left:' + pct(p.x, FIGURE.w) +
         ';top:' + pct(p.y, FIGURE.h) + '" aria-label="' + esc(name) + '"></button>';
@@ -120,34 +127,34 @@
   function cardHTML(ex) {
     const on = isSelected(ex.id);
     return '<article class="ex-card' + (on ? ' selected' : '') + '" data-id="' + ex.id + '">' +
-      '<button type="button" class="ex-thumb" data-act="detail" aria-label="عرض التفاصيل"><img data-ex="' + ex.id + '" alt="" loading="lazy"></button>' +
+      T('<button type="button" class="ex-thumb" data-act="detail" aria-label="عرض التفاصيل"><img data-ex="') + ex.id + '" alt="" loading="lazy"></button>' +
       '<div class="ex-info">' +
-      '<div class="ex-name">' + esc(ex.name_ar) + (ex.draft ? '<span class="badge-draft">مسودة</span>' : '') + (ex.video ? '<span class="badge-video">' + icon('play') + 'فيديو</span>' : '') + '</div>' +
-      '<div class="ex-en">' + esc(ex.name_en) + '</div>' +
+      '<div class="ex-name">' + esc(exName(ex)) + (ex.draft ? T('<span class="badge-draft">مسودة</span>') : '') + (ex.video ? '<span class="badge-video">' + icon('play') + T('فيديو</span>') : '') + '</div>' +
+      '<div class="ex-en">' + esc(exAlt(ex)) + '</div>' +
       '<div class="ex-actions">' +
-      '<button type="button" class="btn btn-ghost" data-act="detail">' + icon('eye') + 'التفاصيل</button>' +
+      '<button type="button" class="btn btn-ghost" data-act="detail">' + icon('eye') + T('التفاصيل</button>') +
       '<button type="button" class="btn btn-soft add-btn' + (on ? ' on' : '') + '" data-act="add" aria-pressed="' + on + '">' +
-      (on ? icon('check') + 'مضاف' : icon('plus') + 'إضافة') + '</button>' +
+      (on ? icon('check') + T('مضاف') : icon('plus') + T('إضافة')) + '</button>' +
       '</div></div></article>';
   }
 
   function countText(n) {
-    return n === 0 ? 'ما في تمارين' : n === 1 ? 'تمرين واحد' : n === 2 ? 'تمرينين' : n + (n <= 10 ? ' تمارين' : ' تمرين');
+    return n === 0 ? T('ما في تمارين') : n === 1 ? T('تمرين واحد') : n === 2 ? T('تمرينين') : n + (n <= 10 ? T(' تمارين') : T(' تمرين'));
   }
   function addTile(j) {
     return '<button type="button" class="add-tile" data-new-ex="' + (j || '') + '">' + icon('plus') +
-      (j ? 'إضافة تمرين جديد لـ' + esc(LIB.joints[j].ar) : 'إضافة تمرين جديد') + '</button>';
+      (j ? T('إضافة تمرين جديد لـ') + esc(jName(j)) : T('إضافة تمرين جديد')) + '</button>';
   }
   function emptyJoint(j) {
     return '<div class="empty">' + icon('body') + '<strong>' +
-      (j ? 'لسا ما في تمارين لـ' + esc(LIB.joints[j].ar) : 'لسا ما ضفت تمارين') + '</strong>' +
-      'ضيف تمارينك بأسمائك، واختار صورة أو فيديو من جهازك.' +
+      (j ? T('لسا ما في تمارين لـ') + esc(jName(j)) : T('لسا ما ضفت تمارين')) + '</strong>' +
+      T('ضيف تمارينك بأسمائك، واختار صورة أو فيديو من جهازك.') +
       '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-new-ex="' + (j || '') + '">' +
-      icon('plus') + 'إضافة تمرين</button></div></div>';
+      icon('plus') + T('إضافة تمرين</button></div></div>');
   }
 
   function groupHTML(joint, list) {
-    return '<div class="group-title"><span class="dot"></span>' + esc(LIB.joints[joint].ar) +
+    return '<div class="group-title"><span class="dot"></span>' + esc(jName(joint)) +
       ' <span class="n">(' + list.length + ')</span></div><div class="ex-list">' + list.map(cardHTML).join('') + '</div>';
   }
 
@@ -157,23 +164,23 @@
     let title = '', sub = '', html = '';
     if (searchQ) {
       const res = LIB.exercises.filter(e => matches(e, searchQ));
-      title = 'نتائج البحث';
-      sub = res.length ? res.length + ' تمرين يطابق «' + searchQ + '»' : '';
+      title = T('نتائج البحث');
+      sub = res.length ? res.length + T(' تمرين يطابق «') + searchQ + '»' : '';
       if (!res.length) {
-        html = '<div class="empty">' + icon('search') + '<strong>ما لقينا تمرين بهالاسم</strong>جرّب كلمة ثانية، أو بالإنجليزي.</div>';
+        html = '<div class="empty">' + icon('search') + T('<strong>ما لقينا تمرين بهالاسم</strong>جرّب كلمة ثانية، أو بالإنجليزي.</div>');
       } else {
         JOINT_ORDER.forEach(j => { const l = res.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
       }
     } else if (panelMode.type === 'joint') {
       const j = panelMode.joint;
       const list = LIB.exercises.filter(e => e.joint === j);
-      title = 'تمارين ' + LIB.joints[j].ar;
+      title = T('تمارين ') + jName(j);
       sub = countText(list.length) + ' · ' + LIB.joints[j].en;
       html = list.length ? '<div class="ex-list">' + list.map(cardHTML).join('') + '</div>' + addTile(j)
         : emptyJoint(j);
     } else {
-      title = 'كل التمارين';
-      sub = LIB.exercises.length ? countText(LIB.exercises.length) + ' مقسمة حسب المفصل' : 'مكتبتك فاضية';
+      title = T('كل التمارين');
+      sub = LIB.exercises.length ? countText(LIB.exercises.length) + T(' مقسمة حسب المفصل') : T('مكتبتك فاضية');
       JOINT_ORDER.forEach(j => { const l = LIB.exercises.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
       html = html ? html + addTile(null) : emptyJoint(null);
     }
@@ -243,7 +250,7 @@
       perDay: d.perDay ?? 1, side: d.side || 'na', note: ''
     });
     save(); updateCount(true); refreshCard(id); renderChart();
-    toast('انضاف: ' + ex.name_ar);
+    toast(T('انضاف: ') + exName(ex));
   }
   function removeExercise(id) {
     state.selected = state.selected.filter(s => s.id !== id);
@@ -256,12 +263,12 @@
     const num = $('#selNum');
     num.textContent = n;
     if (bump) { num.classList.add('bump'); setTimeout(() => num.classList.remove('bump'), 260); }
-    $('#selText').textContent = n === 0 ? 'ما اخترت تمارين' :
-      n === 1 ? 'تم اختيار تمرين واحد' : n === 2 ? 'تم اختيار تمرينين' :
-      'تم اختيار ' + n + (n <= 10 ? ' تمارين' : ' تمرين');
+    $('#selText').textContent = n === 0 ? T('ما اخترت تمارين') :
+      n === 1 ? T('تم اختيار تمرين واحد') : n === 2 ? T('تم اختيار تمرينين') :
+      T('تم اختيار ') + n + (n <= 10 ? T(' تمارين') : T(' تمرين'));
     const joints = new Set(state.selected.map(s => LIB && LIB.byId[s.id] && LIB.byId[s.id].joint).filter(Boolean));
-    $('#selSub').textContent = n === 0 ? 'اختار تمارين من الشارت' :
-      Array.from(joints).map(j => LIB.joints[j].ar).join('، ');
+    $('#selSub').textContent = n === 0 ? T('اختار تمارين من الشارت') :
+      Array.from(joints).map(j => jName(j)).join(T('، '));
   }
 
   /* ======================= Exercise details modal ======================= */
@@ -296,17 +303,17 @@
     const d = ex.defaults || {};
     const media = '<div class="detail-media">' + (ex.video ? S.videoHTML(ex, '') : '<img data-ex="' + ex.id + '" alt="">') + '</div>';
     const body = media +
-      '<h4 class="detail-name">' + esc(ex.name_ar) + (ex.draft ? ' <span class="badge-draft">مسودة</span>' : '') + '</h4>' +
-      '<div class="detail-en">' + (ex.name_en ? esc(ex.name_en) + ' · ' : '') + esc(LIB.joints[ex.joint].ar) + '</div>' +
-      (ex.draft ? '<p class="note-muted">طريقة العمل مكتوبة تلقائياً من الفيديو (مسودة). راجعها، وعدّل إذا لزم، واضغط «تعديل» ← «حفظ» عشان تعتمدها.</p>' : '') +
+      '<h4 class="detail-name">' + esc(exName(ex)) + (ex.draft ? T(' <span class="badge-draft">مسودة</span>') : '') + '</h4>' +
+      '<div class="detail-en">' + (exAlt(ex) ? esc(exAlt(ex)) + ' · ' : '') + esc(jName(ex.joint)) + '</div>' +
+      (ex.draft ? T('<p class="note-muted">طريقة العمل مكتوبة تلقائياً من الفيديو (مسودة). راجعها، وعدّل إذا لزم، واضغط «تعديل» ← «حفظ» عشان تعتمدها.</p>') : '') +
       (ex.steps_ar.length ? '<ol class="steps">' + ex.steps_ar.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') +
       '<div class="defaults-line">' + detailParts(d).map(p => '<span class="chip">' + esc(p) + '</span>').join('') + '</div>' +
-      '<p class="note-muted">هاي القيم الافتراضية، وبتقدر تعدلها بعد ما تضيف التمرين.</p>';
+      T('<p class="note-muted">هاي القيم الافتراضية، وبتقدر تعدلها بعد ما تضيف التمرين.</p>');
     const on = isSelected(id);
-    const foot = (ex.custom || ex.site ? '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '" style="flex:0 0 auto">' + icon('edit') + 'تعديل</button>' : '') +
+    const foot = (ex.custom || ex.site ? '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '" style="flex:0 0 auto">' + icon('edit') + T('تعديل</button>') : '') +
       '<button type="button" class="btn ' + (on ? 'btn-danger-soft' : 'btn-green') + '" data-detail-toggle="' + id + '">' +
-      (on ? icon('trash') + 'شيل من البرنامج' : icon('plus') + 'إضافة للبرنامج') + '</button>';
-    modal.open(ex.name_ar, body, foot);
+      (on ? icon('trash') + T('شيل من البرنامج') : icon('plus') + T('إضافة للبرنامج')) + '</button>';
+    modal.open(exName(ex), body, foot);
     S.hydrateImages($('#modalBody'), LIB.byId);
   }
 
@@ -331,40 +338,40 @@
   function stepper(idx, field, label, min, max, step) {
     const v = state.selected[idx][field];
     return '<div class="num-field"><label for="f-' + idx + '-' + field + '">' + label + '</label>' +
-      '<div class="stepper"><button type="button" data-step="' + field + '" data-d="' + step + '" aria-label="زيادة">+</button>' +
+      '<div class="stepper"><button type="button" data-step="' + field + '" data-d="' + step + T('" aria-label="زيادة">+</button>') +
       '<input id="f-' + idx + '-' + field + '" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" value="' + esc(v) + '" data-field="' + field + '">' +
-      '<button type="button" data-step="' + field + '" data-d="-' + step + '" aria-label="إنقاص">−</button></div></div>';
+      '<button type="button" data-step="' + field + '" data-d="-' + step + T('" aria-label="إنقاص">−</button></div></div>');
   }
 
   function selItemHTML(it, i, n) {
     const ex = LIB.byId[it.id];
     if (!ex) return '';
     const sides = SIDE_OPTIONS.map(([v, l]) =>
-      '<button type="button" data-side="' + v + '" aria-pressed="' + (it.side === v) + '">' + l + '</button>').join('');
+      '<button type="button" data-side="' + v + '" aria-pressed="' + (it.side === v) + '">' + T(l) + '</button>').join('');
     const perDay = [1, 2, 3].map(v =>
       '<button type="button" data-perday="' + v + '" aria-pressed="' + (Number(it.perDay) === v) + '">' + v + '</button>').join('');
     return '<div class="sel-item" data-idx="' + i + '" data-id="' + it.id + '">' +
       '<div class="sel-top">' +
       '<div class="sel-num">' + (i + 1) + '</div>' +
       '<div class="sel-thumb"><img data-ex="' + ex.id + '" alt=""></div>' +
-      '<div class="sel-title"><strong>' + esc(ex.name_ar) + '</strong><span>' + esc(ex.name_en) + '</span></div>' +
+      '<div class="sel-title"><strong>' + esc(exName(ex)) + '</strong><span>' + esc(exAlt(ex)) + '</span></div>' +
       '<div class="sel-tools">' +
-      '<button type="button" class="icon-btn" data-move="-1" aria-label="لفوق"' + (i === 0 ? ' disabled' : '') + '>' + icon('up') + '</button>' +
-      '<button type="button" class="icon-btn" data-move="1" aria-label="لتحت"' + (i === n - 1 ? ' disabled' : '') + '>' + icon('down') + '</button>' +
-      '<button type="button" class="icon-btn danger" data-remove aria-label="حذف">' + icon('trash') + '</button>' +
+      T('<button type="button" class="icon-btn" data-move="-1" aria-label="لفوق"') + (i === 0 ? ' disabled' : '') + '>' + icon('up') + '</button>' +
+      T('<button type="button" class="icon-btn" data-move="1" aria-label="لتحت"') + (i === n - 1 ? ' disabled' : '') + '>' + icon('down') + '</button>' +
+      T('<button type="button" class="icon-btn danger" data-remove aria-label="حذف">') + icon('trash') + '</button>' +
       '</div></div>' +
       '<div class="sel-settings">' +
       '<div class="num-grid">' +
-      stepper(i, 'sets', 'الجولات', 1, 20, 1) +
-      stepper(i, 'reps', 'التكرارات', 1, 100, 1) +
-      stepper(i, 'hold', 'التثبيت (ث)', 0, 300, 5) +
-      stepper(i, 'rest', 'الراحة (ث)', 0, 600, 15) +
+      stepper(i, 'sets', T('الجولات'), 1, 20, 1) +
+      stepper(i, 'reps', T('التكرارات'), 1, 100, 1) +
+      stepper(i, 'hold', T('التثبيت (ث)'), 0, 300, 5) +
+      stepper(i, 'rest', T('الراحة (ث)'), 0, 600, 15) +
       '</div>' +
       '<div class="two-opts">' +
-      '<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">' + perDay + '</div></div>' +
-      '<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">' + sides + '</div></div>' +
+      T('<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">') + perDay + '</div></div>' +
+      T('<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">') + sides + '</div></div>' +
       '</div>' +
-      '<div class="field"><input class="input" data-field="note" placeholder="ملاحظة خاصة بالتمرين (اختياري)، مثلاً: بدون ألم" value="' + esc(it.note) + '"></div>' +
+      T('<div class="field"><input class="input" data-field="note" placeholder="ملاحظة خاصة بالتمرين (اختياري)، مثلاً: بدون ألم" value="') + esc(it.note) + '"></div>' +
       '<div class="sel-preview" data-preview>' + esc(detailParts(it).join(' · ')) + '</div>' +
       '</div></div>';
   }
@@ -377,6 +384,7 @@
     $('#pNote').value = p.note || '';
     renderSelList();
     renderGuides();
+    renderPatLink();
   }
 
   /* ======================= Guidelines (ice, heat…) ======================= */
@@ -401,13 +409,13 @@
     if (state.guides.length) {
       html += '<div class="guide-sel">' + state.guides.map((g, i) =>
         '<div class="guide-row"><span class="g-ico">' + S.guideIcon(g.text) + '</span>' +
-        '<input class="input" data-guide-text="' + i + '" value="' + esc(g.text) + '" placeholder="اكتب الإرشاد">' +
-        '<button type="button" class="icon-btn danger" data-guide-del="' + i + '" aria-label="شيل الإرشاد">' + icon('trash') + '</button></div>').join('') + '</div>';
+        '<input class="input" data-guide-text="' + i + '" value="' + esc(g.text) + T('" placeholder="اكتب الإرشاد">') +
+        '<button type="button" class="icon-btn danger" data-guide-del="' + i + T('" aria-label="شيل الإرشاد">') + icon('trash') + '</button></div>').join('') + '</div>';
     }
     html += '<div class="review-actions" style="margin-top:10px">' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-guide-custom>' + icon('plus') + 'إرشاد خاص لهاد المريض</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-guide-custom>' + icon('plus') + T('إرشاد خاص لهاد المريض</button>') +
       '<span style="flex:1"></span>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-guide-manage>' + icon('edit') + 'تعديل القائمة</button></div>';
+      '<button type="button" class="btn btn-ghost btn-sm" data-guide-manage>' + icon('edit') + T('تعديل القائمة</button></div>');
     box.innerHTML = html;
     updateSendButtons();
   }
@@ -420,14 +428,14 @@
     list = (list || guideOptions()).map(o => Object.assign({}, o));
     const rows = list.map((o, i) =>
       '<div class="guide-row"><span class="g-ico">' + S.guideIcon(o.text) + '</span>' +
-      '<input class="input" data-gopt="' + i + '" value="' + esc(o.text) + '" placeholder="مثلاً: ثلج لمدة 10 دقايق">' +
-      '<button type="button" class="icon-btn danger" data-gopt-del="' + i + '" aria-label="حذف">' + icon('trash') + '</button></div>').join('');
-    modal.open('قائمة الإرشادات',
-      '<div class="guide-sel" id="goptList">' + (rows || '<p class="note-muted">القائمة فاضية.</p>') + '</div>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-gopt-add style="margin-top:10px">' + icon('plus') + 'إرشاد جديد</button>' +
-      '<p class="note-muted">هاي الخيارات اللي بتطلعلك بكل برنامج. ' + (canPublish() ? 'بتنحفظ على الموقع وبتطلع بكل أجهزتك.' : 'بتنحفظ على هاد الجهاز (اربط «نشر على الموقع» عشان تطلع بكل الأجهزة).') + '</p>',
-      '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
-      '<button type="button" class="btn btn-primary" data-gopt-save>' + icon('check') + 'حفظ</button>', { small: true });
+      '<input class="input" data-gopt="' + i + '" value="' + esc(o.text) + T('" placeholder="مثلاً: ثلج لمدة 10 دقايق">') +
+      '<button type="button" class="icon-btn danger" data-gopt-del="' + i + T('" aria-label="حذف">') + icon('trash') + '</button></div>').join('');
+    modal.open(T('قائمة الإرشادات'),
+      '<div class="guide-sel" id="goptList">' + (rows || T('<p class="note-muted">القائمة فاضية.</p>')) + '</div>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-gopt-add style="margin-top:10px">' + icon('plus') + T('إرشاد جديد</button>') +
+      T('<p class="note-muted">هاي الخيارات اللي بتطلعلك بكل برنامج. ') + (canPublish() ? T('بتنحفظ على الموقع وبتطلع بكل أجهزتك.') : T('بتنحفظ على هاد الجهاز (اربط «نشر على الموقع» عشان تطلع بكل الأجهزة).')) + '</p>',
+      T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+      '<button type="button" class="btn btn-primary" data-gopt-save>' + icon('check') + T('حفظ</button>'), { small: true });
     guideDraft = list;
   }
   let guideDraft = null;
@@ -445,14 +453,14 @@
     save();
     modal.close();
     if (reviewOpen()) renderGuides();
-    if (!canPublish()) { toast('انحفظت القائمة على هاد الجهاز'); return; }
-    busy(true, 'جاري حفظ الإرشادات على الموقع…');
+    if (!canPublish()) { toast(T('انحفظت القائمة على هاد الجهاز')); return; }
+    busy(true, T('جاري حفظ الإرشادات على الموقع…'));
     try {
       await S.publisher.publishGuides(clean, at);
-      busy(false); toast('انحفظت الإرشادات على الموقع ✓');
+      busy(false); toast(T('انحفظت الإرشادات على الموقع ✓'));
     } catch (e) {
       console.error(e); busy(false);
-      toast('انحفظت على هاد الجهاز، بس ما قدرنا ننشرها هلأ. جرّب بعدين', 4500);
+      toast(T('انحفظت على هاد الجهاز، بس ما قدرنا ننشرها هلأ. جرّب بعدين'), 4500);
     }
   }
   function handleGuideClick(e) {
@@ -478,8 +486,8 @@
     const n = state.selected.length;
     $('#revCount').textContent = n ? '(' + n + ')' : '';
     if (!n) {
-      list.innerHTML = '<div class="empty">' + icon('body') + '<strong>لسا ما اخترت تمارين</strong>ارجع للشارت واختار تمارين للمريض.' +
-        '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-goto-chart>' + icon('plus') + 'اختيار تمارين</button></div></div>';
+      list.innerHTML = '<div class="empty">' + icon('body') + T('<strong>لسا ما اخترت تمارين</strong>ارجع للشارت واختار تمارين للمريض.') +
+        '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-goto-chart>' + icon('plus') + T('اختيار تمارين</button></div></div>');
     } else {
       list.innerHTML = state.selected.map((it, i) => selItemHTML(it, i, n)).join('');
       S.hydrateImages(list, LIB.byId);
@@ -506,19 +514,19 @@
     const tpls = store.get(TPL_KEY, []);
     const body = tpls.length
       ? '<div class="tpl-list">' + tpls.map((t, i) =>
-        '<div class="tpl-row"><div class="grow"><strong>' + esc(t.name) + '</strong><span>' + t.items.length + ' تمارين</span></div>' +
-        '<button type="button" class="btn btn-soft btn-sm" data-tpl-load="' + i + '">استخدام</button>' +
-        '<button type="button" class="icon-btn danger" data-tpl-del="' + i + '" aria-label="حذف القالب">' + icon('trash') + '</button></div>').join('') + '</div>' +
-        '<p class="note-muted">«استخدام» بيضيف تمارين القالب مع إعداداتها للبرنامج الحالي. القوالب محفوظة على هاد الجهاز بس.</p>'
-      : '<div class="empty">' + icon('folder') + '<strong>ما في قوالب محفوظة</strong>اختار تمارين، وبعدين من شاشة المراجعة اكبس «حفظ كقالب».</div>';
-    modal.open('القوالب المحفوظة', body, '', { small: true });
+        '<div class="tpl-row"><div class="grow"><strong>' + esc(t.name) + '</strong><span>' + t.items.length + T(' تمارين</span></div>') +
+        '<button type="button" class="btn btn-soft btn-sm" data-tpl-load="' + i + T('">استخدام</button>') +
+        '<button type="button" class="icon-btn danger" data-tpl-del="' + i + T('" aria-label="حذف القالب">') + icon('trash') + '</button></div>').join('') + '</div>' +
+        T('<p class="note-muted">«استخدام» بيضيف تمارين القالب مع إعداداتها للبرنامج الحالي. القوالب محفوظة على هاد الجهاز بس.</p>')
+      : '<div class="empty">' + icon('folder') + T('<strong>ما في قوالب محفوظة</strong>اختار تمارين، وبعدين من شاشة المراجعة اكبس «حفظ كقالب».</div>');
+    modal.open(T('القوالب المحفوظة'), body, '', { small: true });
   }
   function saveTemplate() {
-    if (!state.selected.length) { toast('اختار تمارين أول'); return; }
-    modal.open('حفظ كقالب',
-      '<div class="field"><label for="tplName">اسم القالب</label><input class="input" id="tplName" data-autofocus placeholder="مثلاً: برنامج ركبة بعد العملية"></div>' +
-      '<p class="note-muted">رح ينحفظ ' + state.selected.length + ' تمارين مع إعداداتها (بدون اسم المريض).</p>',
-      '<button type="button" class="btn btn-primary" data-tpl-save>' + icon('save') + 'حفظ</button>', { small: true });
+    if (!state.selected.length) { toast(T('اختار تمارين أول')); return; }
+    modal.open(T('حفظ كقالب'),
+      T('<div class="field"><label for="tplName">اسم القالب</label><input class="input" id="tplName" data-autofocus placeholder="مثلاً: برنامج ركبة بعد العملية"></div>') +
+      T('<p class="note-muted">رح ينحفظ ') + state.selected.length + T(' تمارين مع إعداداتها (بدون اسم المريض).</p>'),
+      '<button type="button" class="btn btn-primary" data-tpl-save>' + icon('save') + T('حفظ</button>'), { small: true });
   }
 
   /* ======================= Sending ======================= */
@@ -565,9 +573,9 @@
     const recs = [];
     for (const ex of unpublished()) { const r = await S.userLib.get(ex.id); if (r) recs.push(r); }
     const dels = pendingDeletes().filter(d => !d.pub).map(d => d.id);
-    if (!recs.length && !dels.length) { if (!opts.auto) toast('كل تمارينك منشورة على الموقع ✓'); return; }
+    if (!recs.length && !dels.length) { if (!opts.auto) toast(T('كل تمارينك منشورة على الموقع ✓')); return; }
     publishing = true;
-    busy(true, 'جاري النشر على الموقع…');
+    busy(true, T('جاري النشر على الموقع…'));
     try {
       const res = await S.publisher.publish(recs, dels, t => busy(true, t));
       for (const r of recs) { r.pubAt = r.updated; await S.userLib.put(r); }
@@ -577,11 +585,11 @@
       await reloadLibrary();
       busy(false);
       if (res.skippedVideos.length) {
-        modal.open('انتشر، بس في فيديو كبير', '<p style="margin:0">الفيديو تبع «' + esc(res.skippedVideos.join('، ')) + '» أكبر من ' +
-          Math.round(S.publisher.MAX_VIDEO / 1048576) + ' MB، فما انرفع (باقي التمرين انتشر). صغّره بسكربت الشعار، أو ارفعه على يوتيوب Unlisted وحط الرابط بالتمرين.</p>',
-          '<button type="button" class="btn btn-primary" data-close>تمام</button>', { small: true });
+        modal.open(T('انتشر، بس في فيديو كبير'), T('<p style="margin:0">الفيديو تبع «') + esc(res.skippedVideos.join(T('، '))) + T('» أكبر من ') +
+          Math.round(S.publisher.MAX_VIDEO / 1048576) + T(' MB، فما انرفع (باقي التمرين انتشر). صغّره بسكربت الشعار، أو ارفعه على يوتيوب Unlisted وحط الرابط بالتمرين.</p>'),
+          T('<button type="button" class="btn btn-primary" data-close>تمام</button>'), { small: true });
       } else {
-        toast('انتشر على الموقع ✓ بيظهر بكل الأجهزة خلال دقيقة أو دقيقتين', 4500);
+        toast(T('انتشر على الموقع ✓ بيظهر بكل الأجهزة خلال دقيقة أو دقيقتين'), 4500);
       }
       if (!opts.auto && modal.isOpen() && $('#pubBox')) modal.close();
     } catch (e) {
@@ -589,48 +597,48 @@
       busy(false);
       store.set('support.lastPublishError', (e && e.message ? e.message : String(e)) + ' · ' + new Date().toLocaleString('ar'));
       const st = e && e.status;
-      toast(st === 401 ? 'مفتاح GitHub منتهي أو غلط. افتح «نشر على الموقع» وحط مفتاح جديد'
-        : st === 403 || st === 404 ? 'المفتاح ما إله صلاحية على المستودع. شوف خطوات المفتاح'
-        : 'ما زبط النشر (تأكد من الإنترنت). التمارين محفوظة على جهازك وبتقدر تنشرها بعدين', 5000);
+      toast(st === 401 ? T('مفتاح GitHub منتهي أو غلط. افتح «نشر على الموقع» وحط مفتاح جديد')
+        : st === 403 || st === 404 ? T('المفتاح ما إله صلاحية على المستودع. شوف خطوات المفتاح')
+        : T('ما زبط النشر (تأكد من الإنترنت). التمارين محفوظة على جهازك وبتقدر تنشرها بعدين'), 5000);
     } finally { publishing = false; }
   }
   function tokenSteps() {
     const r = S.publisher.repoInfo();
     return '<ol class="steps-ol">' +
-      '<li>من الكمبيوتر أو الموبايل افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="en">github.com/settings/personal-access-tokens/new</a> (وانت داخل على حسابك).</li>' +
-      '<li><b>Token name</b>: اكتب أي اسم، مثلاً <span class="en">support-app</span>. <b>Expiration</b>: اختار أطول مدة (مثلاً سنة).</li>' +
-      '<li><b>Repository access</b>: اختار <span class="en">Only select repositories</span> وبعدين اختار <span class="en">' + esc(r.owner + '/' + r.repo) + '</span>.</li>' +
-      '<li><b>Permissions</b> ← <span class="en">Repository permissions</span> ← <b>Contents</b>: اختار <span class="en">Read and write</span>.</li>' +
-      '<li>انزل لتحت واضغط <b>Generate token</b>، وانسخ المفتاح (بيبلش بـ <span class="en">github_pat_</span>) وحطه هون.</li>' +
+      T('<li>من الكمبيوتر أو الموبايل افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="en">github.com/settings/personal-access-tokens/new</a> (وانت داخل على حسابك).</li>') +
+      T('<li><b>Token name</b>: اكتب أي اسم، مثلاً <span class="en">support-app</span>. <b>Expiration</b>: اختار أطول مدة (مثلاً سنة).</li>') +
+      T('<li><b>Repository access</b>: اختار <span class="en">Only select repositories</span> وبعدين اختار <span class="en">') + esc(r.owner + '/' + r.repo) + '</span>.</li>' +
+      T('<li><b>Permissions</b> ← <span class="en">Repository permissions</span> ← <b>Contents</b>: اختار <span class="en">Read and write</span>.</li>') +
+      T('<li>انزل لتحت واضغط <b>Generate token</b>، وانسخ المفتاح (بيبلش بـ <span class="en">github_pat_</span>) وحطه هون.</li>') +
       '</ol>';
   }
   function openPublish() {
     if (!S.publisher || !S.publisher.repoInfo().owner) {
-      modal.open('نشر على الموقع', '<p style="margin:0">النشر بيشتغل لما تفتح البرنامج من موقعك على GitHub.</p>', '<button type="button" class="btn btn-primary" data-close>تمام</button>', { small: true });
+      modal.open(T('نشر على الموقع'), T('<p style="margin:0">النشر بيشتغل لما تفتح البرنامج من موقعك على GitHub.</p>'), T('<button type="button" class="btn btn-primary" data-close>تمام</button>'), { small: true });
       return;
     }
     const pend = unpublished(), dels = pendingDeletes().filter(d => !d.pub);
     const r = S.publisher.repoInfo();
     if (!S.publisher.token()) {
-      const body = '<div id="pubBox"><p style="margin-top:0">لما تنشر تمارينك على الموقع، بتطلع <b>بكل أجهزتك</b> (موبايل، كمبيوتر…) وللمرضى مع الصور والفيديوهات، وبتصير روابط المرضى <b>أقصر</b>.</p>' +
-        '<p>بتحتاج «مفتاح» من GitHub مرة وحدة بس، عشان البرنامج يقدر يحفظ على موقعك:</p>' + tokenSteps() +
-        '<div class="field"><label for="ghToken">المفتاح</label><input class="input" id="ghToken" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." data-autofocus></div>' +
-        '<p class="note-muted">المفتاح بينحفظ على هاد الجهاز بس، وما بينكتب بالموقع. على كل جهاز بدك تنشر منه، حط نفس المفتاح.</p></div>';
-      modal.open('ربط البرنامج بموقعك', body,
-        '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
-        '<button type="button" class="btn btn-primary" data-gh-save>' + icon('check') + 'حفظ وتجربة</button>', { small: true });
+      const body = T('<div id="pubBox"><p style="margin-top:0">لما تنشر تمارينك على الموقع، بتطلع <b>بكل أجهزتك</b> (موبايل، كمبيوتر…) وللمرضى مع الصور والفيديوهات، وبتصير روابط المرضى <b>أقصر</b>.</p>') +
+        T('<p>بتحتاج «مفتاح» من GitHub مرة وحدة بس، عشان البرنامج يقدر يحفظ على موقعك:</p>') + tokenSteps() +
+        T('<div class="field"><label for="ghToken">المفتاح</label><input class="input" id="ghToken" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." data-autofocus></div>') +
+        T('<p class="note-muted">المفتاح بينحفظ على هاد الجهاز بس، وما بينكتب بالموقع. على كل جهاز بدك تنشر منه، حط نفس المفتاح.</p></div>');
+      modal.open(T('ربط البرنامج بموقعك'), body,
+        T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+        '<button type="button" class="btn btn-primary" data-gh-save>' + icon('check') + T('حفظ وتجربة</button>'), { small: true });
       return;
     }
-    const names = pend.map(e => '<li>' + esc(e.name_ar) + '</li>').join('') + dels.map(d => '<li>حذف تمرين</li>').join('');
+    const names = pend.map(e => '<li>' + esc(e.name_ar) + '</li>').join('') + dels.map(d => T('<li>حذف تمرين</li>')).join('');
     const body = '<div id="pubBox">' +
-      (names ? '<p style="margin-top:0">في ' + (pend.length + dels.length) + ' تغييرات على هاد الجهاز لسا مش على الموقع:</p><ul class="steps-ol">' + names + '</ul>'
-        : '<p style="margin-top:0">كل تمارينك منشورة على الموقع ✓ وبتطلع بكل الأجهزة.</p>') +
-      '<p class="note-muted">مربوط مع <span class="en">' + esc(r.owner + '/' + r.repo) + '</span>. لما تحفظ تمرين، بينشر تلقائياً. بعد النشر الموقع بيتحدث خلال دقيقة أو دقيقتين.</p>' +
+      (names ? T('<p style="margin-top:0">في ') + (pend.length + dels.length) + T(' تغييرات على هاد الجهاز لسا مش على الموقع:</p><ul class="steps-ol">') + names + '</ul>'
+        : T('<p style="margin-top:0">كل تمارينك منشورة على الموقع ✓ وبتطلع بكل الأجهزة.</p>')) +
+      T('<p class="note-muted">مربوط مع <span class="en">') + esc(r.owner + '/' + r.repo) + T('</span>. لما تحفظ تمرين، بينشر تلقائياً. بعد النشر الموقع بيتحدث خلال دقيقة أو دقيقتين.</p>') +
       (store.get('support.lastPublishError', '') && names ? '<p class="note-muted en" style="direction:ltr;text-align:left">' + esc(store.get('support.lastPublishError', '')) + '</p>' : '') +
-      '<button type="button" class="linkish" data-gh-forget>تغيير أو شيل المفتاح من هاد الجهاز</button></div>';
-    modal.open('نشر على الموقع', body,
-      '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>' +
-      '<button type="button" class="btn btn-primary" data-publish-now' + (names ? '' : ' disabled') + '>' + icon('up') + 'نشر الآن</button>', { small: true });
+      T('<button type="button" class="linkish" data-gh-forget>تغيير أو شيل المفتاح من هاد الجهاز</button></div>');
+    modal.open(T('نشر على الموقع'), body,
+      T('<button type="button" class="btn btn-ghost" data-close>إغلاق</button>') +
+      '<button type="button" class="btn btn-primary" data-publish-now' + (names ? '' : ' disabled') + '>' + icon('up') + T('نشر الآن</button>'), { small: true });
   }
   /** Exercise that is on the site but not on this device: copy it here so it can be edited. */
   async function recFromSite(id) {
@@ -653,7 +661,7 @@
     inp.classList.add('invalid');
     inp.focus();
     inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('اكتب اسم المريض أول');
+    toast(T('اكتب اسم المريض أول'));
     return false;
   }
   function busy(on, text) {
@@ -664,30 +672,31 @@
   let lastPdf = null;
   async function sendPdf() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
-    busy(true, 'جاري تجهيز ملف الـ PDF…');
+    ensureFile();
+    busy(true, T('جاري تجهيز ملف الـ PDF…'));
     try {
       const prog = program();
-      const res = await S.buildPdf(prog, LIB);
+      const res = await I18N.arabic(() => S.buildPdf(prog, LIB));
       lastPdf = res;
       busy(false);
       const canShare = !!(navigator.canShare && navigator.canShare({ files: [res.file] }));
       const kb = Math.max(1, Math.round(res.blob.size / 1024));
       const body =
         '<div class="share-preview"><div class="ico">' + icon('pdf') + '</div><div class="meta"><strong>' + esc(res.filename) + '</strong>' +
-        '<span>' + res.pages + (res.pages === 1 ? ' صفحة' : res.pages === 2 ? ' صفحتين' : ' صفحات') + ' · ' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + '</span></div></div>' +
+        '<span>' + res.pages + (res.pages === 1 ? T(' صفحة') : res.pages === 2 ? T(' صفحتين') : T(' صفحات')) + ' · ' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + '</span></div></div>' +
         '<div class="share-btns">' +
-        (canShare ? '<button type="button" class="btn btn-wa btn-block" data-pdf-share>' + icon('wa') + 'مشاركة على واتساب</button>' : '') +
+        (canShare ? '<button type="button" class="btn btn-wa btn-block" data-pdf-share>' + icon('wa') + T('مشاركة على واتساب</button>') : '') +
         '<button type="button" class="btn ' + (canShare ? 'btn-ghost' : 'btn-wa') + ' btn-block" data-pdf-download>' +
-        (canShare ? icon('download') + 'تنزيل الملف' : icon('wa') + 'تنزيل الملف وفتح واتساب') + '</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-pdf-view>' + icon('eye') + 'معاينة الملف</button>' +
+        (canShare ? icon('download') + T('تنزيل الملف') : icon('wa') + T('تنزيل الملف وفتح واتساب')) + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-pdf-view>' + icon('eye') + T('معاينة الملف</button>') +
         '</div>' +
-        (canShare ? '<p class="note-muted">بتفتح قائمة المشاركة، اختار واتساب وبعدين المريض.</p>'
-          : '<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>') + videosBlock(false);
-      modal.open('ملف الـ PDF جاهز', body, '', { small: true });
+        (canShare ? T('<p class="note-muted">بتفتح قائمة المشاركة، اختار واتساب وبعدين المريض.</p>')
+          : T('<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>')) + videosBlock(false);
+      modal.open(T('ملف الـ PDF جاهز'), body, '', { small: true });
     } catch (e) {
       console.error(e);
       busy(false);
-      toast('صار خطأ بتجهيز الملف، جرّب مرة ثانية');
+      toast(T('صار خطأ بتجهيز الملف، جرّب مرة ثانية'));
     }
   }
   function pdfMessage() {
@@ -710,24 +719,25 @@
   function longNote() {
     const n = state.selected.filter(s => { const ex = LIB.byId[s.id]; return ex && ex.custom && !isPublished(ex); }).length;
     if (!n) return '';
-    return '<p class="note-muted">الرابط أطول لأن فيه ' + countText(n) + ' مش مثبتة على الموقع. ' +
-      '<button type="button" class="linkish" data-open-publish>انشرها على الموقع</button></p>';
+    return T('<p class="note-muted">الرابط أطول لأن فيه ') + countText(n) + T(' مش مثبتة على الموقع. ') +
+      T('<button type="button" class="linkish" data-open-publish>انشرها على الموقع</button></p>');
   }
   function sendLink() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
     if (!S.siteBase()) { openSiteSettings(true); return; }
+    ensureFile();
     const url = patientUrl();
     const body =
-      '<div class="share-preview"><div class="ico link">' + icon('link') + '</div><div class="meta"><strong>صفحة تمارين ' + esc(state.patient.name) + '</strong>' +
-      '<span>' + state.selected.length + ' تمارين · الرابط فيه البرنامج كامل</span></div></div>' +
+      '<div class="share-preview"><div class="ico link">' + icon('link') + T('</div><div class="meta"><strong>صفحة تمارين ') + esc(state.patient.name) + '</strong>' +
+      '<span>' + state.selected.length + T(' تمارين · الرابط فيه البرنامج كامل</span></div></div>') +
       '<div class="share-btns">' +
-      '<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + esc(S.waLink(linkMessage(url), state.patient.phone)) + '">' + icon('wa') + 'إرسال على واتساب</a>' +
-      '<button type="button" class="btn btn-ghost btn-block" data-copy-link>' + icon('copy') + 'نسخ الرابط</button>' +
-      '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="' + esc(url) + '">' + icon('eye') + 'معاينة صفحة المريض</a>' +
+      '<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + esc(S.waLink(linkMessage(url), state.patient.phone)) + '">' + icon('wa') + T('إرسال على واتساب</a>') +
+      '<button type="button" class="btn btn-ghost btn-block" data-copy-link>' + icon('copy') + T('نسخ الرابط</button>') +
+      '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="' + esc(url) + '">' + icon('eye') + T('معاينة صفحة المريض</a>') +
       '</div>' +
-      '<p class="note-muted">' + (state.patient.phone ? 'رح تنفتح محادثة المريض مباشرة.' : 'بيفتح واتساب برسالة جاهزة، واختار المريض.') +
+      '<p class="note-muted">' + (state.patient.phone ? T('رح تنفتح محادثة المريض مباشرة.') : T('بيفتح واتساب برسالة جاهزة، واختار المريض.')) +
       '</p>' + longNote() + videosBlock(true);
-    modal.open('رابط المريض جاهز', body, '', { small: true });
+    modal.open(T('رابط المريض جاهز'), body, '', { small: true });
   }
 
   async function copyText(t) {
@@ -741,10 +751,10 @@
   }
 
   function newProgram() {
-    modal.open('برنامج جديد',
-      '<p style="margin:0">رح تنمسح كل التمارين المختارة وبيانات المريض. متأكد؟</p>',
-      '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
-      '<button type="button" class="btn btn-danger-soft" data-confirm-new>' + icon('new') + 'نعم، ابدأ من جديد</button>', { small: true });
+    modal.open(T('برنامج جديد'),
+      T('<p style="margin:0">رح تنمسح كل التمارين المختارة وبيانات المريض. متأكد؟</p>'),
+      T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+      '<button type="button" class="btn btn-danger-soft" data-confirm-new>' + icon('new') + T('نعم، ابدأ من جديد</button>'), { small: true });
   }
 
 
@@ -807,13 +817,13 @@
   const mb = b => (b.size / 1048576).toFixed(1) + ' MB';
 
   async function openExerciseForm(id, joint) {
-    if (!userLibOk) { toast('المتصفح ما بيسمح بالحفظ (جرّب تطلع من وضع التصفح الخفي)', 4000); return; }
+    if (!userLibOk) { toast(T('المتصفح ما بيسمح بالحفظ (جرّب تطلع من وضع التصفح الخفي)'), 4000); return; }
     let rec = id ? await S.userLib.get(id) : null;
     if (id && !rec) {
-      busy(true, 'جاري تحميل التمرين…');
+      busy(true, T('جاري تحميل التمرين…'));
       rec = await recFromSite(id);
       busy(false);
-      if (!rec) { toast('ما لقينا التمرين'); return; }
+      if (!rec) { toast(T('ما لقينا التمرين')); return; }
     }
     form = {
       id: id || null,
@@ -825,35 +835,35 @@
       previews: []
     };
     const jointPills = JOINT_ORDER.map(j =>
-      '<button type="button" data-ef-joint="' + j + '" aria-pressed="' + (form.joint === j) + '">' + esc(LIB.joints[j].ar) + '</button>').join('');
+      '<button type="button" data-ef-joint="' + j + '" aria-pressed="' + (form.joint === j) + '">' + esc(jName(j)) + '</button>').join('');
     const step = (f, label, min, max, st) =>
       '<div class="num-field"><label for="ef-' + f + '">' + label + '</label><div class="stepper">' +
-      '<button type="button" data-efstep="' + f + '" data-d="' + st + '" aria-label="زيادة">+</button>' +
+      '<button type="button" data-efstep="' + f + '" data-d="' + st + T('" aria-label="زيادة">+</button>') +
       '<input id="ef-' + f + '" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" value="' + form.defaults[f] + '" data-effield="' + f + '">' +
-      '<button type="button" data-efstep="' + f + '" data-d="-' + st + '" aria-label="إنقاص">−</button></div></div>';
+      '<button type="button" data-efstep="' + f + '" data-d="-' + st + T('" aria-label="إنقاص">−</button></div></div>');
     const body =
       '<div class="stack ef">' +
-      '<div class="opt-row"><span class="lbl">المفصل *</span><div class="pills" id="efJoints">' + jointPills + '</div></div>' +
-      '<div class="field"><label for="efName">اسم التمرين بالعربي *</label><input class="input" id="efName" placeholder="مثلاً: رفع الرجل وهي مستقيمة" value="' + esc(rec ? rec.name_ar : '') + '"></div>' +
-      '<div class="field"><label for="efNameEn">الاسم بالإنجليزي <span class="hint">(اختياري)</span></label><input class="input" id="efNameEn" dir="ltr" style="text-align:right" placeholder="Straight Leg Raise" value="' + esc(rec ? rec.name_en : '') + '"></div>' +
-      '<div class="field"><label for="efSteps">طريقة العمل <span class="hint">(كل خطوة بسطر، اختياري)</span></label>' +
-      '<textarea class="textarea" id="efSteps" rows="4" placeholder="استلقِ على ظهرك&#10;شدّ عضلة الفخذ&#10;ارفع الرجل وثبّت&#10;نزّلها ببطء">' + esc(rec ? (rec.steps_ar || []).join('\n') : '') + '</textarea></div>' +
-      '<div class="opt-row"><span class="lbl">الفيديو والصورة</span><div class="ef-media" id="efMedia"></div></div>' +
-      '<div class="field"><label for="efYt">أو رابط يوتيوب <span class="hint">(اختياري)</span></label>' +
+      T('<div class="opt-row"><span class="lbl">المفصل *</span><div class="pills" id="efJoints">') + jointPills + '</div></div>' +
+      T('<div class="field"><label for="efName">اسم التمرين بالعربي *</label><input class="input" id="efName" placeholder="مثلاً: رفع الرجل وهي مستقيمة" value="') + esc(rec ? rec.name_ar : '') + '"></div>' +
+      T('<div class="field"><label for="efNameEn">الاسم بالإنجليزي <span class="hint">(اختياري)</span></label><input class="input" id="efNameEn" dir="ltr" style="text-align:right" placeholder="Straight Leg Raise" value="') + esc(rec ? rec.name_en : '') + '"></div>' +
+      T('<div class="field"><label for="efSteps">طريقة العمل <span class="hint">(كل خطوة بسطر، اختياري)</span></label>') +
+      T('<textarea class="textarea" id="efSteps" rows="4" placeholder="استلقِ على ظهرك&#10;شدّ عضلة الفخذ&#10;ارفع الرجل وثبّت&#10;نزّلها ببطء">') + esc(rec ? (rec.steps_ar || []).join('\n') : '') + '</textarea></div>' +
+      T('<div class="opt-row"><span class="lbl">الفيديو والصورة</span><div class="ef-media" id="efMedia"></div></div>') +
+      T('<div class="field"><label for="efYt">أو رابط يوتيوب <span class="hint">(اختياري)</span></label>') +
       '<input class="input" id="efYt" dir="ltr" style="text-align:right" inputmode="url" placeholder="https://youtu.be/..." value="' + esc(rec ? rec.youtube : '') + '">' +
-      '<span class="hint">فيديو يوتيوب (Unlisted) بيطلع للمريض جوّا صفحة الرابط. الفيديو المرفوع من جهازك بتبعته للمريض على واتساب مع البرنامج.</span></div>' +
-      '<div class="opt-row"><span class="lbl">القيم الافتراضية</span><div class="num-grid">' +
-      step('sets', 'الجولات', 1, 20, 1) + step('reps', 'التكرارات', 1, 100, 1) +
-      step('hold', 'التثبيت (ث)', 0, 300, 5) + step('rest', 'الراحة (ث)', 0, 600, 15) + '</div></div>' +
+      T('<span class="hint">فيديو يوتيوب (Unlisted) بيطلع للمريض جوّا صفحة الرابط. الفيديو المرفوع من جهازك بتبعته للمريض على واتساب مع البرنامج.</span></div>') +
+      T('<div class="opt-row"><span class="lbl">القيم الافتراضية</span><div class="num-grid">') +
+      step('sets', T('الجولات'), 1, 20, 1) + step('reps', T('التكرارات'), 1, 100, 1) +
+      step('hold', T('التثبيت (ث)'), 0, 300, 5) + step('rest', T('الراحة (ث)'), 0, 600, 15) + '</div></div>' +
       '<div class="two-opts">' +
-      '<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">' + [1, 2, 3].map(v =>
+      T('<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">') + [1, 2, 3].map(v =>
         '<button type="button" data-ef-perday="' + v + '" aria-pressed="' + (Number(form.defaults.perDay) === v) + '">' + v + '</button>').join('') + '</div></div>' +
-      '<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">' + SIDE_OPTIONS.map(([v, l]) =>
-        '<button type="button" data-ef-side="' + v + '" aria-pressed="' + (form.defaults.side === v) + '">' + l + '</button>').join('') + '</div></div>' +
+      T('<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">') + SIDE_OPTIONS.map(([v, l]) =>
+        '<button type="button" data-ef-side="' + v + '" aria-pressed="' + (form.defaults.side === v) + '">' + T(l) + '</button>').join('') + '</div></div>' +
       '</div></div>';
-    const foot = (id ? '<button type="button" class="btn btn-danger-soft" data-ef-delete style="flex:0 0 auto">' + icon('trash') + 'حذف</button>' : '') +
-      '<button type="button" class="btn btn-primary" data-ef-save>' + icon('check') + (id ? 'حفظ التعديلات' : 'حفظ التمرين') + '</button>';
-    modal.open(id ? 'تعديل التمرين' : 'تمرين جديد', body, foot);
+    const foot = (id ? '<button type="button" class="btn btn-danger-soft" data-ef-delete style="flex:0 0 auto">' + icon('trash') + T('حذف</button>') : '') +
+      '<button type="button" class="btn btn-primary" data-ef-save>' + icon('check') + (id ? T('حفظ التعديلات') : T('حفظ التمرين')) + '</button>';
+    modal.open(id ? T('تعديل التمرين') : T('تمرين جديد'), body, foot);
     renderFormMedia();
   }
 
@@ -866,19 +876,19 @@
       '<label class="ef-pick">' + icon(ic) + '<b>' + title + '</b><span>' + sub + '</span>' +
       '<input type="file" class="sr-only" accept="' + accept + '" data-ef-file="' + kind + '"></label>';
     const actions = (kind, accept) => '<div class="ef-slot-actions">' +
-      '<label class="btn btn-ghost btn-sm">' + icon('new') + 'تغيير<input type="file" class="sr-only" accept="' + accept + '" data-ef-file="' + kind + '"></label>' +
-      '<button type="button" class="btn btn-danger-soft btn-sm" data-ef-clear="' + kind + '">' + icon('trash') + 'شيل</button></div>';
+      '<label class="btn btn-ghost btn-sm">' + icon('new') + T('تغيير<input type="file" class="sr-only" accept="') + accept + '" data-ef-file="' + kind + '"></label>' +
+      '<button type="button" class="btn btn-danger-soft btn-sm" data-ef-clear="' + kind + '">' + icon('trash') + T('شيل</button></div>');
     let html = '<div class="ef-slot">';
     html += form.video
       ? '<div class="ef-prev"><video src="' + prev(form.video) + '" controls playsinline muted preload="metadata"></video></div>' +
-        '<div class="ef-meta">فيديو · ' + mb(form.video) + (form.video.size > 60 * 1048576 ? ' <b class="warn">كبير، الأفضل تضغطه</b>' : '') + '</div>' +
+        T('<div class="ef-meta">فيديو · ') + mb(form.video) + (form.video.size > 60 * 1048576 ? T(' <b class="warn">كبير، الأفضل تضغطه</b>') : '') + '</div>' +
         actions('video', 'video/*')
-      : pick('video', 'video', 'فيديو التمرين', 'صوّر أو اختار من المعرض', 'video/*');
+      : pick('video', 'video', T('فيديو التمرين'), T('صوّر أو اختار من المعرض'), 'video/*');
     html += '</div><div class="ef-slot">';
     html += form.image && !(form.imageAuto && form.video === null)
       ? '<div class="ef-prev"><img src="' + prev(form.image) + '" alt=""></div>' +
-        '<div class="ef-meta">' + (form.imageAuto ? 'صورة مأخوذة من الفيديو' : 'صورة') + '</div>' + actions('image', 'image/*')
-      : pick('image', 'image', 'صورة التمرين', form.video ? 'إذا ما اخترت، بناخد صورة من الفيديو' : 'بتطلع بالـ PDF', 'image/*');
+        '<div class="ef-meta">' + (form.imageAuto ? T('صورة مأخوذة من الفيديو') : T('صورة')) + '</div>' + actions('image', 'image/*')
+      : pick('image', 'image', T('صورة التمرين'), form.video ? T('إذا ما اخترت، بناخد صورة من الفيديو') : T('بتطلع بالـ PDF'), 'image/*');
     html += '</div>';
     box.innerHTML = html;
   }
@@ -886,11 +896,11 @@
   async function saveExerciseForm() {
     const nameEl = $('#efName');
     const name = nameEl.value.trim();
-    if (!form.joint) { toast('اختار المفصل'); $('#efJoints').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    if (!name) { nameEl.classList.add('invalid'); nameEl.focus(); toast('اكتب اسم التمرين'); return; }
+    if (!form.joint) { toast(T('اختار المفصل')); $('#efJoints').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!name) { nameEl.classList.add('invalid'); nameEl.focus(); toast(T('اكتب اسم التمرين')); return; }
     const yt = $('#efYt').value.trim();
-    if (yt && !S.youtubeId(yt)) { $('#efYt').classList.add('invalid'); $('#efYt').focus(); toast('رابط يوتيوب مش صحيح'); return; }
-    busy(true, 'جاري حفظ التمرين…');
+    if (yt && !S.youtubeId(yt)) { $('#efYt').classList.add('invalid'); $('#efYt').focus(); toast(T('رابط يوتيوب مش صحيح')); return; }
+    busy(true, T('جاري حفظ التمرين…'));
     try {
       let image = form.image, imageAuto = form.imageAuto;
       if (image instanceof File) { image = await S.userLib.shrinkImage(image); imageAuto = false; }
@@ -917,11 +927,11 @@
       busy(false);
       modal.close();
       if (canPublish()) publishNow({ auto: true });
-      else toast((old ? 'انحفظت التعديلات' : 'انضاف التمرين') + ' على هاد الجهاز. انشره على الموقع عشان يطلع بكل الأجهزة', 4500);
+      else toast((old ? T('انحفظت التعديلات') : T('انضاف التمرين')) + T(' على هاد الجهاز. انشره على الموقع عشان يطلع بكل الأجهزة'), 4500);
     } catch (e) {
       console.error(e);
       busy(false);
-      toast(e && e.name === 'QuotaExceededError' ? 'ما في مساحة كافية على الجهاز' : 'ما قدرنا نحفظ التمرين، جرّب مرة ثانية', 4000);
+      toast(e && e.name === 'QuotaExceededError' ? T('ما في مساحة كافية على الجهاز') : T('ما قدرنا نحفظ التمرين، جرّب مرة ثانية'), 4000);
     }
   }
 
@@ -932,25 +942,26 @@
     let usage = '';
     try {
       const est = await navigator.storage.estimate();
-      if (est && est.usage) usage = ' · مستخدم ' + (est.usage / 1048576).toFixed(0) + ' MB';
+      if (est && est.usage) usage = T(' · مستخدم ') + (est.usage / 1048576).toFixed(0) + ' MB';
     } catch (e) { /* ignore */ }
     const body =
       '<div class="menu-list">' +
-      '<button type="button" class="menu-row" data-new-ex-menu>' + icon('plus') + '<div><strong>تمرين جديد</strong><span>اسم، خطوات، صورة وفيديو</span></div></button>' +
-      '<button type="button" class="menu-row" data-open-site>' + icon('link') + '<div><strong>رابط الموقع للمرضى</strong><span class="en">' +
-        esc(S.siteBase() || 'لسا مش محدد') + '</span></div></button>' +
-      '<button type="button" class="menu-row" data-open-publish>' + icon('up') + '<div><strong>نشر على الموقع</strong><span>' +
-        (!canPublish() ? 'عشان تمارينك تطلع بكل الأجهزة' : pendingCount() ? pendingCount() + ' تغييرات لسا مش منشورة' : 'كل تمارينك منشورة ✓') + '</span></div></button>' +
-      '<button type="button" class="menu-row" data-open-tpl>' + icon('folder') + '<div><strong>القوالب المحفوظة</strong><span>' + (tpls ? tpls + ' قوالب' : 'ما في قوالب لسا') + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-new-ex-menu>' + icon('plus') + T('<div><strong>تمرين جديد</strong><span>اسم، خطوات، صورة وفيديو</span></div></button>') +
+      '<button type="button" class="menu-row" data-open-site>' + icon('link') + T('<div><strong>رابط الموقع للمرضى</strong><span class="en">') +
+        esc(S.siteBase() || T('لسا مش محدد')) + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-publish>' + icon('up') + T('<div><strong>نشر على الموقع</strong><span>') +
+        (!canPublish() ? T('عشان تمارينك تطلع بكل الأجهزة') : pendingCount() ? pendingCount() + T(' تغييرات لسا مش منشورة') : T('كل تمارينك منشورة ✓')) + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-pat-list>' + icon('user') + T('<div><strong>ملفات المرضى</strong><span>') + (loadPatients().length ? loadPatients().length + T(' ملفات · على هاد الجهاز بس') : T('بيانات المرضى وبرامجهم')) + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-tpl>' + icon('folder') + T('<div><strong>القوالب المحفوظة</strong><span>') + (tpls ? tpls + T(' قوالب') : T('ما في قوالب لسا')) + '</span></div></button>' +
       '</div>' +
       '<div class="backup-box">' +
-      '<strong>' + icon('save') + 'نسخة احتياطية لمكتبتك</strong>' +
-      '<p>تمارينك (' + countText(mine) + usage + ') محفوظة على هاد الجهاز وهاد المتصفح بس. نزّل نسخة احتياطية كل فترة، وبتقدر ترجّعها على أي جهاز ثاني.</p>' +
+      '<strong>' + icon('save') + T('نسخة احتياطية لمكتبتك</strong>') +
+      T('<p>تمارينك (') + countText(mine) + usage + T(') محفوظة على هاد الجهاز وهاد المتصفح بس. نزّل نسخة احتياطية كل فترة، وبتقدر ترجّعها على أي جهاز ثاني.</p>') +
       '<div class="review-actions">' +
-      '<button type="button" class="btn btn-soft btn-sm" data-backup' + (mine ? '' : ' disabled') + '>' + icon('download') + 'تنزيل نسخة احتياطية</button>' +
-      '<label class="btn btn-ghost btn-sm">' + icon('upload') + 'استرجاع من نسخة<input type="file" class="sr-only" accept=".json,application/json" data-restore></label>' +
+      '<button type="button" class="btn btn-soft btn-sm" data-backup' + (mine ? '' : ' disabled') + '>' + icon('download') + T('تنزيل نسخة احتياطية</button>') +
+      '<label class="btn btn-ghost btn-sm">' + icon('upload') + T('استرجاع من نسخة<input type="file" class="sr-only" accept=".json,application/json" data-restore></label>') +
       '</div></div>';
-    modal.open('مكتبتي', body, '', { small: true });
+    modal.open(T('مكتبتي'), body, '', { small: true });
   }
 
   /* ----- Videos picked from this device (they can't travel inside a link) ----- */
@@ -961,9 +972,9 @@
   function videosBlock(isLink) {
     const v = localVideos();
     if (!v.length) return '';
-    return '<div class="vid-box">' + icon('video') + '<div><strong>' + (v.length === 1 ? 'فيديو واحد' : v.length + ' فيديوهات') + ' من جهازك</strong>' +
-      '<span>' + (isLink ? 'الفيديو المرفوع من جهازك ما بيدخل بالرابط. ابعته للمريض بنفس المحادثة:' : 'ابعت فيديوهات التمارين للمريض بنفس المحادثة:') + '</span>' +
-      '<button type="button" class="btn btn-wa btn-sm" data-share-videos>' + icon('wa') + 'إرسال الفيديوهات</button></div></div>';
+    return '<div class="vid-box">' + icon('video') + '<div><strong>' + (v.length === 1 ? T('فيديو واحد') : v.length + T(' فيديوهات')) + T(' من جهازك</strong>') +
+      '<span>' + (isLink ? T('الفيديو المرفوع من جهازك ما بيدخل بالرابط. ابعته للمريض بنفس المحادثة:') : T('ابعت فيديوهات التمارين للمريض بنفس المحادثة:')) + '</span>' +
+      '<button type="button" class="btn btn-wa btn-sm" data-share-videos>' + icon('wa') + T('إرسال الفيديوهات</button></div></div>');
   }
   async function shareVideos() {
     const files = localVideos().map(o => {
@@ -974,10 +985,10 @@
     });
     if (navigator.canShare && navigator.canShare({ files })) {
       try { await navigator.share({ files, text: 'فيديوهات تمارينك من ' + S.CFG.centerNameAr }); }
-      catch (err) { if (err && err.name !== 'AbortError') toast('ما زبطت المشاركة. جرّب ترسلهم واحد واحد'); }
+      catch (err) { if (err && err.name !== 'AbortError') toast(T('ما زبطت المشاركة. جرّب ترسلهم واحد واحد')); }
     } else {
       files.forEach((f, k) => setTimeout(() => downloadBlob(f, f.name), k * 400));
-      toast('نزلوا الفيديوهات. اسحبهم لمحادثة واتساب', 4000);
+      toast(T('نزلوا الفيديوهات. اسحبهم لمحادثة واتساب'), 4000);
     }
   }
 
@@ -1005,16 +1016,16 @@
       saveExerciseForm();
     } else if (e.target.closest('[data-ef-delete]')) {
       const id = form.id;
-      modal.open('حذف التمرين', '<p style="margin:0">رح ينحذف «' + esc($('#efName').value || LIB.byId[id].name_ar) +
-        '» من مكتبتك ومن الموقع مع الصورة والفيديو. الروابط اللي بعتّها للمرضى قبل بتضل تفتح، بس بدون هاد التمرين إذا كان منشور.</p>',
-        '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '">إلغاء</button>' +
-        '<button type="button" class="btn btn-danger-soft" data-ef-delete-yes="' + id + '">' + icon('trash') + 'نعم، احذف</button>', { small: true });
+      modal.open(T('حذف التمرين'), T('<p style="margin:0">رح ينحذف «') + esc($('#efName').value || LIB.byId[id].name_ar) +
+        T('» من مكتبتك ومن الموقع مع الصورة والفيديو. الروابط اللي بعتّها للمرضى قبل بتضل تفتح، بس بدون هاد التمرين إذا كان منشور.</p>'),
+        '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + T('">إلغاء</button>') +
+        '<button type="button" class="btn btn-danger-soft" data-ef-delete-yes="' + id + '">' + icon('trash') + T('نعم، احذف</button>'), { small: true });
     } else if ((b = e.target.closest('[data-ef-delete-yes]'))) {
       const id = b.dataset.efDeleteYes;
       if (SITE && SITE.byId[id]) store.set(DEL_KEY, pendingDeletes().filter(d => d.id !== id).concat([{ id, pub: false, at: Date.now() }]));
       S.userLib.del(id).catch(() => {}).then(reloadLibrary).then(() => {
         modal.close();
-        if (canPublish()) publishNow({ auto: true }); else toast('انحذف التمرين');
+        if (canPublish()) publishNow({ auto: true }); else toast(T('انحذف التمرين'));
       });
     } else if ((b = e.target.closest('[data-edit-ex]'))) {
       openExerciseForm(b.dataset.editEx);
@@ -1025,10 +1036,10 @@
     } else if ((b = e.target.closest('[data-site-save]'))) {
       const inp = $('#siteUrl');
       const u = S.normalizeSiteUrl(inp.value);
-      if (!u || /claude\.ai|claudeusercontent/i.test(u)) { inp.classList.add('invalid'); inp.focus(); toast('اكتب رابط موقعك (مثلاً على GitHub Pages)'); return true; }
+      if (!u || /claude\.ai|claudeusercontent/i.test(u)) { inp.classList.add('invalid'); inp.focus(); toast(T('اكتب رابط موقعك (مثلاً على GitHub Pages)')); return true; }
       store.set('support.siteUrl', u);
       updateBanner();
-      toast('انحفظ رابط الموقع');
+      toast(T('انحفظ رابط الموقع'));
       if (b.dataset.siteSave === 'link') { modal.close(); setTimeout(sendLink, 300); } else modal.close();
     } else if (e.target.closest('[data-open-publish]')) {
       openPublish();
@@ -1042,29 +1053,29 @@
       const t = inp.value.trim();
       if (!t) { inp.classList.add('invalid'); inp.focus(); return true; }
       b.disabled = true;
-      busy(true, 'جاري تجربة المفتاح…');
+      busy(true, T('جاري تجربة المفتاح…'));
       S.publisher.testToken(t).then(res => {
         busy(false); b.disabled = false;
         if (!res.ok) {
           inp.classList.add('invalid');
-          toast(res.reason === 'bad' ? 'المفتاح غلط أو منتهي' : res.reason === 'perm' ? 'المفتاح ما إله صلاحية كتابة (Contents: Read and write)'
-            : res.reason === 'repo' ? 'المفتاح مش مربوط بمستودع الموقع. اختاره من Only select repositories' : 'ما قدرنا نتصل، تأكد من الإنترنت', 5000);
+          toast(res.reason === 'bad' ? T('المفتاح غلط أو منتهي') : res.reason === 'perm' ? T('المفتاح ما إله صلاحية كتابة (Contents: Read and write)')
+            : res.reason === 'repo' ? T('المفتاح مش مربوط بمستودع الموقع. اختاره من Only select repositories') : T('ما قدرنا نتصل، تأكد من الإنترنت'), 5000);
           return;
         }
         S.publisher.setToken(t);
-        toast('تم الربط ✓');
+        toast(T('تم الربط ✓'));
         modal.close();
         if (pendingCount()) setTimeout(() => publishNow(), 350);
       });
     } else if (e.target.closest('[data-open-tpl]')) {
       openTemplates();
     } else if (e.target.closest('[data-backup]')) {
-      busy(true, 'جاري تجهيز النسخة الاحتياطية…');
+      busy(true, T('جاري تجهيز النسخة الاحتياطية…'));
       S.userLib.exportBlob().then(blob => {
         busy(false);
         downloadBlob(blob, 'support-exercises-backup-' + S.todayISO() + '.json');
-        toast('نزلت النسخة الاحتياطية');
-      }).catch(err => { console.error(err); busy(false); toast('ما زبط تجهيز النسخة'); });
+        toast(T('نزلت النسخة الاحتياطية'));
+      }).catch(err => { console.error(err); busy(false); toast(T('ما زبط تجهيز النسخة')); });
     } else if (e.target.closest('[data-share-videos]')) {
       shareVideos();
     } else {
@@ -1077,20 +1088,20 @@
   function openSiteSettings(fromLink) {
     const cur = store.get('support.siteUrl', '') || S.CFG.siteUrl || '';
     const body =
-      (fromLink ? '<p style="margin:0 0 12px"><b>رابط المريض لازم يفتح من موقعك العام</b>، مش من Claude. ارفع البرنامج على GitHub Pages مرة وحدة (خطوات بسيطة بالـ README)، وبعدين اكتب رابط الموقع هون.</p>' : '') +
-      '<div class="field"><label for="siteUrl">رابط موقعك</label>' +
+      (fromLink ? T('<p style="margin:0 0 12px"><b>رابط المريض لازم يفتح من موقعك العام</b>، مش من Claude. ارفع البرنامج على GitHub Pages مرة وحدة (خطوات بسيطة بالـ README)، وبعدين اكتب رابط الموقع هون.</p>') : '') +
+      T('<div class="field"><label for="siteUrl">رابط موقعك</label>') +
       '<input class="input" id="siteUrl" dir="ltr" inputmode="url" placeholder="https://username.github.io/support" value="' + esc(cur) + '" data-autofocus>' +
-      '<span class="hint">المريض بيفتح صفحته من هاد الرابط بدون أي تسجيل، ويشوف تمارينه بس. واجهة المعالج ما بتنفتحله.</span></div>' +
-      (S.isPublicHost() ? '<p class="url-ok">البرنامج مفتوح هلأ من موقع عام، فالرابط بيشتغل تلقائياً حتى لو تركت الخانة فاضية.</p>' : '');
-    const foot = '<button type="button" class="btn btn-primary" data-site-save="' + (fromLink ? 'link' : '') + '">' + icon('check') + 'حفظ</button>';
-    modal.open('رابط الموقع للمرضى', body, foot, { small: true });
+      T('<span class="hint">المريض بيفتح صفحته من هاد الرابط بدون أي تسجيل، ويشوف تمارينه بس. واجهة المعالج ما بتنفتحله.</span></div>') +
+      (S.isPublicHost() ? T('<p class="url-ok">البرنامج مفتوح هلأ من موقع عام، فالرابط بيشتغل تلقائياً حتى لو تركت الخانة فاضية.</p>') : '');
+    const foot = '<button type="button" class="btn btn-primary" data-site-save="' + (fromLink ? 'link' : '') + '">' + icon('check') + T('حفظ</button>');
+    modal.open(T('رابط الموقع للمرضى'), body, foot, { small: true });
   }
   function updateBanner() {
     const el = $('#previewBanner');
     if (!el) return;
     const show = !S.siteBase();
     el.hidden = !show;
-    if (show) el.innerHTML = 'هاي نسخة تجريبية. عشان روابط المرضى تفتح عندهم بدون Claude، ارفع البرنامج على GitHub Pages و<button type="button" data-open-site>حط رابط الموقع</button>';
+    if (show) el.innerHTML = T('هاي نسخة تجريبية. عشان روابط المرضى تفتح عندهم بدون Claude، ارفع البرنامج على GitHub Pages و<button type="button" data-open-site>حط رابط الموقع</button>');
   }
 
   function bindLibrary() {
@@ -1106,20 +1117,292 @@
           if (form.imageAuto) form.image = null;
         } else { form.image = f; form.imageAuto = false; }
         renderFormMedia();
+      } else if (inp.matches('[data-pat-restore]') && inp.files && inp.files[0]) {
+        restorePatients(inp.files[0]);
       } else if (inp.matches('[data-restore]') && inp.files && inp.files[0]) {
-        busy(true, 'جاري الاسترجاع…');
+        busy(true, T('جاري الاسترجاع…'));
         try {
           const n = await S.userLib.importFile(inp.files[0]);
           await reloadLibrary();
-          busy(false); modal.close(); toast('ترجّع ' + countText(n));
-        } catch (err) { console.error(err); busy(false); toast('الملف مش نسخة احتياطية صحيحة', 4000); }
+          busy(false); modal.close(); toast(T('ترجّع ') + countText(n));
+        } catch (err) { console.error(err); busy(false); toast(T('الملف مش نسخة احتياطية صحيحة'), 4000); }
       }
     });
     m.addEventListener('input', e => {
       const inp = e.target;
+      if (inp.matches('[data-pat-search]')) { patQ = inp.value; $('#patList').innerHTML = patRows(); return; }
       if (inp.matches('[data-effield]') && inp.value !== '') form.defaults[inp.dataset.effield] = clampField(inp.dataset.effield, inp.value);
       if (inp.classList.contains('invalid')) inp.classList.remove('invalid');
     });
+  }
+
+  /* ======================= Patient files (kept on this device only, never uploaded) ======================= */
+  const PAT_KEY = 'support.patients';
+  const loadPatients = () => { const l = store.get(PAT_KEY, []); return Array.isArray(l) ? l : []; };
+  function savePatients(list) { store.set(PAT_KEY, list); }
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const GENDERS = [['m', T('ذكر')], ['f', T('أنثى')]];
+  const genderText = g => (GENDERS.find(x => x[0] === g) || [0, ''])[1];
+  const digits = s => String(s || '').replace(/\D/g, '');
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function findPatient(id, list) { return (list || loadPatients()).find(p => p.id === id); }
+  function progCountText(pr) {
+    const n = (pr.selected || []).length, g = (pr.guides || []).length;
+    return [n ? countText(n) : '', g ? (g === 1 ? T('إرشاد واحد') : g + T(' إرشادات')) : ''].filter(Boolean).join(' · ') || T('فاضي');
+  }
+  function patMeta(p) {
+    return [p.age ? p.age + T(' سنة') : '', genderText(p.gender), p.dx || ''].filter(Boolean).join(' · ');
+  }
+
+  /** Keep the open program saved inside its patient's file (called on every save). */
+  function syncToFile() {
+    if (!state.patientId) return;
+    const list = loadPatients();
+    const p = list.find(x => x.id === state.patientId);
+    if (!p) { state.patientId = null; state.programId = null; return; }
+    p.programs = p.programs || [];
+    let pr = state.programId && p.programs.find(x => x.id === state.programId);
+    if (!pr) {
+      if (!state.selected.length && !guidesCount()) return;
+      pr = { id: uid('r'), created: Date.now() };
+      p.programs.unshift(pr);
+      state.programId = pr.id;
+    }
+    pr.date = state.patient.date || S.todayISO();
+    pr.note = state.patient.note || '';
+    pr.selected = clone(state.selected);
+    pr.guides = clone(state.guides.filter(g => String(g.text || '').trim()));
+    pr.updated = Date.now();
+    if (!p.phone && state.patient.phone) p.phone = state.patient.phone.trim();
+    p.updated = Date.now();
+    savePatients(list);
+  }
+  /** Before sending: make sure this program sits in a patient file (finds or creates the file). */
+  function ensureFile() {
+    if (state.patientId && findPatient(state.patientId)) { save(); return; }
+    const list = loadPatients();
+    const name = state.patient.name.trim();
+    let p = list.find(x => x.name.trim() === name && digits(x.phone) === digits(state.patient.phone));
+    if (!p) {
+      p = { id: uid('p'), name, phone: (state.patient.phone || '').trim(), gender: '', age: '', dx: '', created: Date.now(), updated: Date.now(), programs: [] };
+      list.push(p); savePatients(list);
+    }
+    state.patientId = p.id; state.programId = null;
+    save(); renderPatLink();
+  }
+  function renderPatLink() {
+    const box = $('#patLink');
+    if (!box) return;
+    const p = state.patientId && findPatient(state.patientId);
+    box.innerHTML = p
+      ? '<div class="pat-link on">' + icon('folder') + T('<span class="grow">ملف المريض: <strong>') + esc(p.name) + T('</strong><small>البرنامج بينحفظ بملفه تلقائياً</small></span>') +
+        '<button type="button" class="btn btn-ghost btn-sm" data-pat-open="' + p.id + T('">فتح الملف</button></div>')
+      : '<div class="pat-link">' + icon('folder') + T('<span class="grow">مريض مسجّل؟<small>اختاره من الملفات، أو بينفتحله ملف لحاله أول ما تبعت البرنامج</small></span>') +
+        T('<button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></div>');
+  }
+  function hasUnsavedDraft() { return !state.patientId && (state.selected.length || guidesCount()); }
+  function refreshAll() {
+    updateCount(); renderChart(); renderPanel();
+    if (reviewOpen()) renderReview();
+  }
+  function afterModal(fn) { modal.close(); setTimeout(fn, 320); }
+
+  let patQ = '';
+  function patRows() {
+    const q = norm(patQ);
+    const list = loadPatients().slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))
+      .filter(p => !q || norm([p.name, p.phone, p.dx].join(' ')).includes(q) || digits(p.phone).includes(digits(patQ) || '#'));
+    if (!list.length) {
+      return '<div class="empty">' + icon('user') + '<strong>' + (patQ ? T('ما لقينا مريض بهاد الاسم') : T('لسا ما في ملفات مرضى')) + '</strong>' +
+        (patQ ? '' : T('اكبس «مريض جديد»، أو ابعت برنامج لمريض وبينفتحله ملف لحاله.')) + '</div>';
+    }
+    return list.map(p => {
+      const n = (p.programs || []).length;
+      return '<button type="button" class="pat-row" data-pat-open="' + p.id + '">' +
+        '<span class="pat-av' + (p.gender === 'f' ? ' f' : '') + '">' + esc((p.name.trim()[0] || '?')) + '</span>' +
+        '<span class="grow"><strong>' + esc(p.name) + '</strong><span>' + esc(patMeta(p) || p.phone || '') + '</span></span>' +
+        '<span class="pat-n">' + (n === 0 ? T('ما في برامج') : n === 1 ? T('برنامج واحد') : n === 2 ? T('برنامجين') : n + T(' برامج')) + '</span></button>';
+    }).join('');
+  }
+  function openPatients() {
+    const n = loadPatients().length;
+    const body =
+      '<div class="pat-top"><label class="search"><svg class="s-ico"><use href="#i-search"/></svg>' +
+      T('<input type="search" data-pat-search placeholder="ابحث بالاسم أو الرقم أو التشخيص" autocomplete="off" value="') + esc(patQ) + '"></label>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-pat-new>' + icon('plus') + T('مريض جديد</button></div>') +
+      '<div class="pat-list" id="patList">' + patRows() + '</div>' +
+      '<div class="backup-box"><strong>' + icon('lock') + T('وين بتنحفظ ملفات المرضى؟</strong>') +
+      T('<p>على هاد الجهاز وبهاد المتصفح بس، ورا رمز الدخول. ما بتنرفع على الموقع ولا بتوصل لحدا. ') +
+      T('إذا انمسحت بيانات المتصفح بتروح، فنزّل نسخة احتياطية كل فترة، وبتقدر ترجّعها على أي جهاز ثاني.</p>') +
+      '<div class="review-actions">' +
+      '<button type="button" class="btn btn-soft btn-sm" data-pat-backup' + (n ? '' : ' disabled') + '>' + icon('download') + T('تنزيل نسخة احتياطية</button>') +
+      '<label class="btn btn-ghost btn-sm">' + icon('upload') + T('استرجاع من نسخة<input type="file" class="sr-only" accept=".json,application/json" data-pat-restore></label>') +
+      '</div></div>';
+    modal.open(T('ملفات المرضى') + (n ? ' (' + n + ')' : ''), body, '');
+  }
+  function openPatient(id) {
+    const p = findPatient(id);
+    if (!p) { openPatients(); return; }
+    const progs = (p.programs || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.updated || 0) - (a.updated || 0));
+    const info = [
+      [T('رقم التلفون'), p.phone ? '<a class="en" dir="ltr" href="tel:' + esc(digits(p.phone)) + '">' + esc(p.phone) + '</a>' : '—'],
+      [T('الجنس'), esc(genderText(p.gender) || '—')],
+      [T('العمر'), p.age ? esc(p.age) + T(' سنة') : '—'],
+      [T('التشخيص'), p.dx ? esc(p.dx).replace(/\n/g, '<br>') : '—']
+    ].map(([k, v]) => '<div class="pat-info-row"><span>' + k + '</span><b>' + v + '</b></div>').join('');
+    const rows = progs.length ? progs.map(pr => {
+      const names = (pr.selected || []).map(s => LIB && LIB.byId[s.id] ? exName(LIB.byId[s.id]) : '').filter(Boolean);
+      const cur = pr.id === state.programId;
+      return '<div class="prog-row' + (cur ? ' cur' : '') + '"><div class="grow"><strong>' + esc(S.formatDate(pr.date || '')) +
+        (cur ? T(' <span class="badge-cur">مفتوح هلأ</span>') : '') + '</strong>' +
+        '<span>' + esc(progCountText(pr)) + '</span>' +
+        (names.length ? '<small>' + esc(names.slice(0, 3).join(T('، ')) + (names.length > 3 ? '…' : '')) + '</small>' : '') + '</div>' +
+        '<span class="pr-act"><button type="button" class="btn btn-soft btn-sm" data-prog-open="' + p.id + ':' + pr.id + '">' + icon('edit') + T('فتح وتعديل</button>') +
+        '<button type="button" class="icon-btn danger" data-prog-del="' + p.id + ':' + pr.id + T('" aria-label="حذف البرنامج">') + icon('trash') + '</button></span></div>';
+    }).join('') : T('<p class="note-muted">ما في برامج محفوظة لهاد المريض لسا.</p>');
+    const body =
+      '<div class="pat-info">' + info + '</div>' +
+      '<div class="review-actions" style="margin:10px 0 16px">' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-pat-edit="' + p.id + '">' + icon('edit') + T('تعديل البيانات</button>') +
+      '<span style="flex:1"></span>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-pat-newprog="' + p.id + '">' + icon('plus') + T('برنامج جديد</button></div>') +
+      T('<h4 class="pat-h">برامج التمارين</h4><div class="prog-list">') + rows + '</div>' +
+      '<button type="button" class="linkish danger-link" data-pat-del="' + p.id + T('">حذف ملف المريض</button>');
+    modal.open(p.name, body, '<button type="button" class="btn btn-ghost" data-pat-list>' + icon('back') + T('كل المرضى</button>'));
+  }
+  let patForm = null;
+  function openPatientForm(id) {
+    const p = id ? findPatient(id) : null;
+    patForm = { id: id || '', gender: p ? p.gender || '' : '' };
+    const v = k => esc(p ? p[k] || '' : '');
+    const g = GENDERS.map(([k, l]) => '<button type="button" data-pat-gender="' + k + '" aria-pressed="' + (patForm.gender === k) + '">' + T(l) + '</button>').join('');
+    const body =
+      '<div class="stack">' +
+      T('<div class="field"><label for="pfName">اسم المريض</label><input class="input" id="pfName" data-autofocus value="') + v('name') + T('" placeholder="الاسم الكامل" autocomplete="off"></div>') +
+      '<div class="grid-2">' +
+      T('<div class="field"><label for="pfPhone">رقم التلفون</label><input class="input" id="pfPhone" type="tel" inputmode="tel" dir="ltr" placeholder="07xxxxxxxx" value="') + v('phone') + '"></div>' +
+      T('<div class="field"><label for="pfAge">العمر</label><input class="input" id="pfAge" type="number" inputmode="numeric" min="0" max="120" value="') + v('age') + '"></div>' +
+      '</div>' +
+      T('<div class="opt-row"><span class="lbl">الجنس</span><div class="pills" id="pfGender">') + g + '</div></div>' +
+      T('<div class="field"><label for="pfDx">التشخيص</label><textarea class="textarea" id="pfDx" placeholder="مثلاً: خشونة ركبة يمين، ألم أسفل الظهر">') + v('dx') + '</textarea></div>' +
+      '</div>';
+    modal.open(p ? T('تعديل بيانات المريض') : T('مريض جديد'), body,
+      '<button type="button" class="btn btn-ghost" ' + (p ? 'data-pat-open="' + p.id + '"' : 'data-pat-list') + T('>إلغاء</button>') +
+      '<button type="button" class="btn btn-primary" data-pat-save>' + icon('check') + T('حفظ</button>'), { small: true });
+  }
+  function savePatientForm() {
+    const name = ($('#pfName').value || '').trim();
+    if (!name) { $('#pfName').classList.add('invalid'); $('#pfName').focus(); return; }
+    const list = loadPatients();
+    let p = patForm.id && list.find(x => x.id === patForm.id);
+    if (!p) { p = { id: uid('p'), created: Date.now(), programs: [] }; list.push(p); }
+    Object.assign(p, {
+      name, phone: ($('#pfPhone').value || '').trim(), age: ($('#pfAge').value || '').trim(),
+      gender: patForm.gender, dx: ($('#pfDx').value || '').trim(), updated: Date.now()
+    });
+    savePatients(list);
+    if (state.patientId === p.id) { state.patient.name = p.name; if (p.phone) state.patient.phone = p.phone; save(); if (reviewOpen()) renderReview(); }
+    toast(T('انحفظ ملف ') + p.name);
+    openPatient(p.id);
+  }
+  function confirmReplace(go) {
+    if (!hasUnsavedDraft()) { go(); return; }
+    pendingReplace = go;
+    modal.open(T('في برنامج مفتوح'), T('<p style="margin:0">التمارين المختارة هلأ مش محفوظة بملف أي مريض، ورح تتبدل. متأكد؟</p>'),
+      T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+      T('<button type="button" class="btn btn-danger-soft" data-replace-ok>نعم، كمّل</button>'), { small: true });
+  }
+  let pendingReplace = null;
+  function openProgram(pid, rid) {
+    const p = findPatient(pid);
+    const pr = p && (p.programs || []).find(x => x.id === rid);
+    if (!pr) return;
+    confirmReplace(() => {
+      state.patientId = p.id; state.programId = pr.id;
+      state.selected = clone(pr.selected || []).filter(s => LIB.byId[s.id]);
+      state.guides = clone(pr.guides || []);
+      state.patient = { name: p.name, date: pr.date || S.todayISO(), phone: p.phone || '', note: pr.note || '' };
+      save();
+      afterModal(() => { refreshAll(); if (!reviewOpen()) openReview(); toast(T('انفتح برنامج ') + p.name); });
+    });
+  }
+  function newProgramFor(pid) {
+    const p = findPatient(pid);
+    if (!p) return;
+    confirmReplace(() => {
+      state.patientId = p.id; state.programId = null;
+      state.selected = []; state.guides = [];
+      state.patient = { name: p.name, date: S.todayISO(), phone: p.phone || '', note: '' };
+      save();
+      afterModal(() => { refreshAll(); toast(T('اختار تمارين لـ') + p.name + T(' من الشارت')); });
+    });
+  }
+  function deleteProgram(pid, rid) {
+    const list = loadPatients();
+    const p = list.find(x => x.id === pid);
+    if (!p) return;
+    p.programs = (p.programs || []).filter(x => x.id !== rid);
+    p.updated = Date.now();
+    savePatients(list);
+    if (state.programId === rid) { state.programId = null; state.patientId = null; save(); renderPatLink(); }
+    toast(T('انحذف البرنامج'));
+    openPatient(pid);
+  }
+  function deletePatient(pid, sure) {
+    const p = findPatient(pid);
+    if (!p) return;
+    if (!sure) {
+      modal.open(T('حذف ملف ') + p.name, T('<p style="margin:0">رح ينحذف الملف وكل برامجه (') + (p.programs || []).length + T(') من هاد الجهاز. ما بترجع إلا من نسخة احتياطية. متأكد؟</p>'),
+        '<button type="button" class="btn btn-ghost" data-pat-open="' + p.id + T('">إلغاء</button>') +
+        '<button type="button" class="btn btn-danger-soft" data-pat-del-ok="' + p.id + '">' + icon('trash') + T('نعم، احذف</button>'), { small: true });
+      return;
+    }
+    savePatients(loadPatients().filter(x => x.id !== pid));
+    if (state.patientId === pid) { state.patientId = null; state.programId = null; save(); renderPatLink(); }
+    toast(T('انحذف الملف'));
+    openPatients();
+  }
+  function backupPatients() {
+    const data = { app: 'support-patients', v: 1, exported: new Date().toISOString(), patients: loadPatients() };
+    downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'support-patients-backup-' + S.todayISO() + '.json');
+    toast(T('نزلت النسخة الاحتياطية. خليها بمكان آمن، فيها بيانات المرضى'), 4500);
+  }
+  async function restorePatients(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || data.app !== 'support-patients' || !Array.isArray(data.patients)) throw new Error('bad file');
+      const list = loadPatients();
+      let n = 0;
+      data.patients.forEach(inc => {
+        if (!inc || !inc.id || !inc.name) return;
+        const i = list.findIndex(x => x.id === inc.id);
+        if (i === -1) { list.push(inc); n++; } else if ((inc.updated || 0) > (list[i].updated || 0)) { list[i] = inc; n++; }
+      });
+      savePatients(list);
+      toast(n ? T('ترجّع ') + n + T(' ملفات') : T('كل الملفات موجودة أصلاً'));
+      openPatients();
+    } catch (e) { console.error(e); toast(T('الملف مش نسخة احتياطية لملفات المرضى'), 4000); }
+  }
+  /** Clicks inside the modal for patient files. Returns true if handled. */
+  function handlePatientClick(e) {
+    let b;
+    if (e.target.closest('[data-pat-list]')) openPatients();
+    else if (e.target.closest('[data-pat-new]')) openPatientForm('');
+    else if ((b = e.target.closest('[data-pat-edit]'))) openPatientForm(b.dataset.patEdit);
+    else if (e.target.closest('[data-pat-save]')) savePatientForm();
+    else if ((b = e.target.closest('[data-pat-gender]'))) {
+      patForm.gender = patForm.gender === b.dataset.patGender ? '' : b.dataset.patGender;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.patGender === patForm.gender)));
+    } else if ((b = e.target.closest('[data-pat-open]'))) openPatient(b.dataset.patOpen);
+    else if ((b = e.target.closest('[data-pat-newprog]'))) newProgramFor(b.dataset.patNewprog);
+    else if ((b = e.target.closest('[data-prog-open]'))) { const [p, r] = b.dataset.progOpen.split(':'); openProgram(p, r); }
+    else if ((b = e.target.closest('[data-prog-del]'))) { const [p, r] = b.dataset.progDel.split(':'); deleteProgram(p, r); }
+    else if ((b = e.target.closest('[data-pat-del-ok]'))) deletePatient(b.dataset.patDelOk, true);
+    else if ((b = e.target.closest('[data-pat-del]'))) deletePatient(b.dataset.patDel, false);
+    else if (e.target.closest('[data-pat-backup]')) backupPatients();
+    else if (e.target.closest('[data-replace-ok]')) { const go = pendingReplace; pendingReplace = null; if (go) go(); }
+    else return false;
+    return true;
   }
 
   /* ======================= Events ======================= */
@@ -1199,7 +1482,7 @@
         const ex = LIB.byId[it.id];
         state.selected.splice(i, 1);
         save(); renderSelList(); updateCount(); renderChart(); refreshCard(it.id);
-        toast('انحذف: ' + ex.name_ar);
+        toast(T('انحذف: ') + exName(ex));
       } else if ((b = e.target.closest('[data-step]'))) {
         const f = b.dataset.step;
         it[f] = clampField(f, Number(it[f]) + Number(b.dataset.d));
@@ -1235,6 +1518,8 @@
     $('#saveTpl').addEventListener('click', saveTemplate);
     $('#openTpl').addEventListener('click', openTemplates);
     $('#tplBtn').addEventListener('click', openLibraryMenu);
+    $('#patientsBtn').addEventListener('click', openPatients);
+    $('#patLink').addEventListener('click', e => { handlePatientClick(e); });
     $('#newExBtn').addEventListener('click', () => openExerciseForm(null, panelMode.type === 'joint' ? panelMode.joint : ''));
     $('#newProgram').addEventListener('click', newProgram);
     $('#sendPdf').addEventListener('click', sendPdf);
@@ -1246,6 +1531,7 @@
       if (e.target === m || e.target.closest('[data-close]')) { modal.close(); return; }
       let b;
       if (handleLibraryClick(e)) return;
+      if (handlePatientClick(e)) return;
       if (e.target.closest('[data-gopt-add]')) {
         readGuideDraft(); guideDraft.push({ text: '' }); openGuideManager(guideDraft);
         const inps = $$('#goptList [data-gopt]'); if (inps.length) setTimeout(() => inps[inps.length - 1].focus(), 80);
@@ -1264,7 +1550,7 @@
         const guides = state.guides.filter(g => String(g.text || '').trim()).map(g => Object.assign({}, g));
         if (ex >= 0) { tpls[ex].items = items; tpls[ex].guides = guides; } else tpls.push({ name, items, guides });
         store.set(TPL_KEY, tpls);
-        modal.close(); toast('انحفظ القالب: ' + name);
+        modal.close(); toast(T('انحفظ القالب: ') + name);
       } else if ((b = e.target.closest('[data-tpl-load]'))) {
         const t = store.get(TPL_KEY, [])[Number(b.dataset.tplLoad)];
         if (!t) return;
@@ -1275,7 +1561,7 @@
         save(); updateCount(true); renderChart(); renderPanel();
         if (reviewOpen()) renderSelList();
         modal.close();
-        toast(added ? 'انضاف ' + added + ' تمارين من «' + t.name + '»' : 'تمارين القالب موجودة أصلاً');
+        toast(added ? T('انضاف ') + added + T(' تمارين من «') + t.name + '»' : T('تمارين القالب موجودة أصلاً'));
       } else if ((b = e.target.closest('[data-tpl-del]'))) {
         const tpls = store.get(TPL_KEY, []);
         tpls.splice(Number(b.dataset.tplDel), 1);
@@ -1285,20 +1571,21 @@
         state.selected = [];
         state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
+        state.patientId = null; state.programId = null;
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
-        modal.close(); toast('بلّشنا برنامج جديد');
+        modal.close(); toast(T('بلّشنا برنامج جديد'));
       } else if (e.target.closest('[data-copy-link]')) {
         const ok = await copyText(patientUrl());
-        toast(ok ? 'انسخ الرابط' : 'ما قدرنا ننسخ، جرّب مرة ثانية');
+        toast(ok ? T('انسخ الرابط') : T('ما قدرنا ننسخ، جرّب مرة ثانية'));
       } else if (e.target.closest('[data-pdf-share]')) {
         try {
           await navigator.share({ files: [lastPdf.file], title: lastPdf.filename, text: pdfMessage() });
-        } catch (err) { if (err && err.name !== 'AbortError') toast('ما زبطت المشاركة، نزّل الملف بدالها'); }
+        } catch (err) { if (err && err.name !== 'AbortError') toast(T('ما زبطت المشاركة، نزّل الملف بدالها')); }
       } else if (e.target.closest('[data-pdf-download]')) {
         downloadBlob(lastPdf.blob, lastPdf.filename);
         if (!(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }))) {
           window.open(S.waLink(pdfMessage(), state.patient.phone), '_blank', 'noopener');
-          toast('نزل الملف. اسحبه لمحادثة واتساب', 4000);
+          toast(T('نزل الملف. اسحبه لمحادثة واتساب'), 4000);
         }
       } else if (e.target.closest('[data-pdf-view]')) {
         const url = URL.createObjectURL(lastPdf.blob);
@@ -1307,6 +1594,7 @@
     });
     m.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.id === 'tplName') m.querySelector('[data-tpl-save]').click();
+      if (e.key === 'Enter' && e.target.id === 'pfName') m.querySelector('[data-pat-save]').click();
     });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
@@ -1334,9 +1622,9 @@
     } catch (e) {
       console.error(e);
       const local = location.protocol === 'file:';
-      $('#panelBody').innerHTML = '<div class="empty">' + icon('x') + '<strong>ما قدرنا نحمّل مكتبة التمارين</strong>' +
-        (local ? 'الموقع لازم ينفتح من خلال الاستضافة (GitHub Pages) أو سيرفر محلي، مش بفتح الملف مباشرة. شوف README.'
-          : 'تأكد إن الملف data/exercises.json موجود وصيغته صحيحة.') + '</div>';
+      $('#panelBody').innerHTML = '<div class="empty">' + icon('x') + T('<strong>ما قدرنا نحمّل مكتبة التمارين</strong>') +
+        (local ? T('الموقع لازم ينفتح من خلال الاستضافة (GitHub Pages) أو سيرفر محلي، مش بفتح الملف مباشرة. شوف README.')
+          : T('تأكد إن الملف data/exercises.json موجود وصيغته صحيحة.')) + '</div>';
     }
   }
   init();

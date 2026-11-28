@@ -100,7 +100,7 @@
   async function publish(locals, deletes, progress, attempt) {
     attempt = attempt || 1;
     const r = repoInfo();
-    progress('جاري الاتصال بالموقع…');
+    progress(S.T('جاري الاتصال بالموقع…'));
     const ref = await gh('/git/ref/heads/' + r.branch);
     const headSha = ref.object.sha;
     const commit = await gh('/git/commits/' + headSha);
@@ -131,7 +131,7 @@
     let i = 0;
     for (const rec of locals) {
       i++;
-      progress('جاري رفع «' + rec.name_ar + '» (' + i + ' من ' + locals.length + ')…');
+      progress(S.T('جاري رفع «') + rec.name_ar + S.T('» (') + i + S.T(' من ') + locals.length + ')…');
       const old = oldById[rec.id];
       const out = {
         id: rec.id, joint: rec.joint, name_ar: rec.name_ar, name_en: rec.name_en || '',
@@ -173,7 +173,7 @@
     const jsonBlob = await gh('/git/blobs', { method: 'POST', body: { content: b64(json), encoding: 'base64' } });
     changes.push({ path: 'data/exercises.json', mode: '100644', type: 'blob', sha: jsonBlob.sha });
 
-    progress('جاري حفظ التغييرات على الموقع…');
+    progress(S.T('جاري حفظ التغييرات على الموقع…'));
     const newTree = await gh('/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: changes } });
     const names = locals.map(l => l.name_ar).slice(0, 5).join('، ');
     const msg = 'نشر التمارين من التطبيق' + (names ? ': ' + names : '') + (deletes.length ? ' (حذف ' + deletes.length + ')' : '');
