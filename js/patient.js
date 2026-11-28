@@ -92,7 +92,7 @@
     });
 
     const items = prog.items.filter(it => lib.byId[it.id]);
-    logVisit(lib.tracker, prog.code);
+    logVisit(prog.tracker || lib.tracker, prog.code);
     document.title = 'برنامج تمارين ' + prog.name + ' · مركز الإسناد';
 
     document.getElementById('hello').innerHTML =

@@ -422,6 +422,7 @@
     if (p.date) compact.d = p.date;
     if (p.note) compact.g = p.note;
     if (p.code) compact.k = p.code;
+    if (p.tracker) { const m = /^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/.exec(p.tracker); if (m) compact.t = m[1]; }
     const json = JSON.stringify(compact);
     if (window.fflate) {
       try { return '_' + b64url(fflate.deflateSync(fflate.strToU8(json), { level: 9 })); } catch (e) { console.warn(e); }
@@ -436,7 +437,8 @@
     if (!json) throw new Error('bad link');
     const c = JSON.parse(json);
     return {
-      name: c.n || '', date: c.d || '', note: c.g || '', code: typeof c.k === 'string' ? c.k.slice(0, 40) : '', guides: Array.isArray(c.r) ? c.r.map(String) : [],
+      name: c.n || '', date: c.d || '', note: c.g || '', code: typeof c.k === 'string' ? c.k.slice(0, 40) : '',
+      tracker: typeof c.t === 'string' && /^[\w-]{10,120}$/.test(c.t) ? 'https://script.google.com/macros/s/' + c.t + '/exec' : '', guides: Array.isArray(c.r) ? c.r.map(String) : [],
       items: (c.x || []).map(r => {
         const it = { id: r[0] };
         FIELDS.forEach((f, i) => { it[f] = r[i + 1]; });

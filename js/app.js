@@ -536,6 +536,7 @@
       date: state.patient.date,
       note: state.patient.note.trim(),
       code: state.programId || '',
+      tracker: trackerUrl(),
       guides: state.guides.map(g => String(g.text || '').trim()).filter(Boolean),
       items: state.selected.map(s => {
         const it = Object.assign({}, s);
@@ -1614,7 +1615,7 @@
       }
     }
     store.set(TRK_KEY, { url });
-    if (!canPublish()) { busy(false); modal.close(); toast('انحفظ على هاد الجهاز. لازم «نشر على الموقع» عشان صفحة المريض تسجّل', 5000); return; }
+    if (!canPublish()) { busy(false); modal.close(); toast('انحفظ ✓ الروابط الجديدة اللي تبعتها من هون رح تسجّل مين فتحها', 5000); return; }
     try {
       busy(true, 'جاري الحفظ على الموقع…');
       await S.publisher.publishSetting('tracker', url);
