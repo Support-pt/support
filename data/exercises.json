@@ -86,6 +86,24 @@
    "updated": 1795874382421,
    "image": "assets/images/neck-cervical-strength.jpg?v=3751546a",
    "video": "assets/videos/neck-cervical-strength.mp4?v=e73c07d7"
+  },
+  {
+   "id": "neck-stretch-1",
+   "joint": "neck",
+   "name_ar": "استطالة 1",
+   "name_en": "",
+   "steps_ar": [],
+   "defaults": {
+    "sets": 3,
+    "reps": 3,
+    "hold": 30,
+    "rest": 15,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795874801039,
+   "image": "assets/images/neck-stretch-1.jpg?v=876faa98",
+   "video": "assets/videos/neck-stretch-1.mp4?v=21e15d27"
   }
  ],
  "_updated": "2026-11-28T13:34:27.884Z"
