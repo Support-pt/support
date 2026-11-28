@@ -139,15 +139,16 @@
       };
       if (rec.youtube) out.youtube = rec.youtube;
       const putFile = async (kind, blob) => {
-        const path = 'assets/' + (kind === 'image' ? 'images' : 'videos') + '/' + rec.id + '.' + extOf(blob, kind);
         const u8 = new Uint8Array(await blob.arrayBuffer());
         const sha = await gitSha(u8);
+        // The file name carries its content hash, so phones never show an old cached copy.
+        const path = 'assets/' + (kind === 'image' ? 'images' : 'videos') + '/' + rec.id + '-' + sha.slice(0, 8) + '.' + extOf(blob, kind);
         keepPaths.add(path);
         if (files[path] !== sha) {
           const made = await gh('/git/blobs', { method: 'POST', body: { content: b64(u8), encoding: 'base64' } });
           changes.push({ path, mode: '100644', type: 'blob', sha: made.sha });
         }
-        return path + '?v=' + sha.slice(0, 8);
+        return path;
       };
       if (rec.image) out.image = await putFile('image', rec.image);
       if (rec.video && !rec.youtube) {
