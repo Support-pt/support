@@ -692,7 +692,7 @@
         '<button type="button" class="btn btn-ghost btn-block" data-pdf-view>' + icon('eye') + T('معاينة الملف</button>') +
         '</div>' +
         (canShare ? T('<p class="note-muted">بتفتح قائمة المشاركة، اختار واتساب وبعدين المريض.</p>')
-          : T('<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>')) + videosBlock(false);
+          : T('<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>')) + videosBlock(false) + fileNote();
       modal.open(T('ملف الـ PDF جاهز'), body, '', { small: true });
     } catch (e) {
       console.error(e);
@@ -737,7 +737,7 @@
       '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="' + esc(url) + '">' + icon('eye') + T('معاينة صفحة المريض</a>') +
       '</div>' +
       '<p class="note-muted">' + (state.patient.phone ? T('رح تنفتح محادثة المريض مباشرة.') : T('بيفتح واتساب برسالة جاهزة، واختار المريض.')) +
-      '</p>' + longNote() + videosBlock(true);
+      '</p>' + longNote() + videosBlock(true) + fileNote();
     modal.open(T('رابط المريض جاهز'), body, '', { small: true });
   }
 
@@ -1184,13 +1184,31 @@
     if (state.patientId && findPatient(state.patientId)) { save(); return; }
     const list = loadPatients();
     const name = state.patient.name.trim();
+    const nf = state.newFile || {};
     let p = list.find(x => x.name.trim() === name && digits(x.phone) === digits(state.patient.phone));
     if (!p) {
       p = { id: uid('p'), name, phone: (state.patient.phone || '').trim(), gender: '', age: '', dx: '', created: Date.now(), updated: Date.now(), programs: [] };
-      list.push(p); savePatients(list);
+      list.push(p);
+      justCreated = p.id;
     }
-    state.patientId = p.id; state.programId = null;
+    ['gender', 'age', 'dx'].forEach(k => { if (nf[k] && !p[k]) p[k] = String(nf[k]).trim(); });
+    savePatients(list);
+    state.patientId = p.id; state.programId = null; state.newFile = null; newFileOpen = false;
     save(); renderPatLink();
+  }
+  let justCreated = null;
+  let newFileOpen = false;
+  /** Line inside the send windows: the file that was opened for this patient, with a shortcut to complete it. */
+  function fileNote() {
+    const p = state.patientId && findPatient(state.patientId);
+    if (!p) return '';
+    const missing = !p.gender || !p.age || !p.dx;
+    const fresh = justCreated === p.id;
+    justCreated = null;
+    if (!fresh && !missing) return '';
+    return '<div class="file-note">' + icon('folder') + '<span class="grow">' + (fresh ? 'انحفظ البرنامج بملف جديد لـ <b>' + esc(p.name) + '</b>' : 'البرنامج محفوظ بملف <b>' + esc(p.name) + '</b>') +
+      (missing ? '<small>كمّل بياناته: الجنس، العمر، التشخيص</small>' : '') + '</span>' +
+      (missing ? '<button type="button" class="btn btn-soft btn-sm" data-pat-edit="' + p.id + '">' + icon('edit') + 'كمّل الملف</button>' : '') + '</div>';
   }
   function renderPatLink() {
     const box = $('#patLink');
@@ -1199,8 +1217,41 @@
     box.innerHTML = p
       ? '<div class="pat-link on">' + icon('folder') + T('<span class="grow">ملف المريض: <strong>') + esc(p.name) + T('</strong><small>البرنامج بينحفظ بملفه تلقائياً</small></span>') +
         '<button type="button" class="btn btn-ghost btn-sm" data-pat-open="' + p.id + T('">فتح الملف</button></div>')
-      : '<div class="pat-link">' + icon('folder') + T('<span class="grow">مريض مسجّل؟<small>اختاره من الملفات، أو بينفتحله ملف لحاله أول ما تبعت البرنامج</small></span>') +
-        T('<button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></div>');
+      : '<div class="pat-link' + (newFileOpen ? ' open' : '') + '">' + icon('folder') + '<span class="grow">مريض جديد أو مسجّل؟<small>احفظه كملف من هون، أو اختاره من الملفات</small></span>' +
+        '<span class="pl-btns"><button type="button" class="btn btn-primary btn-sm" data-nf-toggle>' + icon('plus') + 'حفظ كملف</button>' +
+        T('<button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></span></div>') +
+        (newFileOpen ? newFileForm() : '');
+  }
+  function newFileForm() {
+    const nf = state.newFile || {};
+    const g = GENDERS.map(([k, l]) => '<button type="button" data-nf-gender="' + k + '" aria-pressed="' + (nf.gender === k) + '">' + T(l) + '</button>').join('');
+    return '<div class="nf-box">' +
+      '<p class="note-muted" style="margin:0">الاسم والرقم من الخانات تحت. كمّل باقي البيانات:</p>' +
+      '<div class="nf-grid">' +
+      '<div class="opt-row"><span class="lbl">الجنس</span><div class="pills">' + g + '</div></div>' +
+      '<div class="field"><label for="nfAge">العمر</label><input class="input" id="nfAge" data-nf="age" type="number" inputmode="numeric" min="0" max="120" value="' + esc(nf.age || '') + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="nfDx">التشخيص</label><input class="input" id="nfDx" data-nf="dx" placeholder="مثلاً: خشونة ركبة يمين" value="' + esc(nf.dx || '') + '"></div>' +
+      '<div class="review-actions"><button type="button" class="btn btn-ghost btn-sm" data-nf-toggle>إلغاء</button><span style="flex:1"></span>' +
+      '<button type="button" class="btn btn-green btn-sm" data-nf-save>' + icon('check') + 'حفظ الملف</button></div>' +
+      '<p class="note-muted" style="margin:0">ولو ما كبست «حفظ الملف»، أول ما تبعت البرنامج بينحفظ الملف مع هاي البيانات.</p></div>';
+  }
+  function handleNewFileClick(e) {
+    let b;
+    if (e.target.closest('[data-nf-toggle]')) {
+      newFileOpen = !newFileOpen; renderPatLink();
+      if (newFileOpen && !state.patient.name.trim()) setTimeout(() => $('#pName').focus(), 50);
+    } else if ((b = e.target.closest('[data-nf-gender]'))) {
+      state.newFile = state.newFile || {};
+      state.newFile.gender = state.newFile.gender === b.dataset.nfGender ? '' : b.dataset.nfGender;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.nfGender === state.newFile.gender)));
+      save();
+    } else if (e.target.closest('[data-nf-save]')) {
+      if (!requireName()) return true;
+      ensureFile();
+      toast('انحفظ ملف ' + state.patient.name.trim() + ' ✓');
+    } else return false;
+    return true;
   }
   function hasUnsavedDraft() { return !state.patientId && (state.selected.length || guidesCount()); }
   function refreshAll() {
@@ -1696,7 +1747,13 @@
     $('#openTpl').addEventListener('click', openTemplates);
     $('#tplBtn').addEventListener('click', openLibraryMenu);
     $('#patientsBtn').addEventListener('click', openPatients);
-    $('#patLink').addEventListener('click', e => { handlePatientClick(e); });
+    $('#patLink').addEventListener('click', e => { if (!handleNewFileClick(e)) handlePatientClick(e); });
+    $('#patLink').addEventListener('input', e => {
+      const inp = e.target.closest('[data-nf]');
+      if (!inp) return;
+      state.newFile = state.newFile || {};
+      state.newFile[inp.dataset.nf] = inp.value; save();
+    });
     $('#newExBtn').addEventListener('click', () => openExerciseForm(null, panelMode.type === 'joint' ? panelMode.joint : ''));
     $('#newProgram').addEventListener('click', newProgram);
     $('#sendPdf').addEventListener('click', sendPdf);
@@ -1749,7 +1806,7 @@
         state.selected = [];
         state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
-        state.patientId = null; state.programId = null;
+        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false;
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
         modal.close(); toast(T('بلّشنا برنامج جديد'));
       } else if (e.target.closest('[data-copy-link]')) {
