@@ -113,3 +113,14 @@ body.patient #toast { bottom: calc(24px + var(--safe-b)); }
 .p-guides .g-ico svg { width: 20px; height: 20px; }
 .p-guides .g-ice .g-ico { color: #1f8fb3; }
 .p-guides .g-heat .g-ico { color: #d9682e; }
+
+/* Contact numbers */
+.p-contact { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.p-contact h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--teal-700); }
+.p-contact p { margin: 4px 0 12px; color: var(--muted); font-size: 14.5px; }
+.p-phone { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.p-phone span { flex: 1; font-size: 19px; font-weight: 800; letter-spacing: .5px; text-align: right; }
+.p-phone a { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 12px; font-weight: 800; font-size: 14.5px; text-decoration: none; }
+.p-phone a svg { width: 18px; height: 18px; }
+.p-phone .call { background: var(--teal-50); color: var(--teal-700); }
+.p-phone .wa { background: #1FA855; color: #fff; }

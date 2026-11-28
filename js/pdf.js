@@ -279,7 +279,7 @@
     const y = H - FOOT_H + 14;
     ctx.fillStyle = C.line; ctx.fillRect(MX, y, W - 2 * MX, 1);
     const lw = drawLogo(ctx, mark, W - MX, y + 8, 30);
-    const phone = S.CFG.phone ? '  ·  ' + String(S.CFG.phone).replace(/\s+/g, '') : '';
+    const phone = S.CFG.phone ? '  ·  ' + String(S.CFG.phone).split(/[\/,،]/).map(s => s.trim()).filter(Boolean).join('  /  ') : '';
     text(ctx, S.CFG.centerNameEn + phone, W - MX - lw - 10, y + 29, { size: 12.5, weight: 700, color: C.teal7, dir: 'ltr', align: 'right' });
     text(ctx, 'صفحة ' + pg + ' من ' + total, MX, y + 29, { size: 12.5, color: C.muted, align: 'left' });
   }

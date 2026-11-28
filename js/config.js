@@ -9,7 +9,7 @@ window.SUPPORT_CONFIG = {
 
   // Phone shown in the PDF footer and at the bottom of the patient page.
   // Leave empty ('') to hide it. Example: '0790000000'
-  phone: '',
+  phone: '0790070797 / 0797293519',
 
   // SHA-256 hash of the therapist PIN. Current PIN: 1112.
   // To get a new hash, open the site and use: tools/pin-hash.html
