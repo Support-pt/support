@@ -213,5 +213,29 @@
     }
   }
 
-  S.publisher = { repoInfo, token, setToken, testToken, publish, publishGuides, MAX_VIDEO };
+  /** Save one site-wide setting (e.g. the visit tracker address) into data/exercises.json. */
+  async function publishSetting(key, value, attempt) {
+    attempt = attempt || 1;
+    const r = repoInfo();
+    const ref = await gh('/git/ref/heads/' + r.branch);
+    const headSha = ref.object.sha;
+    const commit = await gh('/git/commits/' + headSha);
+    const tree = await gh('/git/trees/' + commit.tree.sha + '?recursive=1');
+    const f = tree.tree.find(t => t.path === 'data/exercises.json');
+    let data = { joints: {}, exercises: [] };
+    if (f) data = JSON.parse(new TextDecoder().decode(unb64((await gh('/git/blobs/' + f.sha)).content)));
+    if (value) data[key] = value; else delete data[key];
+    const json = new TextEncoder().encode(JSON.stringify(data, null, 1) + '\n');
+    const blob = await gh('/git/blobs', { method: 'POST', body: { content: b64(json), encoding: 'base64' } });
+    const newTree = await gh('/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: [{ path: 'data/exercises.json', mode: '100644', type: 'blob', sha: blob.sha }] } });
+    const newCommit = await gh('/git/commits', { method: 'POST', body: { message: 'تحديث الإعدادات من التطبيق (' + key + ')', tree: newTree.sha, parents: [headSha] } });
+    try {
+      await gh('/git/refs/heads/' + r.branch, { method: 'PATCH', body: { sha: newCommit.sha, force: false } });
+    } catch (e) {
+      if (e.status === 422 && attempt < 3) return publishSetting(key, value, attempt + 1);
+      throw e;
+    }
+  }
+
+  S.publisher = { repoInfo, token, setToken, testToken, publish, publishGuides, publishSetting, MAX_VIDEO };
 })();

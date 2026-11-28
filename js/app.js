@@ -535,6 +535,7 @@
       name: state.patient.name.trim(),
       date: state.patient.date,
       note: state.patient.note.trim(),
+      code: state.programId || '',
       guides: state.guides.map(g => String(g.text || '').trim()).filter(Boolean),
       items: state.selected.map(s => {
         const it = Object.assign({}, s);
@@ -952,6 +953,7 @@
       '<button type="button" class="menu-row" data-open-publish>' + icon('up') + T('<div><strong>نشر على الموقع</strong><span>') +
         (!canPublish() ? T('عشان تمارينك تطلع بكل الأجهزة') : pendingCount() ? pendingCount() + T(' تغييرات لسا مش منشورة') : T('كل تمارينك منشورة ✓')) + '</span></div></button>' +
       '<button type="button" class="menu-row" data-pat-list>' + icon('user') + T('<div><strong>ملفات المرضى</strong><span>') + (loadPatients().length ? loadPatients().length + T(' ملفات · على هاد الجهاز بس') : T('بيانات المرضى وبرامجهم')) + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-tracker>' + icon('eye') + '<div><strong>متابعة فتح الروابط</strong><span>' + (trackerUrl() ? 'مفعّلة ✓' : 'اعرف متى المريض فتح رابط تمارينه') + '</span></div></button>' +
       '<button type="button" class="menu-row" data-open-tpl>' + icon('folder') + T('<div><strong>القوالب المحفوظة</strong><span>') + (tpls ? tpls + T(' قوالب') : T('ما في قوالب لسا')) + '</span></div></button>' +
       '</div>' +
       '<div class="backup-box">' +
@@ -1230,6 +1232,8 @@
       '<div class="pat-top"><label class="search"><svg class="s-ico"><use href="#i-search"/></svg>' +
       T('<input type="search" data-pat-search placeholder="ابحث بالاسم أو الرقم أو التشخيص" autocomplete="off" value="') + esc(patQ) + '"></label>' +
       '<button type="button" class="btn btn-primary btn-sm" data-pat-new>' + icon('plus') + T('مريض جديد</button></div>') +
+      '<button type="button" class="menu-row vis-btn" data-pat-visits>' + icon('eye') + '<div><strong>مين فتح رابط التمارين؟</strong><span>' +
+        (trackerUrl() ? 'آخر المرضى اللي فتحوا روابطهم، مع الاسم والرقم' : 'فعّل المتابعة عشان تعرف متى المريض فتح الرابط') + '</span></div></button>' +
       '<div class="pat-list" id="patList">' + patRows() + '</div>' +
       '<div class="backup-box"><strong>' + icon('lock') + T('وين بتنحفظ ملفات المرضى؟</strong>') +
       T('<p>على هاد الجهاز وبهاد المتصفح بس، ورا رمز الدخول. ما بتنرفع على الموقع ولا بتوصل لحدا. ') +
@@ -1256,7 +1260,8 @@
       return '<div class="prog-row' + (cur ? ' cur' : '') + '"><div class="grow"><strong>' + esc(S.formatDate(pr.date || '')) +
         (cur ? T(' <span class="badge-cur">مفتوح هلأ</span>') : '') + '</strong>' +
         '<span>' + esc(progCountText(pr)) + '</span>' +
-        (names.length ? '<small>' + esc(names.slice(0, 3).join(T('، ')) + (names.length > 3 ? '…' : '')) + '</small>' : '') + '</div>' +
+        (names.length ? '<small>' + esc(names.slice(0, 3).join(T('، ')) + (names.length > 3 ? '…' : '')) + '</small>' : '') +
+        '<div class="vis-line" data-visits="' + pr.id + '">' + (trackerUrl() ? '<span class="vis none">…</span>' : '') + '</div></div>' +
         '<span class="pr-act"><button type="button" class="btn btn-soft btn-sm" data-prog-open="' + p.id + ':' + pr.id + '">' + icon('edit') + T('فتح وتعديل</button>') +
         '<button type="button" class="icon-btn danger" data-prog-del="' + p.id + ':' + pr.id + T('" aria-label="حذف البرنامج">') + icon('trash') + '</button></span></div>';
     }).join('') : T('<p class="note-muted">ما في برامج محفوظة لهاد المريض لسا.</p>');
@@ -1266,9 +1271,10 @@
       '<button type="button" class="btn btn-ghost btn-sm" data-pat-edit="' + p.id + '">' + icon('edit') + T('تعديل البيانات</button>') +
       '<span style="flex:1"></span>' +
       '<button type="button" class="btn btn-primary btn-sm" data-pat-newprog="' + p.id + '">' + icon('plus') + T('برنامج جديد</button></div>') +
-      T('<h4 class="pat-h">برامج التمارين</h4><div class="prog-list">') + rows + '</div>' +
+      T('<h4 class="pat-h">برامج التمارين</h4><div class="prog-list">') + rows + '</div><div id="visitHint" style="margin-top:8px"></div>' +
       '<button type="button" class="linkish danger-link" data-pat-del="' + p.id + T('">حذف ملف المريض</button>');
     modal.open(p.name, body, '<button type="button" class="btn btn-ghost" data-pat-list>' + icon('back') + T('كل المرضى</button>'));
+    loadPatientVisits(p);
   }
   let patForm = null;
   function openPatientForm(id) {
@@ -1405,6 +1411,177 @@
     return true;
   }
 
+  /* ======================= Link visits (Google Sheet in the therapist's own account) ======================= */
+  const TRK_KEY = 'support.tracker';
+  const SCRIPT_CODE = [
+    '// مركز الإسناد: سجل فتح روابط التمارين',
+    '// بيوصل هون رمز البرنامج ووقت الفتح بس، بدون اسم أو رقم المريض.',
+    'function doPost(e) {',
+    '  var d = JSON.parse(e.postData.contents || "{}");',
+    '  var k = String(d.k || "").slice(0, 40);',
+    '  if (k) sheet_().appendRow([new Date(), k, String(d.d || "").slice(0, 20)]);',
+    '  return ContentService.createTextOutput("ok");',
+    '}',
+    'function doGet(e) {',
+    '  var want = String(e.parameter.codes || "").split(",").filter(String);',
+    '  var out = {};',
+    '  if (want.length) {',
+    '    sheet_().getDataRange().getValues().slice(1).forEach(function (r) {',
+    '      var k = String(r[1]);',
+    '      if (want.indexOf(k) > -1) (out[k] = out[k] || []).push(new Date(r[0]).getTime());',
+    '    });',
+    '  }',
+    '  return ContentService.createTextOutput(JSON.stringify({ visits: out })).setMimeType(ContentService.MimeType.JSON);',
+    '}',
+    'function sheet_() {',
+    '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+    '  var sh = ss.getSheetByName("زيارات");',
+    '  if (!sh) { sh = ss.insertSheet("زيارات"); sh.appendRow(["الوقت", "رمز البرنامج", "الجهاز"]); }',
+    '  return sh;',
+    '}'
+  ].join('\n');
+  function trackerUrl() {
+    const l = store.get(TRK_KEY, null);
+    return (l && l.url) || (SITE && SITE.tracker) || '';
+  }
+  const validTracker = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+  let visitCache = {};
+  /** Returns {code: [timestamps]} for these program codes. */
+  async function fetchVisits(codes) {
+    const url = trackerUrl();
+    codes = codes.filter(Boolean);
+    if (!url || !codes.length) return {};
+    const out = {};
+    for (let i = 0; i < codes.length; i += 60) {
+      const res = await fetch(url + '?codes=' + encodeURIComponent(codes.slice(i, i + 60).join(',')), { cache: 'no-store' });
+      const j = await res.json();
+      Object.assign(out, (j && j.visits) || {});
+    }
+    codes.forEach(c => { visitCache[c] = (out[c] || []).slice().sort((a, b) => b - a); });
+    return out;
+  }
+  function fmtTime(ts) {
+    const d = new Date(ts), now = new Date();
+    let h = d.getHours();
+    const ap = h < 12 ? 'ص' : 'م';
+    h = h % 12 || 12;
+    const t = h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 864e5);
+    if (diff === 0) return 'اليوم ' + t;
+    if (diff === 1) return 'مبارح ' + t;
+    return d.getDate() + '/' + (d.getMonth() + 1) + (d.getFullYear() !== now.getFullYear() ? '/' + d.getFullYear() : '') + ' ' + t;
+  }
+  function visitsText(list) {
+    if (!list || !list.length) return '<span class="vis none">' + icon('eye') + 'لسا ما فتح الرابط</span>';
+    const n = list.length;
+    return '<span class="vis yes">' + icon('eye') + 'فتح الرابط ' + (n === 1 ? 'مرة وحدة' : n === 2 ? 'مرتين' : n + ' مرات') +
+      ' · آخر مرة ' + esc(fmtTime(list[0])) + '</span>';
+  }
+  /** Fill the visit lines inside the open patient file. */
+  async function loadPatientVisits(p) {
+    const els = $$('#modalBody [data-visits]');
+    if (!els.length) return;
+    if (!trackerUrl()) {
+      els.forEach(el => { el.innerHTML = ''; });
+      const box = $('#visitHint');
+      if (box) box.innerHTML = '<button type="button" class="linkish" data-open-tracker>' + icon('eye') + 'بدك تعرف إذا المريض فتح الرابط؟ فعّل المتابعة</button>';
+      return;
+    }
+    try {
+      await fetchVisits((p.programs || []).map(r => r.id));
+      els.forEach(el => { el.innerHTML = visitsText(visitCache[el.dataset.visits]); });
+    } catch (e) {
+      console.warn(e);
+      els.forEach(el => { el.innerHTML = '<span class="vis none">ما قدرنا نجيب الزيارات هلأ</span>'; });
+    }
+  }
+  /** Everyone who opened a link, newest first, with name and phone. */
+  async function openVisitsLog() {
+    if (!trackerUrl()) { openTracker(); return; }
+    modal.open('مين فتح رابط التمارين؟', '<div class="empty"><div class="spinner"></div>جاري جلب الزيارات…</div>',
+      '<button type="button" class="btn btn-ghost" data-pat-list>' + icon('back') + 'كل المرضى</button>');
+    const pats = loadPatients();
+    const byCode = {};
+    pats.forEach(p => (p.programs || []).forEach(r => { byCode[r.id] = { p, r }; }));
+    let rows = [];
+    try {
+      const v = await fetchVisits(Object.keys(byCode));
+      Object.keys(v).forEach(c => { const o = byCode[c]; if (o) rows.push({ p: o.p, r: o.r, list: visitCache[c] }); });
+    } catch (e) {
+      console.warn(e);
+      $('#modalBody').innerHTML = '<div class="empty">' + icon('x') + '<strong>ما قدرنا نجيب الزيارات</strong>تأكد من الإنترنت ومن رابط المتابعة.</div>';
+      return;
+    }
+    rows.sort((a, b) => b.list[0] - a.list[0]);
+    $('#modalBody').innerHTML = rows.length
+      ? '<div class="pat-list">' + rows.map(o =>
+        '<button type="button" class="pat-row" data-pat-open="' + o.p.id + '">' +
+        '<span class="pat-av' + (o.p.gender === 'f' ? ' f' : '') + '">' + esc(o.p.name.trim()[0] || '?') + '</span>' +
+        '<span class="grow"><strong>' + esc(o.p.name) + '</strong><span class="en" dir="ltr" style="text-align:right">' + esc(o.p.phone || '') + '</span>' +
+        '<span>برنامج ' + esc(S.formatDate(o.r.date || '')) + ' · ' + (o.list.length === 1 ? 'مرة وحدة' : o.list.length === 2 ? 'مرتين' : o.list.length + ' مرات') + '</span></span>' +
+        '<span class="pat-n vis-when">' + esc(fmtTime(o.list[0])) + '</span></button>').join('') + '</div>' +
+        '<p class="note-muted">بيبين الروابط اللي انبعتت من هاد الجهاز بعد ما فعّلت المتابعة.</p>'
+      : '<div class="empty">' + icon('eye') + '<strong>لسا ما حدا فتح رابط</strong>الروابط اللي بتبعتها من هلأ ورايح بتطلع هون لما المريض يفتحها.</div>';
+  }
+  function openTracker() {
+    const cur = trackerUrl();
+    const body =
+      '<p style="margin-top:0">بتشوف بملف كل مريض <b>متى فتح رابط التمارين وكم مرة</b>. التسجيل بيصير بجدول Google Sheet بحسابك انت، ' +
+      'والرابط ما بيبعت اسم المريض ولا رقمه، بس رمز البرنامج. الاسم والرقم بيطلعوا عندك من ملفات المرضى.</p>' +
+      '<ol class="steps-ol">' +
+      '<li>افتح <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> (جدول جديد بحساب Google تبعك)، وسمّيه مثلاً «زيارات الروابط».</li>' +
+      '<li>من القائمة فوق: <b>Extensions</b> (الإضافات) ← <b>Apps Script</b>.</li>' +
+      '<li>امسح كل الكود اللي هناك، والصق هاد الكود (اكبس «نسخ الكود»)، وبعدين اكبس 💾 حفظ.</li>' +
+      '<li>اكبس <b>Deploy</b> ← <b>New deployment</b> ← جنب Select type اكبس ⚙️ واختار <b>Web app</b>.</li>' +
+      '<li>خلي <b>Execute as: Me</b>، وغيّر <b>Who has access</b> لـ <b>Anyone</b>، واكبس <b>Deploy</b>.</li>' +
+      '<li>بيطلب موافقة: <b>Authorize access</b> ← اختار حسابك ← <b>Advanced</b> ← <b>Go to … (unsafe)</b> ← <b>Allow</b>. (هاد طبيعي لأنه سكربتك انت.)</li>' +
+      '<li>انسخ <b>Web app URL</b> (بيبلش بـ https://script.google.com/macros/s/… وبيخلص بـ /exec) والصقه تحت.</li>' +
+      '</ol>' +
+      '<button type="button" class="btn btn-soft btn-sm" data-copy-script>' + icon('copy') + 'نسخ الكود</button>' +
+      '<pre class="code-box" dir="ltr">' + esc(SCRIPT_CODE) + '</pre>' +
+      '<div class="field" style="margin-top:12px"><label for="trkUrl">رابط Web app</label>' +
+      '<input class="input" id="trkUrl" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(cur) + '"></div>' +
+      '<p class="note-muted">بيشتغل على الروابط اللي بتبعتها بعد التفعيل. ' + (canPublish() ? 'الرابط بينحفظ على الموقع، فبيشتغل من كل أجهزتك.' : 'اربط «نشر على الموقع» عشان صفحة المريض تعرف وين تسجّل.') + '</p>';
+    modal.open('متابعة فتح الروابط', body,
+      '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
+      '<button type="button" class="btn btn-primary" data-save-tracker>' + icon('check') + 'حفظ</button>');
+  }
+  async function saveTracker() {
+    const inp = $('#trkUrl');
+    const url = (inp.value || '').trim();
+    if (url && !validTracker(url)) { inp.classList.add('invalid'); toast('الرابط لازم يبلش بـ https://script.google.com/macros/s/ ويخلص بـ /exec', 4500); return; }
+    busy(true, 'جاري تجربة الرابط…');
+    if (url) {
+      try {
+        const res = await fetch(url + '?codes=test', { cache: 'no-store' });
+        const j = await res.json();
+        if (!j || !('visits' in j)) throw new Error('bad');
+      } catch (e) {
+        console.warn(e); busy(false);
+        toast('الرابط ما رد صح. تأكد إنه Who has access = Anyone وجرّب مرة ثانية', 5000); return;
+      }
+    }
+    store.set(TRK_KEY, { url });
+    if (!canPublish()) { busy(false); modal.close(); toast('انحفظ على هاد الجهاز. لازم «نشر على الموقع» عشان صفحة المريض تسجّل', 5000); return; }
+    try {
+      busy(true, 'جاري الحفظ على الموقع…');
+      await S.publisher.publishSetting('tracker', url);
+      if (SITE) SITE.tracker = url;
+      busy(false); modal.close(); toast(url ? 'تم التفعيل ✓ الروابط الجديدة رح تتسجّل' : 'انوقفت المتابعة');
+    } catch (e) {
+      console.error(e); busy(false); toast('انحفظ على الجهاز، بس ما قدرنا نحفظه على الموقع هلأ. جرّب بعدين', 4500);
+    }
+  }
+  function handleTrackerClick(e) {
+    if (e.target.closest('[data-open-tracker]')) openTracker();
+    else if (e.target.closest('[data-save-tracker]')) saveTracker();
+    else if (e.target.closest('[data-pat-visits]')) openVisitsLog();
+    else if (e.target.closest('[data-copy-script]')) copyText(SCRIPT_CODE).then(ok => toast(ok ? 'انسخ الكود' : 'ما قدرنا ننسخ، انسخه من المربع'));
+    else return false;
+    return true;
+  }
+
   /* ======================= Events ======================= */
   function bind() {
     // Chart
@@ -1532,6 +1709,7 @@
       let b;
       if (handleLibraryClick(e)) return;
       if (handlePatientClick(e)) return;
+      if (handleTrackerClick(e)) return;
       if (e.target.closest('[data-gopt-add]')) {
         readGuideDraft(); guideDraft.push({ text: '' }); openGuideManager(guideDraft);
         const inps = $$('#goptList [data-gopt]'); if (inps.length) setTimeout(() => inps[inps.length - 1].focus(), 80);

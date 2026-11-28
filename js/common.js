@@ -193,7 +193,7 @@
       .then(data => {
         const byId = {};
         data.exercises.forEach(e => { byId[e.id] = e; });
-        return { joints: data.joints, exercises: data.exercises, byId, guides: data.guides || [], guidesUpdated: data.guidesUpdated || 0 };
+        return { joints: data.joints, exercises: data.exercises, byId, guides: data.guides || [], guidesUpdated: data.guidesUpdated || 0, tracker: data.tracker || CFG.trackerUrl || '' };
       });
     return libPromise;
   }
@@ -421,6 +421,7 @@
     if (p.guides && p.guides.length) compact.r = p.guides;
     if (p.date) compact.d = p.date;
     if (p.note) compact.g = p.note;
+    if (p.code) compact.k = p.code;
     const json = JSON.stringify(compact);
     if (window.fflate) {
       try { return '_' + b64url(fflate.deflateSync(fflate.strToU8(json), { level: 9 })); } catch (e) { console.warn(e); }
@@ -435,7 +436,7 @@
     if (!json) throw new Error('bad link');
     const c = JSON.parse(json);
     return {
-      name: c.n || '', date: c.d || '', note: c.g || '', guides: Array.isArray(c.r) ? c.r.map(String) : [],
+      name: c.n || '', date: c.d || '', note: c.g || '', code: typeof c.k === 'string' ? c.k.slice(0, 40) : '', guides: Array.isArray(c.r) ? c.r.map(String) : [],
       items: (c.x || []).map(r => {
         const it = { id: r[0] };
         FIELDS.forEach((f, i) => { it[f] = r[i + 1]; });

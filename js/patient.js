@@ -53,6 +53,20 @@
       (extra.length ? '<div class="p-when">' + extra.map(esc).join('<span>·</span>') + '</div>' : '');
   }
 
+  /** Tell the therapist's Google Sheet that this link was opened. Only the program's random code is sent. */
+  function logVisit(url, code) {
+    if (!url || !code || !/^https:\/\/script\.google\.com\//.test(url)) return;
+    const key = 'support.seen.' + code;
+    const last = Number(store.get(key, 0)) || 0;
+    if (Date.now() - last < 30 * 60000) return; // a reload within 30 minutes is the same visit
+    store.set(key, Date.now());
+    const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+    try {
+      fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ k: code, d: device }) }).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
   async function init() {
     footer();
     const raw = location.hash.replace(/^#/, '');
@@ -78,6 +92,7 @@
     });
 
     const items = prog.items.filter(it => lib.byId[it.id]);
+    logVisit(lib.tracker, prog.code);
     document.title = 'برنامج تمارين ' + prog.name + ' · مركز الإسناد';
 
     document.getElementById('hello').innerHTML =
