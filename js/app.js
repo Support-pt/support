@@ -663,14 +663,19 @@
     // Local copies the site already has (same or newer version, e.g. published from here or another device) are removed.
     const siteById = {};
     base.exercises.forEach(e => { siteById[e.id] = e; });
-    const stale = recs.filter(r => r.pubAt === r.updated && siteById[r.id] && (siteById[r.id].updated || 0) >= (r.updated || 0));
+    // The site wins whenever its copy is the same or newer (e.g. updated from another device or by the clinic team).
+    const stale = recs.filter(r => siteById[r.id] && (siteById[r.id].updated || 0) >= (r.pubAt === r.updated ? (r.updated || 0) : (r.updated || 0) + 1) ||
+      (siteById[r.id] && (siteById[r.id].updated || 0) > (r.updated || 0)) ||
+      // Exercises the clinic adds to the site directly: a change that never reached the site (this device can't publish) is dropped.
+      (siteById[r.id] && !/^c-/.test(r.id) && !canPublish()));
     if (stale.length) {
       await Promise.all(stale.map(r => S.userLib.del(r.id).catch(() => {})));
       recs = recs.filter(r => !stale.includes(r));
     }
     // Deletions that the live site already reflects are done.
     const dels = pendingDeletes();
-    const delsLeft = dels.filter(d => !(d.pub && !siteById[d.id]));
+    const delsLeft = dels.filter(d => !(d.pub && !siteById[d.id]) && !(siteById[d.id] && (siteById[d.id].updated || 0) > (d.at || 0)) &&
+      !(siteById[d.id] && !/^c-/.test(d.id) && !canPublish()));
     if (delsLeft.length !== dels.length) store.set(DEL_KEY, delsLeft);
     const hidden = new Set(delsLeft.map(d => d.id));
     const mine = recs.map(r => ({
@@ -908,7 +913,7 @@
         '<button type="button" class="btn btn-danger-soft" data-ef-delete-yes="' + id + '">' + icon('trash') + 'نعم، احذف</button>', { small: true });
     } else if ((b = e.target.closest('[data-ef-delete-yes]'))) {
       const id = b.dataset.efDeleteYes;
-      if (SITE && SITE.byId[id]) store.set(DEL_KEY, pendingDeletes().filter(d => d.id !== id).concat([{ id, pub: false }]));
+      if (SITE && SITE.byId[id]) store.set(DEL_KEY, pendingDeletes().filter(d => d.id !== id).concat([{ id, pub: false, at: Date.now() }]));
       S.userLib.del(id).catch(() => {}).then(reloadLibrary).then(() => {
         modal.close();
         if (canPublish()) publishNow({ auto: true }); else toast('انحذف التمرين');
