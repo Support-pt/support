@@ -1,66 +1,51 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-#  SUPPORT Physiotherapy Center – watermark + compress exercise videos
+#  SUPPORT Physiotherapy Center (مركز الإسناد للعلاج الطبيعي)
+#  Brand + compress exercise videos, in the same look as the center's posts:
 #
 #  Usage:
-#     ./tools/watermark.sh  <input-folder>  [output-folder]  [logo.png]
+#     ./tools/watermark.sh  <input-folder>  [output-folder]
 #
 #  Example:
-#     ./tools/watermark.sh ~/Desktop/raw-videos assets/videos
+#     ./tools/watermark.sh ~/Desktop/raw-videos ~/Desktop/ready
 #
-#  - Puts the transparent logo in the top-right corner (~15% of the
-#    video width, ~85% opacity).
-#  - Writes "SUPPORT Physiotherapy Center" on a semi-transparent bar
-#    at the bottom.
-#  - Compresses for the web: H.264, CRF 26, preset veryfast, max width
-#    1080, +faststart. Audio is kept (AAC 96k) if the clip has any.
+#  - Soft white fade at the top with the full logo (icon + SUPPORT +
+#    «مركز الإسناد للعلاج الطبيعي») in the top-left corner.
+#  - Dark teal fade at the bottom (like the posts). No other text.
+#  - Compresses for the web: H.264, CRF 28, shorter side max 720, +faststart.
+#    Sound is removed by default (MUTE=0 keeps it).
+#  - Works for portrait and landscape phone videos.
 #  - Output files keep the same names (as .mp4). Originals are untouched.
 #
+#  The brand pictures live in tools/brand/ (logo-block.png, fade-top.png,
+#  fade-bottom.png).
+#
 #  Optional settings (environment variables):
-#     CRF=26  PRESET=veryfast  MAX_W=1080  OPACITY=0.85  LOGO_RATIO=0.15
-#     TEXT="SUPPORT Physiotherapy Center"   FONT=/path/to/font.ttf
-#     MUTE=1   (remove the sound from the videos)
+#     CRF=28  PRESET=veryfast  MAX_W=720  MUTE=1
 # ------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IN_DIR="${1:-}"
 OUT_DIR="${2:-${IN_DIR%/}-watermarked}"
-LOGO="${3:-$SCRIPT_DIR/../assets/logo.png}"
+BRAND="$SCRIPT_DIR/brand"
+LOGO="$BRAND/logo-block.png"
+FADE_TOP="$BRAND/fade-top.png"
+FADE_BOTTOM="$BRAND/fade-bottom.png"
 
-CRF="${CRF:-26}"
+CRF="${CRF:-28}"
 PRESET="${PRESET:-veryfast}"
-MAX_W="${MAX_W:-1080}"
-OPACITY="${OPACITY:-0.85}"
-LOGO_RATIO="${LOGO_RATIO:-0.15}"
-TEXT="${TEXT:-SUPPORT Physiotherapy Center}"
-MUTE="${MUTE:-0}"
+MAX_W="${MAX_W:-720}"
+MUTE="${MUTE:-1}"
 
 if [[ -z "$IN_DIR" || ! -d "$IN_DIR" ]]; then
-  echo "الاستخدام: $0 <مجلد الفيديوهات الأصلية> [مجلد النتيجة] [ملف الشعار]"
+  echo "الاستخدام: $0 <مجلد الفيديوهات الأصلية> [مجلد النتيجة]"
   exit 1
 fi
 command -v ffmpeg >/dev/null || { echo "ffmpeg مش منزّل. شوف README.md"; exit 1; }
-[[ -f "$LOGO" ]] || { echo "ما لقيت الشعار: $LOGO"; exit 1; }
-
-# Pick a font for the text (drawtext needs a font file on some systems).
-if [[ -z "${FONT:-}" ]]; then
-  for f in \
-    "$SCRIPT_DIR/../assets/fonts/watermark.ttf" \
-    /System/Library/Fonts/Supplemental/Arial\ Bold.ttf \
-    /System/Library/Fonts/Supplemental/Arial.ttf \
-    /Library/Fonts/Arial.ttf \
-    /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf \
-    /usr/share/fonts/TTF/DejaVuSans-Bold.ttf \
-    C:/Windows/Fonts/arialbd.ttf ; do
-    if [[ -f "$f" ]]; then FONT="$f"; break; fi
-  done
-fi
-FONT_OPT=""
-if [[ -n "${FONT:-}" ]]; then
-  # escape ":" for ffmpeg filter syntax (Windows drive letters)
-  FONT_OPT="fontfile='${FONT//:/\\:}':"
-fi
+for f in "$LOGO" "$FADE_TOP" "$FADE_BOTTOM"; do
+  [[ -f "$f" ]] || { echo "ناقص ملف: $f"; exit 1; }
+done
 
 mkdir -p "$OUT_DIR"
 IN_ABS="$(cd "$IN_DIR" && pwd)"
@@ -78,16 +63,18 @@ if (( ${#files[@]} == 0 )); then
   exit 0
 fi
 
-# Output width of a clip: its displayed width (after phone rotation), capped at MAX_W.
-out_width() {
-  local info w h rot
+# Output size of a clip: its displayed size (after phone rotation), shorter side capped at MAX_W.
+out_size() {
+  local info w h rot ow oh
   info=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height:stream_side_data=rotation:stream_tags=rotate -of default=nw=1 "$1")
   w=$(echo "$info" | awk -F= '$1=="width"{print $2; exit}')
   h=$(echo "$info" | awk -F= '$1=="height"{print $2; exit}')
   rot=$(echo "$info" | awk -F= '$1=="rotation"||$1=="TAG:rotate"{gsub("-","",$2); print $2; exit}')
-  if [[ "$rot" == "90" || "$rot" == "270" ]]; then w=$h; fi
-  (( w > MAX_W )) && w=$MAX_W
-  echo $(( w / 2 * 2 ))
+  if [[ "$rot" == "90" || "$rot" == "270" ]]; then local t=$w; w=$h; h=$t; fi
+  # the shorter side is capped at MAX_W (720 → 720x1280 portrait, 1280x720 landscape)
+  ow=$(awk -v w="$w" -v h="$h" -v m="$MAX_W" 'BEGIN{s=(w<h?w:h); o=(s>m? w*m/s : w); print int(o/2)*2}')
+  oh=$(awk -v w="$w" -v h="$h" -v ow="$ow" 'BEGIN{v=int(h*ow/w/2+0.5)*2; print v}')
+  echo "$ow $oh"
 }
 
 ok=0; fail=0
@@ -97,13 +84,19 @@ for f in "${files[@]}"; do
   echo "▶ $name"
   audio=(-c:a aac -b:a 96k -ac 2)
   [[ "$MUTE" == "1" ]] && audio=(-an)
-  OW=$(out_width "$f")
-  LW=$(awk -v w="$OW" -v r="$LOGO_RATIO" 'BEGIN{printf "%d", w*r/2*2}')
-  M=$(( OW * 3 / 100 ))
-  # video: scale -> bottom bar + text ; logo: scale + opacity ; overlay top-right
-  FILTER="[0:v]scale=${OW}:-2:flags=lanczos,setsar=1,format=yuv420p,drawbox=x=0:y=ih-ih*0.075:w=iw:h=ih*0.075:color=black@0.38:t=fill,drawtext=${FONT_OPT}text='${TEXT}':fontcolor=white:fontsize='min(h*0.032\,w*0.045)':x=(w-text_w)/2:y=h-h*0.0375-text_h/2[v];[1:v]scale=${LW}:-1,format=rgba,colorchannelmixer=aa=${OPACITY}[lg];[v][lg]overlay=x=W-w-${M}:y=${M}:eof_action=repeat:format=auto[out]"
+  read -r OW OH < <(out_size "$f")
+  # logo: 26% of the width, but never taller than 20% of the height (landscape)
+  read -r LW LH M TH BH < <(awk -v w="$OW" -v h="$OH" 'BEGIN{
+      lw=w*0.26; if (lw*0.95 > h*0.20) lw=h*0.20/0.95; lw=int(lw/2)*2; lh=int(lw*0.95);
+      m=int(w*0.035); th=h*0.24; if ((m+lh)*1.45 > th) th=(m+lh)*1.45; bh=h*0.17;
+      printf "%d %d %d %d %d\n", lw, lh, m, int(th/2)*2, int(bh/2)*2 }')
+  FILTER="[0:v]scale=${OW}:${OH}:flags=lanczos,setsar=1,format=rgba[v];"
+  FILTER+="[2:v]scale=${OW}:${TH},format=rgba[ft];[3:v]scale=${OW}:${BH},format=rgba[fb];"
+  FILTER+="[1:v]scale=${LW}:-1:flags=lanczos,format=rgba[lg];"
+  FILTER+="[v][ft]overlay=0:0:format=auto[a];[a][fb]overlay=0:H-h:format=auto[b];"
+  FILTER+="[b][lg]overlay=x=${M}:y=${M}:format=auto,format=yuv420p[out]"
   if ffmpeg -hide_banner -loglevel error -y \
-      -i "$f" -i "$LOGO" \
+      -i "$f" -i "$LOGO" -i "$FADE_TOP" -i "$FADE_BOTTOM" \
       -filter_complex "$FILTER" -map "[out]" -map "0:a?" \
       -c:v libx264 -preset "$PRESET" -crf "$CRF" -pix_fmt yuv420p -profile:v high \
       "${audio[@]}" -movflags +faststart \
