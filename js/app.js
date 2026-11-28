@@ -1,0 +1,1108 @@
+/* Therapist app: body chart, exercise library, program builder, sending. */
+(function () {
+  'use strict';
+  const { esc, FIGURE, JOINT_ORDER, SIDE_OPTIONS, detailParts, toast, store } = S;
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const icon = (id, cls) => '<svg' + (cls ? ' class="' + cls + '"' : '') + '><use href="#i-' + id + '"/></svg>';
+  const desktopMQ = window.matchMedia('(min-width: 960px)');
+
+  let LIB = null;
+  let SITE = null; // data/exercises.json as published on the site (what the patient's phone can see)
+  const DRAFT_KEY = 'support.draft';
+  const TPL_KEY = 'support.templates';
+
+  const state = Object.assign({
+    selected: [],
+    patient: { name: '', date: '', phone: '', note: '' },
+    view: 'front'
+  }, store.get(DRAFT_KEY, {}));
+  if (!state.patient) state.patient = { name: '', date: '', phone: '', note: '' };
+  state.patient.date = state.patient.date || S.todayISO();
+
+  let panelMode = { type: 'all' };
+  let searchQ = '';
+
+  function save() { store.set(DRAFT_KEY, state); }
+  function isSelected(id) { return state.selected.some(s => s.id === id); }
+
+  /* ======================= Layers + Android back button ======================= */
+  const layers = [];
+  let ignorePop = 0;
+  function pushLayer(name, close) {
+    layers.push({ name, close });
+    history.pushState({ layer: name }, '');
+  }
+  function popLayer(name) {
+    // Close a layer from the UI (not from the browser back button)
+    const i = layers.map(l => l.name).lastIndexOf(name);
+    if (i === -1) return;
+    const l = layers.splice(i, 1)[0];
+    l.close();
+    ignorePop++;
+    history.back();
+  }
+  window.addEventListener('popstate', () => {
+    if (ignorePop) { ignorePop--; return; }
+    const l = layers.pop();
+    if (l) l.close();
+  });
+
+  /* ======================= Body chart ======================= */
+  function figureSVG(view) {
+    const details = FIGURE.details[view] || FIGURE.details.front;
+    const extra = view === 'back'
+      ? '<g class="fig-spine">' + Array.from({ length: 13 }, (_, i) =>
+        '<circle cx="240" cy="' + (112 + i * 14.5) + '" r="' + (2.2 + i * 0.12).toFixed(2) + '"/>').join('') + '</g>'
+      : '';
+    const leaders = JOINT_ORDER.map(j => {
+      const p = FIGURE.joints[j];
+      const lx = FIGURE.labelX[p.side];
+      return '<polyline class="leader" data-j="' + j + '" points="' + p.x + ',' + p.y + ' ' +
+        (p.side === 'L' ? lx + 14 : lx - 14) + ',' + p.ly + ' ' + lx + ',' + p.ly + '"/>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + FIGURE.w + ' ' + FIGURE.h + '" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" class="sk1"/><stop offset=".5" class="sk2"/><stop offset="1" class="sk3"/></linearGradient>' +
+      '<radialGradient id="skinShade" cx=".5" cy=".42" r=".62">' +
+      '<stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0A3340" class="shade"/></radialGradient>' +
+      '<filter id="figShadow" x="-20%" y="-10%" width="140%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1F6F86" flood-opacity=".16"/></filter>' +
+      '</defs>' +
+      '<ellipse cx="240" cy="566" rx="86" ry="8" fill="#1F6F86" opacity=".08"/>' +
+      '<g filter="url(#figShadow)"><path class="fig-body" d="' + FIGURE.body + '"/></g>' +
+      '<path d="' + FIGURE.body + '" fill="url(#skinShade)"/>' +
+      '<g class="fig-lines">' + details.map(d => '<path d="' + d + '"/>').join('') + '</g>' + extra +
+      '<path class="fig-outline" d="' + FIGURE.body + '"/>' +
+      leaders + '</svg>';
+  }
+
+  function renderChart() {
+    const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+    const counts = {};
+    state.selected.forEach(s => { const e = LIB && LIB.byId[s.id]; if (e) counts[e.joint] = (counts[e.joint] || 0) + 1; });
+    const activeJ = panelMode.type === 'joint' ? panelMode.joint : null;
+    let html = figureSVG(state.view);
+    JOINT_ORDER.forEach(j => {
+      const p = FIGURE.joints[j];
+      const name = LIB ? LIB.joints[j].ar : j;
+      const cls = (activeJ === j ? ' active' : '') + (counts[j] ? ' has' : '');
+      html += '<button type="button" class="joint-dot' + cls + '" data-joint="' + j + '" style="left:' + pct(p.x, FIGURE.w) +
+        ';top:' + pct(p.y, FIGURE.h) + '" aria-label="' + esc(name) + '"></button>';
+      const pos = p.side === 'L'
+        ? 'right:' + pct(FIGURE.w - FIGURE.labelX.L, FIGURE.w)
+        : 'left:' + pct(FIGURE.labelX.R, FIGURE.w);
+      html += '<button type="button" class="joint-label ' + p.side + cls + '" data-joint="' + j + '" style="' + pos +
+        ';top:' + pct(p.ly, FIGURE.h) + '">' + esc(name) +
+        (counts[j] ? '<span class="cnt">' + counts[j] + '</span>' : '') + '</button>';
+    });
+    const chart = $('#bodyChart');
+    chart.innerHTML = html;
+    if (activeJ) chart.querySelectorAll('.leader[data-j="' + activeJ + '"]').forEach(l => l.classList.add('active'));
+    $$('.seg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+  }
+
+  /* ======================= Exercise list panel ======================= */
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[-_/()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function matches(ex, q) {
+    const hay = norm(ex.name_ar + ' ' + ex.name_en + ' ' + LIB.joints[ex.joint].ar + ' ' + LIB.joints[ex.joint].en);
+    return norm(q).split(' ').every(t => hay.includes(t));
+  }
+
+  function cardHTML(ex) {
+    const on = isSelected(ex.id);
+    return '<article class="ex-card' + (on ? ' selected' : '') + '" data-id="' + ex.id + '">' +
+      '<button type="button" class="ex-thumb" data-act="detail" aria-label="عرض التفاصيل"><img data-ex="' + ex.id + '" alt="" loading="lazy"></button>' +
+      '<div class="ex-info">' +
+      '<div class="ex-name">' + esc(ex.name_ar) + (ex.draft ? '<span class="badge-draft">مسودة</span>' : '') + (ex.video ? '<span class="badge-video">' + icon('play') + 'فيديو</span>' : '') + '</div>' +
+      '<div class="ex-en">' + esc(ex.name_en) + '</div>' +
+      '<div class="ex-actions">' +
+      '<button type="button" class="btn btn-ghost" data-act="detail">' + icon('eye') + 'التفاصيل</button>' +
+      '<button type="button" class="btn btn-soft add-btn' + (on ? ' on' : '') + '" data-act="add" aria-pressed="' + on + '">' +
+      (on ? icon('check') + 'مضاف' : icon('plus') + 'إضافة') + '</button>' +
+      '</div></div></article>';
+  }
+
+  function countText(n) {
+    return n === 0 ? 'ما في تمارين' : n === 1 ? 'تمرين واحد' : n === 2 ? 'تمرينين' : n + (n <= 10 ? ' تمارين' : ' تمرين');
+  }
+  function addTile(j) {
+    return '<button type="button" class="add-tile" data-new-ex="' + (j || '') + '">' + icon('plus') +
+      (j ? 'إضافة تمرين جديد لـ' + esc(LIB.joints[j].ar) : 'إضافة تمرين جديد') + '</button>';
+  }
+  function emptyJoint(j) {
+    return '<div class="empty">' + icon('body') + '<strong>' +
+      (j ? 'لسا ما في تمارين لـ' + esc(LIB.joints[j].ar) : 'لسا ما ضفت تمارين') + '</strong>' +
+      'ضيف تمارينك بأسمائك، واختار صورة أو فيديو من جهازك.' +
+      '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-new-ex="' + (j || '') + '">' +
+      icon('plus') + 'إضافة تمرين</button></div></div>';
+  }
+
+  function groupHTML(joint, list) {
+    return '<div class="group-title"><span class="dot"></span>' + esc(LIB.joints[joint].ar) +
+      ' <span class="n">(' + list.length + ')</span></div><div class="ex-list">' + list.map(cardHTML).join('') + '</div>';
+  }
+
+  function renderPanel() {
+    if (!LIB) return;
+    const body = $('#panelBody');
+    let title = '', sub = '', html = '';
+    if (searchQ) {
+      const res = LIB.exercises.filter(e => matches(e, searchQ));
+      title = 'نتائج البحث';
+      sub = res.length ? res.length + ' تمرين يطابق «' + searchQ + '»' : '';
+      if (!res.length) {
+        html = '<div class="empty">' + icon('search') + '<strong>ما لقينا تمرين بهالاسم</strong>جرّب كلمة ثانية، أو بالإنجليزي.</div>';
+      } else {
+        JOINT_ORDER.forEach(j => { const l = res.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
+      }
+    } else if (panelMode.type === 'joint') {
+      const j = panelMode.joint;
+      const list = LIB.exercises.filter(e => e.joint === j);
+      title = 'تمارين ' + LIB.joints[j].ar;
+      sub = countText(list.length) + ' · ' + LIB.joints[j].en;
+      html = list.length ? '<div class="ex-list">' + list.map(cardHTML).join('') + '</div>' + addTile(j)
+        : emptyJoint(j);
+    } else {
+      title = 'كل التمارين';
+      sub = LIB.exercises.length ? countText(LIB.exercises.length) + ' مقسمة حسب المفصل' : 'مكتبتك فاضية';
+      JOINT_ORDER.forEach(j => { const l = LIB.exercises.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
+      html = html ? html + addTile(null) : emptyJoint(null);
+    }
+    $('#panelTitle').textContent = title;
+    $('#panelSub').textContent = sub;
+    body.innerHTML = html;
+    S.hydrateImages(body, LIB.byId);
+  }
+
+  function refreshCard(id) {
+    $$('.ex-card[data-id="' + id + '"]').forEach(card => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = cardHTML(LIB.byId[id]);
+      const n = tmp.firstChild;
+      card.replaceWith(n);
+      S.hydrateImages(n, LIB.byId);
+    });
+  }
+
+  /* Mobile bottom sheet */
+  function sheetOpen() { return $('#panel').classList.contains('open'); }
+  function openSheet() {
+    if (desktopMQ.matches || sheetOpen()) return;
+    $('#panel').classList.add('open');
+    $('#sheetBackdrop').classList.add('show');
+    pushLayer('sheet', () => { $('#panel').classList.remove('open'); $('#sheetBackdrop').classList.remove('show'); });
+  }
+  function closeSheet() { if (sheetOpen()) popLayer('sheet'); }
+
+  function showJoint(j) {
+    panelMode = { type: 'joint', joint: j };
+    clearSearch(false);
+    renderPanel(); renderChart();
+    $('#panelBody').scrollTop = 0;
+    openSheet();
+  }
+  function showAll() {
+    panelMode = { type: 'all' };
+    clearSearch(false);
+    renderPanel(); renderChart();
+    $('#panelBody').scrollTop = 0;
+    openSheet();
+  }
+
+  /* Search */
+  function setSearch(q) {
+    searchQ = q.trim();
+    $$('[data-search]').forEach(i => { if (i.value !== q) i.value = q; });
+    $$('[data-clear]').forEach(b => { b.hidden = !q; });
+    renderPanel();
+    if (searchQ) openSheet();
+  }
+  function clearSearch(render) {
+    searchQ = '';
+    $$('[data-search]').forEach(i => { i.value = ''; });
+    $$('[data-clear]').forEach(b => { b.hidden = true; });
+    if (render !== false) renderPanel();
+  }
+
+  /* ======================= Selection ======================= */
+  function addExercise(id) {
+    const ex = LIB.byId[id];
+    if (!ex || isSelected(id)) return;
+    const d = ex.defaults || {};
+    state.selected.push({
+      id, sets: d.sets ?? 3, reps: d.reps ?? 10, hold: d.hold ?? 0, rest: d.rest ?? 30,
+      perDay: d.perDay ?? 1, side: d.side || 'na', note: ''
+    });
+    save(); updateCount(true); refreshCard(id); renderChart();
+    toast('انضاف: ' + ex.name_ar);
+  }
+  function removeExercise(id) {
+    state.selected = state.selected.filter(s => s.id !== id);
+    save(); updateCount(); refreshCard(id); renderChart();
+  }
+  function toggleExercise(id) { isSelected(id) ? removeExercise(id) : addExercise(id); }
+
+  function updateCount(bump) {
+    const n = state.selected.length;
+    const num = $('#selNum');
+    num.textContent = n;
+    if (bump) { num.classList.add('bump'); setTimeout(() => num.classList.remove('bump'), 260); }
+    $('#selText').textContent = n === 0 ? 'ما اخترت تمارين' :
+      n === 1 ? 'تم اختيار تمرين واحد' : n === 2 ? 'تم اختيار تمرينين' :
+      'تم اختيار ' + n + (n <= 10 ? ' تمارين' : ' تمرين');
+    const joints = new Set(state.selected.map(s => LIB && LIB.byId[s.id] && LIB.byId[s.id].joint).filter(Boolean));
+    $('#selSub').textContent = n === 0 ? 'اختار تمارين من الشارت' :
+      Array.from(joints).map(j => LIB.joints[j].ar).join('، ');
+  }
+
+  /* ======================= Exercise details modal ======================= */
+  const modal = {
+    el: null,
+    open(title, bodyHTML, footHTML, opts) {
+      const m = $('#modal');
+      m.querySelector('.modal').classList.toggle('modal-sm', !!(opts && opts.small));
+      $('#modalTitle').textContent = title;
+      $('#modalBody').innerHTML = bodyHTML;
+      $('#modalFoot').innerHTML = footHTML || '';
+      $('#modalFoot').hidden = !footHTML;
+      $('#modalBody').scrollTop = 0;
+      if (!m.classList.contains('show')) {
+        m.classList.add('show');
+        m.setAttribute('aria-hidden', 'false');
+        pushLayer('modal', () => {
+          m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+          m.querySelectorAll('video').forEach(v => v.pause());
+          setTimeout(() => { if (!m.classList.contains('show')) $('#modalBody').innerHTML = ''; }, 250);
+        });
+      }
+      const f = m.querySelector('[data-autofocus]');
+      if (f) setTimeout(() => f.focus(), 60);
+    },
+    close() { popLayer('modal'); },
+    isOpen() { return $('#modal').classList.contains('show'); }
+  };
+
+  function openDetail(id) {
+    const ex = LIB.byId[id];
+    const d = ex.defaults || {};
+    const media = '<div class="detail-media">' + (ex.video ? S.videoHTML(ex, '') : '<img data-ex="' + ex.id + '" alt="">') + '</div>';
+    const body = media +
+      '<h4 class="detail-name">' + esc(ex.name_ar) + (ex.draft ? ' <span class="badge-draft">مسودة</span>' : '') + '</h4>' +
+      '<div class="detail-en">' + (ex.name_en ? esc(ex.name_en) + ' · ' : '') + esc(LIB.joints[ex.joint].ar) + '</div>' +
+      (ex.steps_ar.length ? '<ol class="steps">' + ex.steps_ar.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') +
+      '<div class="defaults-line">' + detailParts(d).map(p => '<span class="chip">' + esc(p) + '</span>').join('') + '</div>' +
+      '<p class="note-muted">هاي القيم الافتراضية، وبتقدر تعدلها بعد ما تضيف التمرين.</p>';
+    const on = isSelected(id);
+    const foot = (ex.custom ? '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '" style="flex:0 0 auto">' + icon('edit') + 'تعديل</button>' : '') +
+      '<button type="button" class="btn ' + (on ? 'btn-danger-soft' : 'btn-green') + '" data-detail-toggle="' + id + '">' +
+      (on ? icon('trash') + 'شيل من البرنامج' : icon('plus') + 'إضافة للبرنامج') + '</button>';
+    modal.open(ex.name_ar, body, foot);
+    S.hydrateImages($('#modalBody'), LIB.byId);
+  }
+
+  /* ======================= Review screen ======================= */
+  function reviewOpen() { return $('#review').classList.contains('open'); }
+  function openReview() {
+    renderReview();
+    const v = $('#review');
+    v.classList.add('open'); v.setAttribute('aria-hidden', 'false');
+    const close = () => { v.classList.remove('open'); v.setAttribute('aria-hidden', 'true'); };
+    const top = layers[layers.length - 1];
+    if (top && top.name === 'sheet') {
+      // Replace the sheet's history entry instead of going back and forward (avoids a race).
+      layers.pop().close();
+      layers.push({ name: 'review', close });
+      history.replaceState({ layer: 'review' }, '');
+    } else {
+      pushLayer('review', close);
+    }
+  }
+
+  function stepper(idx, field, label, min, max, step) {
+    const v = state.selected[idx][field];
+    return '<div class="num-field"><label for="f-' + idx + '-' + field + '">' + label + '</label>' +
+      '<div class="stepper"><button type="button" data-step="' + field + '" data-d="' + step + '" aria-label="زيادة">+</button>' +
+      '<input id="f-' + idx + '-' + field + '" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" value="' + esc(v) + '" data-field="' + field + '">' +
+      '<button type="button" data-step="' + field + '" data-d="-' + step + '" aria-label="إنقاص">−</button></div></div>';
+  }
+
+  function selItemHTML(it, i, n) {
+    const ex = LIB.byId[it.id];
+    if (!ex) return '';
+    const sides = SIDE_OPTIONS.map(([v, l]) =>
+      '<button type="button" data-side="' + v + '" aria-pressed="' + (it.side === v) + '">' + l + '</button>').join('');
+    const perDay = [1, 2, 3].map(v =>
+      '<button type="button" data-perday="' + v + '" aria-pressed="' + (Number(it.perDay) === v) + '">' + v + '</button>').join('');
+    return '<div class="sel-item" data-idx="' + i + '" data-id="' + it.id + '">' +
+      '<div class="sel-top">' +
+      '<div class="sel-num">' + (i + 1) + '</div>' +
+      '<div class="sel-thumb"><img data-ex="' + ex.id + '" alt=""></div>' +
+      '<div class="sel-title"><strong>' + esc(ex.name_ar) + '</strong><span>' + esc(ex.name_en) + '</span></div>' +
+      '<div class="sel-tools">' +
+      '<button type="button" class="icon-btn" data-move="-1" aria-label="لفوق"' + (i === 0 ? ' disabled' : '') + '>' + icon('up') + '</button>' +
+      '<button type="button" class="icon-btn" data-move="1" aria-label="لتحت"' + (i === n - 1 ? ' disabled' : '') + '>' + icon('down') + '</button>' +
+      '<button type="button" class="icon-btn danger" data-remove aria-label="حذف">' + icon('trash') + '</button>' +
+      '</div></div>' +
+      '<div class="sel-settings">' +
+      '<div class="num-grid">' +
+      stepper(i, 'sets', 'الجولات', 1, 20, 1) +
+      stepper(i, 'reps', 'التكرارات', 1, 100, 1) +
+      stepper(i, 'hold', 'التثبيت (ث)', 0, 300, 5) +
+      stepper(i, 'rest', 'الراحة (ث)', 0, 600, 15) +
+      '</div>' +
+      '<div class="two-opts">' +
+      '<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">' + perDay + '</div></div>' +
+      '<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">' + sides + '</div></div>' +
+      '</div>' +
+      '<div class="field"><input class="input" data-field="note" placeholder="ملاحظة خاصة بالتمرين (اختياري)، مثلاً: بدون ألم" value="' + esc(it.note) + '"></div>' +
+      '<div class="sel-preview" data-preview>' + esc(detailParts(it).join(' · ')) + '</div>' +
+      '</div></div>';
+  }
+
+  function renderReview() {
+    const p = state.patient;
+    $('#pName').value = p.name || '';
+    $('#pDate').value = p.date || S.todayISO();
+    $('#pPhone').value = p.phone || '';
+    $('#pNote').value = p.note || '';
+    renderSelList();
+  }
+  function renderSelList(flashIdx) {
+    const list = $('#selList');
+    const n = state.selected.length;
+    $('#revCount').textContent = n ? '(' + n + ')' : '';
+    if (!n) {
+      list.innerHTML = '<div class="empty">' + icon('body') + '<strong>لسا ما اخترت تمارين</strong>ارجع للشارت واختار تمارين للمريض.' +
+        '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-goto-chart>' + icon('plus') + 'اختيار تمارين</button></div></div>';
+    } else {
+      list.innerHTML = state.selected.map((it, i) => selItemHTML(it, i, n)).join('');
+      S.hydrateImages(list, LIB.byId);
+      if (flashIdx != null) {
+        const el = list.querySelector('[data-idx="' + flashIdx + '"]');
+        if (el) { el.classList.add('flash'); }
+      }
+    }
+    $('#sendPdf').disabled = !n;
+    $('#sendLink').disabled = !n;
+  }
+
+  function clampField(field, v) {
+    const lim = { sets: [1, 20], reps: [1, 100], hold: [0, 300], rest: [0, 600] }[field];
+    v = Math.round(Number(v));
+    if (!isFinite(v)) v = lim[0];
+    return Math.min(lim[1], Math.max(lim[0], v));
+  }
+  function updatePreview(itemEl, it) {
+    itemEl.querySelector('[data-preview]').textContent = detailParts(it).join(' · ');
+  }
+
+  /* ======================= Templates ======================= */
+  function openTemplates() {
+    const tpls = store.get(TPL_KEY, []);
+    const body = tpls.length
+      ? '<div class="tpl-list">' + tpls.map((t, i) =>
+        '<div class="tpl-row"><div class="grow"><strong>' + esc(t.name) + '</strong><span>' + t.items.length + ' تمارين</span></div>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-tpl-load="' + i + '">استخدام</button>' +
+        '<button type="button" class="icon-btn danger" data-tpl-del="' + i + '" aria-label="حذف القالب">' + icon('trash') + '</button></div>').join('') + '</div>' +
+        '<p class="note-muted">«استخدام» بيضيف تمارين القالب مع إعداداتها للبرنامج الحالي. القوالب محفوظة على هاد الجهاز بس.</p>'
+      : '<div class="empty">' + icon('folder') + '<strong>ما في قوالب محفوظة</strong>اختار تمارين، وبعدين من شاشة المراجعة اكبس «حفظ كقالب».</div>';
+    modal.open('القوالب المحفوظة', body, '', { small: true });
+  }
+  function saveTemplate() {
+    if (!state.selected.length) { toast('اختار تمارين أول'); return; }
+    modal.open('حفظ كقالب',
+      '<div class="field"><label for="tplName">اسم القالب</label><input class="input" id="tplName" data-autofocus placeholder="مثلاً: برنامج ركبة بعد العملية"></div>' +
+      '<p class="note-muted">رح ينحفظ ' + state.selected.length + ' تمارين مع إعداداتها (بدون اسم المريض).</p>',
+      '<button type="button" class="btn btn-primary" data-tpl-save>' + icon('save') + 'حفظ</button>', { small: true });
+  }
+
+  /* ======================= Sending ======================= */
+  function program() {
+    return {
+      name: state.patient.name.trim(),
+      date: state.patient.date,
+      note: state.patient.note.trim(),
+      items: state.selected.map(s => {
+        const it = Object.assign({}, s);
+        const ex = LIB.byId[s.id];
+        if (ex && ex.custom && !isPublished(ex)) {
+          // Own exercises travel inside the link (the patient's phone can't see this device's library).
+          it.c = { j: ex.joint, a: ex.name_ar, e: ex.name_en || '', s: ex.steps_ar, y: ex.youtube || '', v: ex.videoBlob && !ex.youtube ? 1 : 0 };
+        }
+        return it;
+      })
+    };
+  }
+  /* ----- Publishing own exercises to the site (makes patient links short) ----- */
+  const stepsKey = st => (st || []).map(x => String(x).trim()).filter(Boolean).join('\n');
+  /** True when the site's data/exercises.json already has this exercise with the same text, so the link can carry the id only. */
+  function isPublished(ex) {
+    const s = SITE && SITE.byId[ex.id];
+    return !!s && s.name_ar === ex.name_ar && (s.name_en || '') === (ex.name_en || '') &&
+      stepsKey(s.steps_ar) === stepsKey(ex.steps_ar) && (s.youtube || '') === (ex.youtube || '') && (s.joint === ex.joint);
+  }
+  function unpublished() { return LIB ? LIB.exercises.filter(e => e.custom && !isPublished(e)) : []; }
+  function siteJson() {
+    const mine = LIB.exercises.filter(e => e.custom);
+    const mineIds = new Set(mine.map(e => e.id));
+    const keep = SITE.exercises.filter(e => !mineIds.has(e.id));
+    const out = mine.map(e => {
+      const o = { id: e.id, joint: e.joint, name_ar: e.name_ar, name_en: e.name_en || '', steps_ar: e.steps_ar || [], defaults: e.defaults || {} };
+      if (e.youtube) { o.youtube = e.youtube; o.video = e.youtube; }
+      if (e.videoBlob && !e.youtube) o.sentVideo = true;
+      return o;
+    });
+    const data = {
+      _note: 'هاد الملف بيطلعه التطبيق من «مكتبتي ← تثبيت تماريني على الموقع». حطه مكان data/exercises.json وارفع الموقع من جديد.',
+      _updated: S.todayISO(),
+      joints: SITE.joints,
+      exercises: keep.concat(out)
+    };
+    return new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  }
+  function openPublish() {
+    const mine = LIB.exercises.filter(e => e.custom).length;
+    const pend = unpublished().length;
+    const body =
+      '<p style="margin-top:0">الرابط بيطول لما يكون فيه اسم وخطوات تمارينك. لما تثبّت تمارينك على الموقع، الرابط بيحمل رقم التمرين بس وبصير <strong>قصير كثير</strong>.</p>' +
+      '<p class="note-muted">' + (pend ? ('في ' + countText(pend) + ' من أصل ' + mine + ' لسا مش مثبتة على الموقع.') : 'كل تمارينك مثبتة على الموقع ✓') + '</p>' +
+      '<ol class="steps-ol">' +
+      '<li>اضغط «تنزيل الملف» تحت، بينزل ملف اسمه <span class="en">exercises.json</span>.</li>' +
+      '<li>على GitHub افتح مجلد <span class="en">data</span> بمستودع الموقع ← <span class="en">Add file ← Upload files</span>، اسحب الملف واضغط <span class="en">Commit changes</span>. بعد دقيقة أو دقيقتين بيتحدث الموقع.</li>' +
+      '</ol>' +
+      '<p class="note-muted">كل ما تضيف أو تعدّل تمارين، كرر هالخطوات. التمارين اللي مش مثبتة بتضل تشتغل عادي، بس رابطها أطول. الصور والفيديوهات المرفوعة من جهازك ما بتدخل بهاد الملف.</p>';
+    modal.open('روابط أقصر للمرضى', body,
+      '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>' +
+      '<button type="button" class="btn btn-primary" data-publish-dl' + (mine ? '' : ' disabled') + '>' + icon('download') + 'تنزيل الملف</button>', { small: true });
+  }
+
+  function requireName() {
+    const inp = $('#pName');
+    if (state.patient.name.trim()) return true;
+    inp.classList.add('invalid');
+    inp.focus();
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('اكتب اسم المريض أول');
+    return false;
+  }
+  function busy(on, text) {
+    $('#busy').hidden = !on;
+    if (text) $('#busyText').textContent = text;
+  }
+
+  let lastPdf = null;
+  async function sendPdf() {
+    if (!state.selected.length || !requireName()) return;
+    busy(true, 'جاري تجهيز ملف الـ PDF…');
+    try {
+      const prog = program();
+      const res = await S.buildPdf(prog, LIB);
+      lastPdf = res;
+      busy(false);
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [res.file] }));
+      const kb = Math.max(1, Math.round(res.blob.size / 1024));
+      const body =
+        '<div class="share-preview"><div class="ico">' + icon('pdf') + '</div><div class="meta"><strong>' + esc(res.filename) + '</strong>' +
+        '<span>' + res.pages + (res.pages === 1 ? ' صفحة' : res.pages === 2 ? ' صفحتين' : ' صفحات') + ' · ' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + '</span></div></div>' +
+        '<div class="share-btns">' +
+        (canShare ? '<button type="button" class="btn btn-wa btn-block" data-pdf-share>' + icon('wa') + 'مشاركة على واتساب</button>' : '') +
+        '<button type="button" class="btn ' + (canShare ? 'btn-ghost' : 'btn-wa') + ' btn-block" data-pdf-download>' +
+        (canShare ? icon('download') + 'تنزيل الملف' : icon('wa') + 'تنزيل الملف وفتح واتساب') + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-pdf-view>' + icon('eye') + 'معاينة الملف</button>' +
+        '</div>' +
+        (canShare ? '<p class="note-muted">بتفتح قائمة المشاركة، اختار واتساب وبعدين المريض.</p>'
+          : '<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>') + videosBlock(false);
+      modal.open('ملف الـ PDF جاهز', body, '', { small: true });
+    } catch (e) {
+      console.error(e);
+      busy(false);
+      toast('صار خطأ بتجهيز الملف، جرّب مرة ثانية');
+    }
+  }
+  function pdfMessage() {
+    return 'مرحبا ' + state.patient.name.trim() + '، مرفق برنامج تمارينك من ' + S.CFG.centerNameAr + '.';
+  }
+  function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  function patientUrl() {
+    return S.siteBase() + 'patient.html#' + S.encodeProgram(program());
+  }
+  function linkMessage(url) {
+    return 'مرحبا ' + state.patient.name.trim() + '، هذا برنامج تمارينك من ' + S.CFG.centerNameAr + ':\n' + url;
+  }
+  function longNote() {
+    const n = state.selected.filter(s => { const ex = LIB.byId[s.id]; return ex && ex.custom && !isPublished(ex); }).length;
+    if (!n) return '';
+    return '<p class="note-muted">الرابط أطول لأن فيه ' + countText(n) + ' مش مثبتة على الموقع. ' +
+      '<button type="button" class="linkish" data-open-publish>كيف أخليه أقصر؟</button></p>';
+  }
+  function sendLink() {
+    if (!state.selected.length || !requireName()) return;
+    if (!S.siteBase()) { openSiteSettings(true); return; }
+    const url = patientUrl();
+    const body =
+      '<div class="share-preview"><div class="ico link">' + icon('link') + '</div><div class="meta"><strong>صفحة تمارين ' + esc(state.patient.name) + '</strong>' +
+      '<span>' + state.selected.length + ' تمارين · الرابط فيه البرنامج كامل</span></div></div>' +
+      '<div class="share-btns">' +
+      '<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + esc(S.waLink(linkMessage(url), state.patient.phone)) + '">' + icon('wa') + 'إرسال على واتساب</a>' +
+      '<button type="button" class="btn btn-ghost btn-block" data-copy-link>' + icon('copy') + 'نسخ الرابط</button>' +
+      '<a class="btn btn-ghost btn-block" target="_blank" rel="noopener" href="' + esc(url) + '">' + icon('eye') + 'معاينة صفحة المريض</a>' +
+      '</div>' +
+      '<p class="note-muted">' + (state.patient.phone ? 'رح تنفتح محادثة المريض مباشرة.' : 'بيفتح واتساب برسالة جاهزة، واختار المريض.') +
+      '</p>' + longNote() + videosBlock(true);
+    modal.open('رابط المريض جاهز', body, '', { small: true });
+  }
+
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { /* ignore */ }
+      ta.remove(); return ok;
+    }
+  }
+
+  function newProgram() {
+    modal.open('برنامج جديد',
+      '<p style="margin:0">رح تنمسح كل التمارين المختارة وبيانات المريض. متأكد؟</p>',
+      '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
+      '<button type="button" class="btn btn-danger-soft" data-confirm-new>' + icon('new') + 'نعم، ابدأ من جديد</button>', { small: true });
+  }
+
+
+  /* ======================= Own exercise library (saved on this device) ======================= */
+  const objectUrls = [];
+  let userLibOk = true;
+  function objUrl(blob) { const u = URL.createObjectURL(blob); objectUrls.push(u); return u; }
+
+  async function buildLibrary() {
+    const base = await S.loadLibrary();
+    let recs = [];
+    try { recs = await S.userLib.all(); userLibOk = true; } catch (e) { console.warn(e); userLibOk = false; }
+    objectUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const mine = recs.map(r => ({
+      id: r.id, joint: r.joint, custom: true,
+      name_ar: r.name_ar, name_en: r.name_en || '', steps_ar: r.steps_ar || [],
+      defaults: r.defaults || {},
+      image: r.image ? objUrl(r.image) : '',
+      youtube: r.youtube || '',
+      videoBlob: r.video || null,
+      video: r.youtube || (r.video ? objUrl(r.video) : '')
+    }));
+    SITE = base;
+    const mineIds = new Set(mine.map(m => m.id));
+    // An exercise published to the site AND still on this device: the device copy wins (it may be newer).
+    const exercises = base.exercises.filter(e => !mineIds.has(e.id)).concat(mine);
+    const byId = {};
+    exercises.forEach(e => { byId[e.id] = e; });
+    return { joints: base.joints, exercises, byId };
+  }
+  async function reloadLibrary() {
+    LIB = await buildLibrary();
+    state.selected = state.selected.filter(s => LIB.byId[s.id]);
+    save(); renderChart(); renderPanel(); updateCount();
+    if (reviewOpen()) renderSelList();
+  }
+
+  /* ----- Add / edit exercise form ----- */
+  let form = null;
+  const DEF_DEFAULTS = { sets: 3, reps: 10, hold: 0, rest: 30, perDay: 1, side: 'affected' };
+  const mb = b => (b.size / 1048576).toFixed(1) + ' MB';
+
+  async function openExerciseForm(id, joint) {
+    if (!userLibOk) { toast('المتصفح ما بيسمح بالحفظ (جرّب تطلع من وضع التصفح الخفي)', 4000); return; }
+    const rec = id ? await S.userLib.get(id) : null;
+    form = {
+      id: id || null,
+      joint: rec ? rec.joint : (joint || ''),
+      image: rec ? rec.image : null,
+      imageAuto: rec ? !!rec.imageAuto : false,
+      video: rec ? rec.video : null,
+      defaults: Object.assign({}, DEF_DEFAULTS, rec && rec.defaults),
+      previews: []
+    };
+    const jointPills = JOINT_ORDER.map(j =>
+      '<button type="button" data-ef-joint="' + j + '" aria-pressed="' + (form.joint === j) + '">' + esc(LIB.joints[j].ar) + '</button>').join('');
+    const step = (f, label, min, max, st) =>
+      '<div class="num-field"><label for="ef-' + f + '">' + label + '</label><div class="stepper">' +
+      '<button type="button" data-efstep="' + f + '" data-d="' + st + '" aria-label="زيادة">+</button>' +
+      '<input id="ef-' + f + '" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" value="' + form.defaults[f] + '" data-effield="' + f + '">' +
+      '<button type="button" data-efstep="' + f + '" data-d="-' + st + '" aria-label="إنقاص">−</button></div></div>';
+    const body =
+      '<div class="stack ef">' +
+      '<div class="opt-row"><span class="lbl">المفصل *</span><div class="pills" id="efJoints">' + jointPills + '</div></div>' +
+      '<div class="field"><label for="efName">اسم التمرين بالعربي *</label><input class="input" id="efName" placeholder="مثلاً: رفع الرجل وهي مستقيمة" value="' + esc(rec ? rec.name_ar : '') + '"></div>' +
+      '<div class="field"><label for="efNameEn">الاسم بالإنجليزي <span class="hint">(اختياري)</span></label><input class="input" id="efNameEn" dir="ltr" style="text-align:right" placeholder="Straight Leg Raise" value="' + esc(rec ? rec.name_en : '') + '"></div>' +
+      '<div class="field"><label for="efSteps">طريقة العمل <span class="hint">(كل خطوة بسطر، اختياري)</span></label>' +
+      '<textarea class="textarea" id="efSteps" rows="4" placeholder="استلقِ على ظهرك&#10;شدّ عضلة الفخذ&#10;ارفع الرجل وثبّت&#10;نزّلها ببطء">' + esc(rec ? (rec.steps_ar || []).join('\n') : '') + '</textarea></div>' +
+      '<div class="opt-row"><span class="lbl">الفيديو والصورة</span><div class="ef-media" id="efMedia"></div></div>' +
+      '<div class="field"><label for="efYt">أو رابط يوتيوب <span class="hint">(اختياري)</span></label>' +
+      '<input class="input" id="efYt" dir="ltr" style="text-align:right" inputmode="url" placeholder="https://youtu.be/..." value="' + esc(rec ? rec.youtube : '') + '">' +
+      '<span class="hint">فيديو يوتيوب (Unlisted) بيطلع للمريض جوّا صفحة الرابط. الفيديو المرفوع من جهازك بتبعته للمريض على واتساب مع البرنامج.</span></div>' +
+      '<div class="opt-row"><span class="lbl">القيم الافتراضية</span><div class="num-grid">' +
+      step('sets', 'الجولات', 1, 20, 1) + step('reps', 'التكرارات', 1, 100, 1) +
+      step('hold', 'التثبيت (ث)', 0, 300, 5) + step('rest', 'الراحة (ث)', 0, 600, 15) + '</div></div>' +
+      '<div class="two-opts">' +
+      '<div class="opt-row"><span class="lbl">كم مرة باليوم</span><div class="pills">' + [1, 2, 3].map(v =>
+        '<button type="button" data-ef-perday="' + v + '" aria-pressed="' + (Number(form.defaults.perDay) === v) + '">' + v + '</button>').join('') + '</div></div>' +
+      '<div class="opt-row"><span class="lbl">الجهة</span><div class="pills">' + SIDE_OPTIONS.map(([v, l]) =>
+        '<button type="button" data-ef-side="' + v + '" aria-pressed="' + (form.defaults.side === v) + '">' + l + '</button>').join('') + '</div></div>' +
+      '</div></div>';
+    const foot = (id ? '<button type="button" class="btn btn-danger-soft" data-ef-delete style="flex:0 0 auto">' + icon('trash') + 'حذف</button>' : '') +
+      '<button type="button" class="btn btn-primary" data-ef-save>' + icon('check') + (id ? 'حفظ التعديلات' : 'حفظ التمرين') + '</button>';
+    modal.open(id ? 'تعديل التمرين' : 'تمرين جديد', body, foot);
+    renderFormMedia();
+  }
+
+  function renderFormMedia() {
+    const box = $('#efMedia');
+    if (!box || !form) return;
+    form.previews.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const prev = b => { const u = URL.createObjectURL(b); form.previews.push(u); return u; };
+    const pick = (kind, ic, title, sub, accept) =>
+      '<label class="ef-pick">' + icon(ic) + '<b>' + title + '</b><span>' + sub + '</span>' +
+      '<input type="file" class="sr-only" accept="' + accept + '" data-ef-file="' + kind + '"></label>';
+    const actions = (kind, accept) => '<div class="ef-slot-actions">' +
+      '<label class="btn btn-ghost btn-sm">' + icon('new') + 'تغيير<input type="file" class="sr-only" accept="' + accept + '" data-ef-file="' + kind + '"></label>' +
+      '<button type="button" class="btn btn-danger-soft btn-sm" data-ef-clear="' + kind + '">' + icon('trash') + 'شيل</button></div>';
+    let html = '<div class="ef-slot">';
+    html += form.video
+      ? '<div class="ef-prev"><video src="' + prev(form.video) + '" controls playsinline muted preload="metadata"></video></div>' +
+        '<div class="ef-meta">فيديو · ' + mb(form.video) + (form.video.size > 60 * 1048576 ? ' <b class="warn">كبير، الأفضل تضغطه</b>' : '') + '</div>' +
+        actions('video', 'video/*')
+      : pick('video', 'video', 'فيديو التمرين', 'صوّر أو اختار من المعرض', 'video/*');
+    html += '</div><div class="ef-slot">';
+    html += form.image && !(form.imageAuto && form.video === null)
+      ? '<div class="ef-prev"><img src="' + prev(form.image) + '" alt=""></div>' +
+        '<div class="ef-meta">' + (form.imageAuto ? 'صورة مأخوذة من الفيديو' : 'صورة') + '</div>' + actions('image', 'image/*')
+      : pick('image', 'image', 'صورة التمرين', form.video ? 'إذا ما اخترت، بناخد صورة من الفيديو' : 'بتطلع بالـ PDF', 'image/*');
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  async function saveExerciseForm() {
+    const nameEl = $('#efName');
+    const name = nameEl.value.trim();
+    if (!form.joint) { toast('اختار المفصل'); $('#efJoints').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!name) { nameEl.classList.add('invalid'); nameEl.focus(); toast('اكتب اسم التمرين'); return; }
+    const yt = $('#efYt').value.trim();
+    if (yt && !S.youtubeId(yt)) { $('#efYt').classList.add('invalid'); $('#efYt').focus(); toast('رابط يوتيوب مش صحيح'); return; }
+    busy(true, 'جاري حفظ التمرين…');
+    try {
+      let image = form.image, imageAuto = form.imageAuto;
+      if (image instanceof File) { image = await S.userLib.shrinkImage(image); imageAuto = false; }
+      if ((!image || imageAuto) && form.video && form.videoChanged) { image = await S.userLib.videoPoster(form.video); imageAuto = !!image; }
+      if (!image && form.video) { image = await S.userLib.videoPoster(form.video); imageAuto = !!image; }
+      if (imageAuto && !form.video) { image = null; imageAuto = false; }
+      const old = form.id ? await S.userLib.get(form.id) : null;
+      const rec = {
+        id: form.id || S.userLib.newId(),
+        joint: form.joint,
+        name_ar: name,
+        name_en: $('#efNameEn').value.trim(),
+        steps_ar: $('#efSteps').value.split('\n').map(x => x.trim()).filter(Boolean),
+        defaults: Object.assign({}, form.defaults),
+        youtube: yt,
+        image: image || null,
+        imageAuto,
+        video: form.video || null,
+        created: old ? old.created : Date.now(),
+        updated: Date.now()
+      };
+      await S.userLib.put(rec);
+      await reloadLibrary();
+      busy(false);
+      modal.close();
+      toast(old ? 'انحفظت التعديلات' : 'انضاف التمرين لمكتبتك');
+    } catch (e) {
+      console.error(e);
+      busy(false);
+      toast(e && e.name === 'QuotaExceededError' ? 'ما في مساحة كافية على الجهاز' : 'ما قدرنا نحفظ التمرين، جرّب مرة ثانية', 4000);
+    }
+  }
+
+  /* ----- Library menu: templates + backup ----- */
+  async function openLibraryMenu() {
+    const mine = LIB ? LIB.exercises.filter(e => e.custom).length : 0;
+    const tpls = store.get(TPL_KEY, []).length;
+    let usage = '';
+    try {
+      const est = await navigator.storage.estimate();
+      if (est && est.usage) usage = ' · مستخدم ' + (est.usage / 1048576).toFixed(0) + ' MB';
+    } catch (e) { /* ignore */ }
+    const body =
+      '<div class="menu-list">' +
+      '<button type="button" class="menu-row" data-new-ex-menu>' + icon('plus') + '<div><strong>تمرين جديد</strong><span>اسم، خطوات، صورة وفيديو</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-site>' + icon('link') + '<div><strong>رابط الموقع للمرضى</strong><span class="en">' +
+        esc(S.siteBase() || 'لسا مش محدد') + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-publish>' + icon('up') + '<div><strong>تثبيت تماريني على الموقع</strong><span>' +
+        (unpublished().length ? 'لروابط أقصر · ' + countText(unpublished().length) + ' مش مثبتة' : 'كل تمارينك مثبتة ✓ الروابط قصيرة') + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-tpl>' + icon('folder') + '<div><strong>القوالب المحفوظة</strong><span>' + (tpls ? tpls + ' قوالب' : 'ما في قوالب لسا') + '</span></div></button>' +
+      '</div>' +
+      '<div class="backup-box">' +
+      '<strong>' + icon('save') + 'نسخة احتياطية لمكتبتك</strong>' +
+      '<p>تمارينك (' + countText(mine) + usage + ') محفوظة على هاد الجهاز وهاد المتصفح بس. نزّل نسخة احتياطية كل فترة، وبتقدر ترجّعها على أي جهاز ثاني.</p>' +
+      '<div class="review-actions">' +
+      '<button type="button" class="btn btn-soft btn-sm" data-backup' + (mine ? '' : ' disabled') + '>' + icon('download') + 'تنزيل نسخة احتياطية</button>' +
+      '<label class="btn btn-ghost btn-sm">' + icon('upload') + 'استرجاع من نسخة<input type="file" class="sr-only" accept=".json,application/json" data-restore></label>' +
+      '</div></div>';
+    modal.open('مكتبتي', body, '', { small: true });
+  }
+
+  /* ----- Videos picked from this device (they can't travel inside a link) ----- */
+  function localVideos() {
+    return state.selected.map((s, i) => ({ i, ex: LIB.byId[s.id] }))
+      .filter(o => o.ex && o.ex.custom && o.ex.videoBlob && !o.ex.youtube);
+  }
+  function videosBlock(isLink) {
+    const v = localVideos();
+    if (!v.length) return '';
+    return '<div class="vid-box">' + icon('video') + '<div><strong>' + (v.length === 1 ? 'فيديو واحد' : v.length + ' فيديوهات') + ' من جهازك</strong>' +
+      '<span>' + (isLink ? 'الفيديو المرفوع من جهازك ما بيدخل بالرابط. ابعته للمريض بنفس المحادثة:' : 'ابعت فيديوهات التمارين للمريض بنفس المحادثة:') + '</span>' +
+      '<button type="button" class="btn btn-wa btn-sm" data-share-videos>' + icon('wa') + 'إرسال الفيديوهات</button></div></div>';
+  }
+  async function shareVideos() {
+    const files = localVideos().map(o => {
+      const b = o.ex.videoBlob;
+      const ext = (b.type.split('/')[1] || 'mp4').replace('quicktime', 'mov').replace(/;.*/, '');
+      const clean = o.ex.name_ar.replace(/[\\/:*?"<>|#%]+/g, '').replace(/\s+/g, '-');
+      return new File([b], (o.i + 1) + '-' + clean + '.' + ext, { type: b.type || 'video/mp4' });
+    });
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files, text: 'فيديوهات تمارينك من ' + S.CFG.centerNameAr }); }
+      catch (err) { if (err && err.name !== 'AbortError') toast('ما زبطت المشاركة. جرّب ترسلهم واحد واحد'); }
+    } else {
+      files.forEach((f, k) => setTimeout(() => downloadBlob(f, f.name), k * 400));
+      toast('نزلوا الفيديوهات. اسحبهم لمحادثة واتساب', 4000);
+    }
+  }
+
+  /** Clicks inside the modal that belong to the library features. Returns true if handled. */
+  function handleLibraryClick(e) {
+    let b;
+    if ((b = e.target.closest('[data-ef-joint]'))) {
+      form.joint = b.dataset.efJoint;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    } else if ((b = e.target.closest('[data-efstep]'))) {
+      const f = b.dataset.efstep;
+      form.defaults[f] = clampField(f, Number(form.defaults[f]) + Number(b.dataset.d));
+      $('#ef-' + f).value = form.defaults[f];
+    } else if ((b = e.target.closest('[data-ef-perday]'))) {
+      form.defaults.perDay = Number(b.dataset.efPerday);
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    } else if ((b = e.target.closest('[data-ef-side]'))) {
+      form.defaults.side = b.dataset.efSide;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    } else if ((b = e.target.closest('[data-ef-clear]'))) {
+      if (b.dataset.efClear === 'video') { form.video = null; form.videoChanged = true; }
+      else { form.image = null; form.imageAuto = false; }
+      renderFormMedia();
+    } else if (e.target.closest('[data-ef-save]')) {
+      saveExerciseForm();
+    } else if (e.target.closest('[data-ef-delete]')) {
+      const id = form.id;
+      modal.open('حذف التمرين', '<p style="margin:0">رح ينحذف «' + esc($('#efName').value || LIB.byId[id].name_ar) +
+        '» من مكتبتك مع الصورة والفيديو. الروابط اللي بعتّها للمرضى بتضل شغالة.</p>',
+        '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '">إلغاء</button>' +
+        '<button type="button" class="btn btn-danger-soft" data-ef-delete-yes="' + id + '">' + icon('trash') + 'نعم، احذف</button>', { small: true });
+    } else if ((b = e.target.closest('[data-ef-delete-yes]'))) {
+      const id = b.dataset.efDeleteYes;
+      S.userLib.del(id).then(reloadLibrary).then(() => { modal.close(); toast('انحذف التمرين'); });
+    } else if ((b = e.target.closest('[data-edit-ex]'))) {
+      openExerciseForm(b.dataset.editEx);
+    } else if (e.target.closest('[data-new-ex-menu]')) {
+      openExerciseForm(null, panelMode.type === 'joint' ? panelMode.joint : '');
+    } else if (e.target.closest('[data-open-site]')) {
+      openSiteSettings(false);
+    } else if ((b = e.target.closest('[data-site-save]'))) {
+      const inp = $('#siteUrl');
+      const u = S.normalizeSiteUrl(inp.value);
+      if (!u || /claude\.ai|claudeusercontent/i.test(u)) { inp.classList.add('invalid'); inp.focus(); toast('اكتب رابط موقعك (مثلاً على GitHub Pages)'); return true; }
+      store.set('support.siteUrl', u);
+      updateBanner();
+      toast('انحفظ رابط الموقع');
+      if (b.dataset.siteSave === 'link') { modal.close(); setTimeout(sendLink, 300); } else modal.close();
+    } else if (e.target.closest('[data-open-publish]')) {
+      openPublish();
+    } else if (e.target.closest('[data-publish-dl]')) {
+      downloadBlob(siteJson(), 'exercises.json');
+      toast('نزل الملف. حطه بمجلد data وارفع الموقع', 4000);
+    } else if (e.target.closest('[data-open-tpl]')) {
+      openTemplates();
+    } else if (e.target.closest('[data-backup]')) {
+      busy(true, 'جاري تجهيز النسخة الاحتياطية…');
+      S.userLib.exportBlob().then(blob => {
+        busy(false);
+        downloadBlob(blob, 'support-exercises-backup-' + S.todayISO() + '.json');
+        toast('نزلت النسخة الاحتياطية');
+      }).catch(err => { console.error(err); busy(false); toast('ما زبط تجهيز النسخة'); });
+    } else if (e.target.closest('[data-share-videos]')) {
+      shareVideos();
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /* ----- Public site address (where patient links point) ----- */
+  function openSiteSettings(fromLink) {
+    const cur = store.get('support.siteUrl', '') || S.CFG.siteUrl || '';
+    const body =
+      (fromLink ? '<p style="margin:0 0 12px"><b>رابط المريض لازم يفتح من موقعك العام</b>، مش من Claude. ارفع البرنامج على GitHub Pages مرة وحدة (خطوات بسيطة بالـ README)، وبعدين اكتب رابط الموقع هون.</p>' : '') +
+      '<div class="field"><label for="siteUrl">رابط موقعك</label>' +
+      '<input class="input" id="siteUrl" dir="ltr" inputmode="url" placeholder="https://username.github.io/support" value="' + esc(cur) + '" data-autofocus>' +
+      '<span class="hint">المريض بيفتح صفحته من هاد الرابط بدون أي تسجيل، ويشوف تمارينه بس. واجهة المعالج ما بتنفتحله.</span></div>' +
+      (S.isPublicHost() ? '<p class="url-ok">البرنامج مفتوح هلأ من موقع عام، فالرابط بيشتغل تلقائياً حتى لو تركت الخانة فاضية.</p>' : '');
+    const foot = '<button type="button" class="btn btn-primary" data-site-save="' + (fromLink ? 'link' : '') + '">' + icon('check') + 'حفظ</button>';
+    modal.open('رابط الموقع للمرضى', body, foot, { small: true });
+  }
+  function updateBanner() {
+    const el = $('#previewBanner');
+    if (!el) return;
+    const show = !S.siteBase();
+    el.hidden = !show;
+    if (show) el.innerHTML = 'هاي نسخة تجريبية. عشان روابط المرضى تفتح عندهم بدون Claude، ارفع البرنامج على GitHub Pages و<button type="button" data-open-site>حط رابط الموقع</button>';
+  }
+
+  function bindLibrary() {
+    updateBanner();
+    $('#previewBanner').addEventListener('click', e => { if (e.target.closest('[data-open-site]')) openSiteSettings(false); });
+    const m = $('#modal');
+    m.addEventListener('change', async e => {
+      const inp = e.target;
+      if (inp.matches('[data-ef-file]') && inp.files && inp.files[0]) {
+        const f = inp.files[0];
+        if (inp.dataset.efFile === 'video') {
+          form.video = f; form.videoChanged = true;
+          if (form.imageAuto) form.image = null;
+        } else { form.image = f; form.imageAuto = false; }
+        renderFormMedia();
+      } else if (inp.matches('[data-restore]') && inp.files && inp.files[0]) {
+        busy(true, 'جاري الاسترجاع…');
+        try {
+          const n = await S.userLib.importFile(inp.files[0]);
+          await reloadLibrary();
+          busy(false); modal.close(); toast('ترجّع ' + countText(n));
+        } catch (err) { console.error(err); busy(false); toast('الملف مش نسخة احتياطية صحيحة', 4000); }
+      }
+    });
+    m.addEventListener('input', e => {
+      const inp = e.target;
+      if (inp.matches('[data-effield]') && inp.value !== '') form.defaults[inp.dataset.effield] = clampField(inp.dataset.effield, inp.value);
+      if (inp.classList.contains('invalid')) inp.classList.remove('invalid');
+    });
+  }
+
+  /* ======================= Events ======================= */
+  function bind() {
+    // Chart
+    $('#bodyChart').addEventListener('click', e => {
+      const b = e.target.closest('[data-joint]');
+      if (b) showJoint(b.dataset.joint);
+    });
+    $('#bodyChart').addEventListener('mouseover', e => {
+      const b = e.target.closest('[data-joint]');
+      $$('#bodyChart .leader').forEach(l => l.classList.toggle('active',
+        (b && l.dataset.j === b.dataset.joint) || (panelMode.type === 'joint' && l.dataset.j === panelMode.joint)));
+    });
+    $$('.seg [data-view]').forEach(b => b.addEventListener('click', () => {
+      state.view = b.dataset.view; save(); renderChart();
+    }));
+    $('#allBtn').addEventListener('click', showAll);
+
+    // Sheet
+    $('#sheetBackdrop').addEventListener('click', closeSheet);
+    $('#closeSheet').addEventListener('click', closeSheet);
+
+    // Search
+    $$('[data-search]').forEach(inp => inp.addEventListener('input', () => setSearch(inp.value)));
+    $$('[data-clear]').forEach(b => b.addEventListener('click', () => { clearSearch(); }));
+
+    // Exercise cards
+    $('#panel').addEventListener('click', e => {
+      const nb = e.target.closest('[data-new-ex]');
+      if (nb) { openExerciseForm(null, nb.dataset.newEx || (panelMode.type === 'joint' ? panelMode.joint : '')); return; }
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const id = b.closest('[data-id]').dataset.id;
+      if (b.dataset.act === 'add') toggleExercise(id);
+      else openDetail(id);
+    });
+
+    // Bottom bar
+    $('#reviewBtn').addEventListener('click', openReview);
+
+    // Review
+    $('#reviewBack').addEventListener('click', () => popLayer('review'));
+    $('#addMore').addEventListener('click', () => { popLayer('review'); });
+    ['pName', 'pDate', 'pPhone', 'pNote'].forEach(id => {
+      const key = { pName: 'name', pDate: 'date', pPhone: 'phone', pNote: 'note' }[id];
+      $('#' + id).addEventListener('input', e => {
+        state.patient[key] = e.target.value;
+        if (id === 'pName') e.target.classList.remove('invalid');
+        save();
+      });
+    });
+
+    const list = $('#selList');
+    list.addEventListener('click', e => {
+      if (e.target.closest('[data-goto-chart]')) { popLayer('review'); return; }
+      const itemEl = e.target.closest('.sel-item');
+      if (!itemEl) return;
+      const i = Number(itemEl.dataset.idx);
+      const it = state.selected[i];
+      let b;
+      if ((b = e.target.closest('[data-move]'))) {
+        const j = i + Number(b.dataset.move);
+        if (j < 0 || j >= state.selected.length) return;
+        [state.selected[i], state.selected[j]] = [state.selected[j], state.selected[i]];
+        save(); renderSelList(j);
+      } else if (e.target.closest('[data-remove]')) {
+        const ex = LIB.byId[it.id];
+        state.selected.splice(i, 1);
+        save(); renderSelList(); updateCount(); renderChart(); refreshCard(it.id);
+        toast('انحذف: ' + ex.name_ar);
+      } else if ((b = e.target.closest('[data-step]'))) {
+        const f = b.dataset.step;
+        it[f] = clampField(f, Number(it[f]) + Number(b.dataset.d));
+        itemEl.querySelector('input[data-field="' + f + '"]').value = it[f];
+        updatePreview(itemEl, it); save();
+      } else if ((b = e.target.closest('[data-side]'))) {
+        it.side = b.dataset.side;
+        b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        updatePreview(itemEl, it); save();
+      } else if ((b = e.target.closest('[data-perday]'))) {
+        it.perDay = Number(b.dataset.perday);
+        b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        updatePreview(itemEl, it); save();
+      }
+    });
+    list.addEventListener('input', e => {
+      const inp = e.target.closest('[data-field]');
+      if (!inp) return;
+      const itemEl = inp.closest('.sel-item');
+      const it = state.selected[Number(itemEl.dataset.idx)];
+      const f = inp.dataset.field;
+      if (f === 'note') it.note = inp.value;
+      else if (inp.value !== '') it[f] = clampField(f, inp.value);
+      updatePreview(itemEl, it); save();
+    });
+    list.addEventListener('change', e => {
+      const inp = e.target.closest('input[type="number"]');
+      if (!inp) return;
+      const it = state.selected[Number(inp.closest('.sel-item').dataset.idx)];
+      inp.value = it[inp.dataset.field];
+    });
+
+    $('#saveTpl').addEventListener('click', saveTemplate);
+    $('#openTpl').addEventListener('click', openTemplates);
+    $('#tplBtn').addEventListener('click', openLibraryMenu);
+    $('#newExBtn').addEventListener('click', () => openExerciseForm(null, panelMode.type === 'joint' ? panelMode.joint : ''));
+    $('#newProgram').addEventListener('click', newProgram);
+    $('#sendPdf').addEventListener('click', sendPdf);
+    $('#sendLink').addEventListener('click', sendLink);
+
+    // Modal actions
+    const m = $('#modal');
+    m.addEventListener('click', async e => {
+      if (e.target === m || e.target.closest('[data-close]')) { modal.close(); return; }
+      let b;
+      if (handleLibraryClick(e)) return;
+      if ((b = e.target.closest('[data-detail-toggle]'))) {
+        toggleExercise(b.dataset.detailToggle); modal.close();
+      } else if (e.target.closest('[data-tpl-save]')) {
+        const name = ($('#tplName').value || '').trim();
+        if (!name) { $('#tplName').classList.add('invalid'); $('#tplName').focus(); return; }
+        const tpls = store.get(TPL_KEY, []);
+        const items = state.selected.map(s => Object.assign({}, s));
+        const ex = tpls.findIndex(t => t.name === name);
+        if (ex >= 0) tpls[ex].items = items; else tpls.push({ name, items });
+        store.set(TPL_KEY, tpls);
+        modal.close(); toast('انحفظ القالب: ' + name);
+      } else if ((b = e.target.closest('[data-tpl-load]'))) {
+        const t = store.get(TPL_KEY, [])[Number(b.dataset.tplLoad)];
+        if (!t) return;
+        let added = 0;
+        t.items.forEach(it => { if (LIB.byId[it.id] && !isSelected(it.id)) { state.selected.push(Object.assign({}, it)); added++; } });
+        save(); updateCount(true); renderChart(); renderPanel();
+        if (reviewOpen()) renderSelList();
+        modal.close();
+        toast(added ? 'انضاف ' + added + ' تمارين من «' + t.name + '»' : 'تمارين القالب موجودة أصلاً');
+      } else if ((b = e.target.closest('[data-tpl-del]'))) {
+        const tpls = store.get(TPL_KEY, []);
+        tpls.splice(Number(b.dataset.tplDel), 1);
+        store.set(TPL_KEY, tpls);
+        modal.close(); setTimeout(openTemplates, 280);
+      } else if (e.target.closest('[data-confirm-new]')) {
+        state.selected = [];
+        state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
+        save(); renderReview(); updateCount(); renderChart(); renderPanel();
+        modal.close(); toast('بلّشنا برنامج جديد');
+      } else if (e.target.closest('[data-copy-link]')) {
+        const ok = await copyText(patientUrl());
+        toast(ok ? 'انسخ الرابط' : 'ما قدرنا ننسخ، جرّب مرة ثانية');
+      } else if (e.target.closest('[data-pdf-share]')) {
+        try {
+          await navigator.share({ files: [lastPdf.file], title: lastPdf.filename, text: pdfMessage() });
+        } catch (err) { if (err && err.name !== 'AbortError') toast('ما زبطت المشاركة، نزّل الملف بدالها'); }
+      } else if (e.target.closest('[data-pdf-download]')) {
+        downloadBlob(lastPdf.blob, lastPdf.filename);
+        if (!(navigator.canShare && navigator.canShare({ files: [lastPdf.file] }))) {
+          window.open(S.waLink(pdfMessage(), state.patient.phone), '_blank', 'noopener');
+          toast('نزل الملف. اسحبه لمحادثة واتساب', 4000);
+        }
+      } else if (e.target.closest('[data-pdf-view]')) {
+        const url = URL.createObjectURL(lastPdf.blob);
+        window.open(url, '_blank', 'noopener');
+      }
+    });
+    m.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.id === 'tplName') m.querySelector('[data-tpl-save]').click();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (modal.isOpen()) modal.close();
+      else if (reviewOpen()) popLayer('review');
+      else if (sheetOpen()) closeSheet();
+    });
+
+    bindLibrary();
+    desktopMQ.addEventListener('change', () => {
+      if (desktopMQ.matches && sheetOpen()) closeSheet();
+    });
+  }
+
+  /* ======================= Init ======================= */
+  async function init() {
+    renderChart();
+    bind();
+    updateCount();
+    try {
+      await document.fonts.ready;
+      LIB = await buildLibrary();
+      state.selected = state.selected.filter(s => LIB.byId[s.id]);
+      renderChart(); renderPanel(); updateCount();
+    } catch (e) {
+      console.error(e);
+      const local = location.protocol === 'file:';
+      $('#panelBody').innerHTML = '<div class="empty">' + icon('x') + '<strong>ما قدرنا نحمّل مكتبة التمارين</strong>' +
+        (local ? 'الموقع لازم ينفتح من خلال الاستضافة (GitHub Pages) أو سيرفر محلي، مش بفتح الملف مباشرة. شوف README.'
+          : 'تأكد إن الملف data/exercises.json موجود وصيغته صحيحة.') + '</div>';
+    }
+  }
+  init();
+})();

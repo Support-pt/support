@@ -1,0 +1,38 @@
+{
+  "_note": "تمارين ثابتة على الموقع (اختياري). التمارين بتنضاف عادة من داخل البرنامج بزر «تمرين جديد». شوف README.",
+  "joints": {
+    "neck": {
+      "ar": "الرقبة",
+      "en": "Neck"
+    },
+    "shoulder": {
+      "ar": "الكتف",
+      "en": "Shoulder"
+    },
+    "elbow": {
+      "ar": "الكوع",
+      "en": "Elbow"
+    },
+    "wrist": {
+      "ar": "الرسغ",
+      "en": "Wrist & Hand"
+    },
+    "lowback": {
+      "ar": "أسفل الظهر",
+      "en": "Lower Back"
+    },
+    "pelvis": {
+      "ar": "الحوض",
+      "en": "Hip & Pelvis"
+    },
+    "knee": {
+      "ar": "الركبة",
+      "en": "Knee"
+    },
+    "ankle": {
+      "ar": "الكاحل",
+      "en": "Ankle & Foot"
+    }
+  },
+  "exercises": []
+}

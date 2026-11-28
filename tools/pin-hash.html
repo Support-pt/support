@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>تغيير رمز PIN</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { display: grid; place-items: center; min-height: 100vh; padding: 16px; }
+    .card { max-width: 440px; width: 100%; }
+    code { display: block; direction: ltr; text-align: left; word-break: break-all; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; margin-top: 8px; user-select: all; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 class="card-title">تغيير رمز الدخول (PIN)</h3>
+    <div class="stack">
+      <div class="field">
+        <label for="pin">الرمز الجديد (4 أرقام)</label>
+        <input class="input" id="pin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="مثلاً 4821" dir="ltr">
+      </div>
+      <div id="out" class="note-muted">اكتب 4 أرقام، وبيطلعلك سطر تنسخه.</div>
+    </div>
+  </div>
+  <script>
+    const inp = document.getElementById('pin'), out = document.getElementById('out');
+    inp.addEventListener('input', async () => {
+      const v = inp.value.replace(/\D/g, '').slice(0, 4);
+      inp.value = v;
+      if (v.length !== 4) { out.textContent = 'اكتب 4 أرقام، وبيطلعلك سطر تنسخه.'; return; }
+      if (!crypto.subtle) { out.textContent = 'افتح هاي الصفحة من رابط https (Netlify).'; return; }
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+      const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      out.innerHTML = 'افتح الملف <b>js/config.js</b> وبدّل سطر pinHash بهاد السطر:<code>pinHash: \'' + h + '\',</code>';
+    });
+  </script>
+</body>
+</html>
