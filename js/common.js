@@ -177,7 +177,7 @@
   let libPromise = null;
   function loadLibrary() {
     if (libPromise) return libPromise;
-    libPromise = fetch('data/exercises.json', { cache: 'no-cache' })
+    libPromise = fetch('data/exercises.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(data => {
         const byId = {};
