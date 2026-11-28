@@ -300,7 +300,7 @@
       '<div class="defaults-line">' + detailParts(d).map(p => '<span class="chip">' + esc(p) + '</span>').join('') + '</div>' +
       '<p class="note-muted">هاي القيم الافتراضية، وبتقدر تعدلها بعد ما تضيف التمرين.</p>';
     const on = isSelected(id);
-    const foot = (ex.custom ? '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '" style="flex:0 0 auto">' + icon('edit') + 'تعديل</button>' : '') +
+    const foot = (ex.custom || ex.site ? '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '" style="flex:0 0 auto">' + icon('edit') + 'تعديل</button>' : '') +
       '<button type="button" class="btn ' + (on ? 'btn-danger-soft' : 'btn-green') + '" data-detail-toggle="' + id + '">' +
       (on ? icon('trash') + 'شيل من البرنامج' : icon('plus') + 'إضافة للبرنامج') + '</button>';
     modal.open(ex.name_ar, body, foot);
@@ -440,47 +440,109 @@
       })
     };
   }
-  /* ----- Publishing own exercises to the site (makes patient links short) ----- */
+  /* ----- Publishing own exercises to the website (GitHub Pages) ----- */
   const stepsKey = st => (st || []).map(x => String(x).trim()).filter(Boolean).join('\n');
-  /** True when the site's data/exercises.json already has this exercise with the same text, so the link can carry the id only. */
+  const DEL_KEY = 'support.pendingDelete';
+  const pendingDeletes = () => store.get(DEL_KEY, []);
+  /** True when the LIVE site (data/exercises.json) already has this version, so a patient link can carry the id only. */
   function isPublished(ex) {
+    if (!ex.custom) return true;
     const s = SITE && SITE.byId[ex.id];
-    return !!s && s.name_ar === ex.name_ar && (s.name_en || '') === (ex.name_en || '') &&
+    if (!s) return false;
+    if ((s.updated || 0) >= (ex.updated || 0) && s.updated) return true;
+    return s.name_ar === ex.name_ar && (s.name_en || '') === (ex.name_en || '') &&
       stepsKey(s.steps_ar) === stepsKey(ex.steps_ar) && (s.youtube || '') === (ex.youtube || '') && (s.joint === ex.joint);
   }
-  function unpublished() { return LIB ? LIB.exercises.filter(e => e.custom && !isPublished(e)) : []; }
-  function siteJson() {
-    const mine = LIB.exercises.filter(e => e.custom);
-    const mineIds = new Set(mine.map(e => e.id));
-    const keep = SITE.exercises.filter(e => !mineIds.has(e.id));
-    const out = mine.map(e => {
-      const o = { id: e.id, joint: e.joint, name_ar: e.name_ar, name_en: e.name_en || '', steps_ar: e.steps_ar || [], defaults: e.defaults || {} };
-      if (e.youtube) { o.youtube = e.youtube; o.video = e.youtube; }
-      if (e.videoBlob && !e.youtube) o.sentVideo = true;
-      return o;
-    });
-    const data = {
-      _note: 'هاد الملف بيطلعه التطبيق من «مكتبتي ← تثبيت تماريني على الموقع». حطه مكان data/exercises.json وارفع الموقع من جديد.',
-      _updated: S.todayISO(),
-      joints: SITE.joints,
-      exercises: keep.concat(out)
-    };
-    return new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  /** Changes on this device that were never sent to the site. */
+  function unpublished() { return LIB ? LIB.exercises.filter(e => e.custom && e.pubAt !== e.updated && !isPublished(e)) : []; }
+  function pendingCount() { return unpublished().length + pendingDeletes().filter(d => !d.pub).length; }
+  const canPublish = () => !!(S.publisher && S.publisher.repoInfo().owner && S.publisher.token());
+
+  let publishing = false;
+  async function publishNow(opts) {
+    opts = opts || {};
+    if (publishing) return;
+    if (!canPublish()) { if (!opts.auto) openPublish(); return; }
+    const recs = [];
+    for (const ex of unpublished()) { const r = await S.userLib.get(ex.id); if (r) recs.push(r); }
+    const dels = pendingDeletes().filter(d => !d.pub).map(d => d.id);
+    if (!recs.length && !dels.length) { if (!opts.auto) toast('كل تمارينك منشورة على الموقع ✓'); return; }
+    publishing = true;
+    busy(true, 'جاري النشر على الموقع…');
+    try {
+      const res = await S.publisher.publish(recs, dels, t => busy(true, t));
+      for (const r of recs) { r.pubAt = r.updated; await S.userLib.put(r); }
+      store.set(DEL_KEY, pendingDeletes().map(d => (dels.includes(d.id) ? { id: d.id, pub: true } : d)));
+      store.set('support.lastPublish', Date.now());
+      await reloadLibrary();
+      busy(false);
+      if (res.skippedVideos.length) {
+        modal.open('انتشر، بس في فيديو كبير', '<p style="margin:0">الفيديو تبع «' + esc(res.skippedVideos.join('، ')) + '» أكبر من ' +
+          Math.round(S.publisher.MAX_VIDEO / 1048576) + ' MB، فما انرفع (باقي التمرين انتشر). صغّره بسكربت الشعار، أو ارفعه على يوتيوب Unlisted وحط الرابط بالتمرين.</p>',
+          '<button type="button" class="btn btn-primary" data-close>تمام</button>', { small: true });
+      } else {
+        toast('انتشر على الموقع ✓ بيظهر بكل الأجهزة خلال دقيقة أو دقيقتين', 4500);
+      }
+      if (!opts.auto && modal.isOpen() && $('#pubBox')) modal.close();
+    } catch (e) {
+      console.error(e);
+      busy(false);
+      const st = e && e.status;
+      toast(st === 401 ? 'مفتاح GitHub منتهي أو غلط. افتح «نشر على الموقع» وحط مفتاح جديد'
+        : st === 403 || st === 404 ? 'المفتاح ما إله صلاحية على المستودع. شوف خطوات المفتاح'
+        : 'ما زبط النشر (تأكد من الإنترنت). التمارين محفوظة على جهازك وبتقدر تنشرها بعدين', 5000);
+    } finally { publishing = false; }
+  }
+  function tokenSteps() {
+    const r = S.publisher.repoInfo();
+    return '<ol class="steps-ol">' +
+      '<li>من الكمبيوتر أو الموبايل افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="en">github.com/settings/personal-access-tokens/new</a> (وانت داخل على حسابك).</li>' +
+      '<li><b>Token name</b>: اكتب أي اسم، مثلاً <span class="en">support-app</span>. <b>Expiration</b>: اختار أطول مدة (مثلاً سنة).</li>' +
+      '<li><b>Repository access</b>: اختار <span class="en">Only select repositories</span> وبعدين اختار <span class="en">' + esc(r.owner + '/' + r.repo) + '</span>.</li>' +
+      '<li><b>Permissions</b> ← <span class="en">Repository permissions</span> ← <b>Contents</b>: اختار <span class="en">Read and write</span>.</li>' +
+      '<li>انزل لتحت واضغط <b>Generate token</b>، وانسخ المفتاح (بيبلش بـ <span class="en">github_pat_</span>) وحطه هون.</li>' +
+      '</ol>';
   }
   function openPublish() {
-    const mine = LIB.exercises.filter(e => e.custom).length;
-    const pend = unpublished().length;
-    const body =
-      '<p style="margin-top:0">الرابط بيطول لما يكون فيه اسم وخطوات تمارينك. لما تثبّت تمارينك على الموقع، الرابط بيحمل رقم التمرين بس وبصير <strong>قصير كثير</strong>.</p>' +
-      '<p class="note-muted">' + (pend ? ('في ' + countText(pend) + ' من أصل ' + mine + ' لسا مش مثبتة على الموقع.') : 'كل تمارينك مثبتة على الموقع ✓') + '</p>' +
-      '<ol class="steps-ol">' +
-      '<li>اضغط «تنزيل الملف» تحت، بينزل ملف اسمه <span class="en">exercises.json</span>.</li>' +
-      '<li>على GitHub افتح مجلد <span class="en">data</span> بمستودع الموقع ← <span class="en">Add file ← Upload files</span>، اسحب الملف واضغط <span class="en">Commit changes</span>. بعد دقيقة أو دقيقتين بيتحدث الموقع.</li>' +
-      '</ol>' +
-      '<p class="note-muted">كل ما تضيف أو تعدّل تمارين، كرر هالخطوات. التمارين اللي مش مثبتة بتضل تشتغل عادي، بس رابطها أطول. الصور والفيديوهات المرفوعة من جهازك ما بتدخل بهاد الملف.</p>';
-    modal.open('روابط أقصر للمرضى', body,
+    if (!S.publisher || !S.publisher.repoInfo().owner) {
+      modal.open('نشر على الموقع', '<p style="margin:0">النشر بيشتغل لما تفتح البرنامج من موقعك على GitHub.</p>', '<button type="button" class="btn btn-primary" data-close>تمام</button>', { small: true });
+      return;
+    }
+    const pend = unpublished(), dels = pendingDeletes().filter(d => !d.pub);
+    const r = S.publisher.repoInfo();
+    if (!S.publisher.token()) {
+      const body = '<div id="pubBox"><p style="margin-top:0">لما تنشر تمارينك على الموقع، بتطلع <b>بكل أجهزتك</b> (موبايل، كمبيوتر…) وللمرضى مع الصور والفيديوهات، وبتصير روابط المرضى <b>أقصر</b>.</p>' +
+        '<p>بتحتاج «مفتاح» من GitHub مرة وحدة بس، عشان البرنامج يقدر يحفظ على موقعك:</p>' + tokenSteps() +
+        '<div class="field"><label for="ghToken">المفتاح</label><input class="input" id="ghToken" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." data-autofocus></div>' +
+        '<p class="note-muted">المفتاح بينحفظ على هاد الجهاز بس، وما بينكتب بالموقع. على كل جهاز بدك تنشر منه، حط نفس المفتاح.</p></div>';
+      modal.open('ربط البرنامج بموقعك', body,
+        '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
+        '<button type="button" class="btn btn-primary" data-gh-save>' + icon('check') + 'حفظ وتجربة</button>', { small: true });
+      return;
+    }
+    const names = pend.map(e => '<li>' + esc(e.name_ar) + '</li>').join('') + dels.map(d => '<li>حذف تمرين</li>').join('');
+    const body = '<div id="pubBox">' +
+      (names ? '<p style="margin-top:0">في ' + (pend.length + dels.length) + ' تغييرات على هاد الجهاز لسا مش على الموقع:</p><ul class="steps-ol">' + names + '</ul>'
+        : '<p style="margin-top:0">كل تمارينك منشورة على الموقع ✓ وبتطلع بكل الأجهزة.</p>') +
+      '<p class="note-muted">مربوط مع <span class="en">' + esc(r.owner + '/' + r.repo) + '</span>. لما تحفظ تمرين، بينشر تلقائياً. بعد النشر الموقع بيتحدث خلال دقيقة أو دقيقتين.</p>' +
+      '<button type="button" class="linkish" data-gh-forget>تغيير أو شيل المفتاح من هاد الجهاز</button></div>';
+    modal.open('نشر على الموقع', body,
       '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>' +
-      '<button type="button" class="btn btn-primary" data-publish-dl' + (mine ? '' : ' disabled') + '>' + icon('download') + 'تنزيل الملف</button>', { small: true });
+      '<button type="button" class="btn btn-primary" data-publish-now' + (names ? '' : ' disabled') + '>' + icon('up') + 'نشر الآن</button>', { small: true });
+  }
+  /** Exercise that is on the site but not on this device: copy it here so it can be edited. */
+  async function recFromSite(id) {
+    const ex = SITE && SITE.byId[id];
+    if (!ex) return null;
+    const get = async u => { try { const r = await fetch(u); return r.ok ? await r.blob() : null; } catch (e) { return null; } };
+    const isFile = u => u && !/^https?:/i.test(u) && !S.youtubeId(u);
+    return {
+      id: ex.id, joint: ex.joint, name_ar: ex.name_ar, name_en: ex.name_en || '', steps_ar: ex.steps_ar || [],
+      defaults: ex.defaults || {}, youtube: ex.youtube || (S.youtubeId(ex.video || '') ? ex.video : ''),
+      image: isFile(ex.image) ? await get(ex.image) : null, imageAuto: false,
+      video: isFile(ex.video) ? await get(ex.video) : null,
+      created: ex.updated || Date.now(), updated: ex.updated || 0
+    };
   }
 
   function requireName() {
@@ -547,7 +609,7 @@
     const n = state.selected.filter(s => { const ex = LIB.byId[s.id]; return ex && ex.custom && !isPublished(ex); }).length;
     if (!n) return '';
     return '<p class="note-muted">الرابط أطول لأن فيه ' + countText(n) + ' مش مثبتة على الموقع. ' +
-      '<button type="button" class="linkish" data-open-publish>كيف أخليه أقصر؟</button></p>';
+      '<button type="button" class="linkish" data-open-publish>انشرها على الموقع</button></p>';
   }
   function sendLink() {
     if (!state.selected.length || !requireName()) return;
@@ -594,8 +656,21 @@
     let recs = [];
     try { recs = await S.userLib.all(); userLibOk = true; } catch (e) { console.warn(e); userLibOk = false; }
     objectUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    // Local copies the site already has (same or newer version, e.g. published from here or another device) are removed.
+    const siteById = {};
+    base.exercises.forEach(e => { siteById[e.id] = e; });
+    const stale = recs.filter(r => r.pubAt === r.updated && siteById[r.id] && (siteById[r.id].updated || 0) >= (r.updated || 0));
+    if (stale.length) {
+      await Promise.all(stale.map(r => S.userLib.del(r.id).catch(() => {})));
+      recs = recs.filter(r => !stale.includes(r));
+    }
+    // Deletions that the live site already reflects are done.
+    const dels = pendingDeletes();
+    const delsLeft = dels.filter(d => !(d.pub && !siteById[d.id]));
+    if (delsLeft.length !== dels.length) store.set(DEL_KEY, delsLeft);
+    const hidden = new Set(delsLeft.map(d => d.id));
     const mine = recs.map(r => ({
-      id: r.id, joint: r.joint, custom: true,
+      id: r.id, joint: r.joint, custom: true, updated: r.updated || 0, pubAt: r.pubAt,
       name_ar: r.name_ar, name_en: r.name_en || '', steps_ar: r.steps_ar || [],
       defaults: r.defaults || {},
       image: r.image ? objUrl(r.image) : '',
@@ -606,7 +681,8 @@
     SITE = base;
     const mineIds = new Set(mine.map(m => m.id));
     // An exercise published to the site AND still on this device: the device copy wins (it may be newer).
-    const exercises = base.exercises.filter(e => !mineIds.has(e.id)).concat(mine);
+    const exercises = base.exercises.filter(e => !mineIds.has(e.id) && !hidden.has(e.id)).map(e => Object.assign({ site: true }, e))
+      .concat(mine.filter(e => !hidden.has(e.id)));
     const byId = {};
     exercises.forEach(e => { byId[e.id] = e; });
     return { joints: base.joints, exercises, byId };
@@ -625,7 +701,13 @@
 
   async function openExerciseForm(id, joint) {
     if (!userLibOk) { toast('المتصفح ما بيسمح بالحفظ (جرّب تطلع من وضع التصفح الخفي)', 4000); return; }
-    const rec = id ? await S.userLib.get(id) : null;
+    let rec = id ? await S.userLib.get(id) : null;
+    if (id && !rec) {
+      busy(true, 'جاري تحميل التمرين…');
+      rec = await recFromSite(id);
+      busy(false);
+      if (!rec) { toast('ما لقينا التمرين'); return; }
+    }
     form = {
       id: id || null,
       joint: rec ? rec.joint : (joint || ''),
@@ -708,7 +790,7 @@
       if ((!image || imageAuto) && form.video && form.videoChanged) { image = await S.userLib.videoPoster(form.video); imageAuto = !!image; }
       if (!image && form.video) { image = await S.userLib.videoPoster(form.video); imageAuto = !!image; }
       if (imageAuto && !form.video) { image = null; imageAuto = false; }
-      const old = form.id ? await S.userLib.get(form.id) : null;
+      const old = form.id ? ((await S.userLib.get(form.id)) || (SITE && SITE.byId[form.id]) || null) : null;
       const rec = {
         id: form.id || S.userLib.newId(),
         joint: form.joint,
@@ -720,14 +802,15 @@
         image: image || null,
         imageAuto,
         video: form.video || null,
-        created: old ? old.created : Date.now(),
+        created: (old && old.created) || Date.now(),
         updated: Date.now()
       };
       await S.userLib.put(rec);
       await reloadLibrary();
       busy(false);
       modal.close();
-      toast(old ? 'انحفظت التعديلات' : 'انضاف التمرين لمكتبتك');
+      if (canPublish()) publishNow({ auto: true });
+      else toast((old ? 'انحفظت التعديلات' : 'انضاف التمرين') + ' على هاد الجهاز. انشره على الموقع عشان يطلع بكل الأجهزة', 4500);
     } catch (e) {
       console.error(e);
       busy(false);
@@ -749,8 +832,8 @@
       '<button type="button" class="menu-row" data-new-ex-menu>' + icon('plus') + '<div><strong>تمرين جديد</strong><span>اسم، خطوات، صورة وفيديو</span></div></button>' +
       '<button type="button" class="menu-row" data-open-site>' + icon('link') + '<div><strong>رابط الموقع للمرضى</strong><span class="en">' +
         esc(S.siteBase() || 'لسا مش محدد') + '</span></div></button>' +
-      '<button type="button" class="menu-row" data-open-publish>' + icon('up') + '<div><strong>تثبيت تماريني على الموقع</strong><span>' +
-        (unpublished().length ? 'لروابط أقصر · ' + countText(unpublished().length) + ' مش مثبتة' : 'كل تمارينك مثبتة ✓ الروابط قصيرة') + '</span></div></button>' +
+      '<button type="button" class="menu-row" data-open-publish>' + icon('up') + '<div><strong>نشر على الموقع</strong><span>' +
+        (!canPublish() ? 'عشان تمارينك تطلع بكل الأجهزة' : pendingCount() ? pendingCount() + ' تغييرات لسا مش منشورة' : 'كل تمارينك منشورة ✓') + '</span></div></button>' +
       '<button type="button" class="menu-row" data-open-tpl>' + icon('folder') + '<div><strong>القوالب المحفوظة</strong><span>' + (tpls ? tpls + ' قوالب' : 'ما في قوالب لسا') + '</span></div></button>' +
       '</div>' +
       '<div class="backup-box">' +
@@ -766,7 +849,7 @@
   /* ----- Videos picked from this device (they can't travel inside a link) ----- */
   function localVideos() {
     return state.selected.map((s, i) => ({ i, ex: LIB.byId[s.id] }))
-      .filter(o => o.ex && o.ex.custom && o.ex.videoBlob && !o.ex.youtube);
+      .filter(o => o.ex && o.ex.custom && o.ex.videoBlob && !o.ex.youtube && !isPublished(o.ex));
   }
   function videosBlock(isLink) {
     const v = localVideos();
@@ -816,12 +899,16 @@
     } else if (e.target.closest('[data-ef-delete]')) {
       const id = form.id;
       modal.open('حذف التمرين', '<p style="margin:0">رح ينحذف «' + esc($('#efName').value || LIB.byId[id].name_ar) +
-        '» من مكتبتك مع الصورة والفيديو. الروابط اللي بعتّها للمرضى بتضل شغالة.</p>',
+        '» من مكتبتك ومن الموقع مع الصورة والفيديو. الروابط اللي بعتّها للمرضى قبل بتضل تفتح، بس بدون هاد التمرين إذا كان منشور.</p>',
         '<button type="button" class="btn btn-ghost" data-edit-ex="' + id + '">إلغاء</button>' +
         '<button type="button" class="btn btn-danger-soft" data-ef-delete-yes="' + id + '">' + icon('trash') + 'نعم، احذف</button>', { small: true });
     } else if ((b = e.target.closest('[data-ef-delete-yes]'))) {
       const id = b.dataset.efDeleteYes;
-      S.userLib.del(id).then(reloadLibrary).then(() => { modal.close(); toast('انحذف التمرين'); });
+      if (SITE && SITE.byId[id]) store.set(DEL_KEY, pendingDeletes().filter(d => d.id !== id).concat([{ id, pub: false }]));
+      S.userLib.del(id).catch(() => {}).then(reloadLibrary).then(() => {
+        modal.close();
+        if (canPublish()) publishNow({ auto: true }); else toast('انحذف التمرين');
+      });
     } else if ((b = e.target.closest('[data-edit-ex]'))) {
       openExerciseForm(b.dataset.editEx);
     } else if (e.target.closest('[data-new-ex-menu]')) {
@@ -838,9 +925,30 @@
       if (b.dataset.siteSave === 'link') { modal.close(); setTimeout(sendLink, 300); } else modal.close();
     } else if (e.target.closest('[data-open-publish]')) {
       openPublish();
-    } else if (e.target.closest('[data-publish-dl]')) {
-      downloadBlob(siteJson(), 'exercises.json');
-      toast('نزل الملف. حطه بمجلد data وارفع الموقع', 4000);
+    } else if (e.target.closest('[data-publish-now]')) {
+      publishNow();
+    } else if (e.target.closest('[data-gh-forget]')) {
+      S.publisher.setToken('');
+      openPublish();
+    } else if ((b = e.target.closest('[data-gh-save]'))) {
+      const inp = $('#ghToken');
+      const t = inp.value.trim();
+      if (!t) { inp.classList.add('invalid'); inp.focus(); return true; }
+      b.disabled = true;
+      busy(true, 'جاري تجربة المفتاح…');
+      S.publisher.testToken(t).then(res => {
+        busy(false); b.disabled = false;
+        if (!res.ok) {
+          inp.classList.add('invalid');
+          toast(res.reason === 'bad' ? 'المفتاح غلط أو منتهي' : res.reason === 'perm' ? 'المفتاح ما إله صلاحية كتابة (Contents: Read and write)'
+            : res.reason === 'repo' ? 'المفتاح مش مربوط بمستودع الموقع. اختاره من Only select repositories' : 'ما قدرنا نتصل، تأكد من الإنترنت', 5000);
+          return;
+        }
+        S.publisher.setToken(t);
+        toast('تم الربط ✓');
+        modal.close();
+        if (pendingCount()) setTimeout(() => publishNow(), 350);
+      });
     } else if (e.target.closest('[data-open-tpl]')) {
       openTemplates();
     } else if (e.target.closest('[data-backup]')) {

@@ -22,6 +22,9 @@ window.SUPPORT_CONFIG = {
   // Leave empty to use the current address automatically.
   siteUrl: '',
 
+  // Where the website lives on GitHub. «نشر على الموقع» saves exercises there (needs a token, see README).
+  github: { owner: 'Support-pt', repo: 'support', branch: 'main' },
+
   // Country code used to turn a local number (07xxxxxxxx) into a WhatsApp number.
   countryCode: '962'
 };
