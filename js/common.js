@@ -182,7 +182,7 @@
       .then(data => {
         const byId = {};
         data.exercises.forEach(e => { byId[e.id] = e; });
-        return { joints: data.joints, exercises: data.exercises, byId };
+        return { joints: data.joints, exercises: data.exercises, byId, guides: data.guides || [], guidesUpdated: data.guidesUpdated || 0 };
       });
     return libPromise;
   }
@@ -354,6 +354,20 @@
     });
   }
 
+  /** Kind of a guideline from its text, for its icon: ice, heat or other. */
+  function guideKind(t) {
+    t = String(t || '');
+    if (/ثلج|بارد|كمادة باردة|ice/i.test(t)) return 'ice';
+    if (/حرار|دافي|دافئ|سخن|heat/i.test(t)) return 'heat';
+    return 'tip';
+  }
+  const GUIDE_ICONS = {
+    ice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>',
+    heat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.6-5.9-4.3-8.4-.4 2-1.4 3.2-2.7 3.6.4-3.3-.9-6.4-3.7-8.6.2 3.4-1.4 5.3-3 7.3C4.2 11.3 5 13.9 5 15.4 5 19.3 8 22 12 22Z"/></svg>',
+    tip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>'
+  };
+  function guideIcon(t) { return GUIDE_ICONS[guideKind(t)]; }
+
   /* ---------- Program <-> URL hash ---------- */
   const FIELDS = ['sets', 'reps', 'hold', 'rest', 'perDay'];
   const SIDE_CODES = ['right', 'left', 'both', 'affected', 'na'];
@@ -393,6 +407,7 @@
         return row;
       })
     };
+    if (p.guides && p.guides.length) compact.r = p.guides;
     if (p.date) compact.d = p.date;
     if (p.note) compact.g = p.note;
     const json = JSON.stringify(compact);
@@ -409,7 +424,7 @@
     if (!json) throw new Error('bad link');
     const c = JSON.parse(json);
     return {
-      name: c.n || '', date: c.d || '', note: c.g || '',
+      name: c.n || '', date: c.d || '', note: c.g || '', guides: Array.isArray(c.r) ? c.r.map(String) : [],
       items: (c.x || []).map(r => {
         const it = { id: r[0] };
         FIELDS.forEach((f, i) => { it[f] = r[i + 1]; });
@@ -521,6 +536,6 @@
     esc, counted, detailParts, todayISO, formatDate,
     loadLibrary, placeholder, resolveImage, imageExists, hydrateImages,
     encodeProgram, decodeProgram, siteBase, normalizeSiteUrl, isPublicHost, setTheme, currentTheme,
-    youtubeId, videoHTML, waNumber, waLink, toast, store
+    youtubeId, videoHTML, waNumber, waLink, toast, store, guideKind, guideIcon
   };
 })();

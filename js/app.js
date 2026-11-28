@@ -15,11 +15,13 @@
 
   const state = Object.assign({
     selected: [],
+    guides: [],
     patient: { name: '', date: '', phone: '', note: '' },
     view: 'front'
   }, store.get(DRAFT_KEY, {}));
   if (!state.patient) state.patient = { name: '', date: '', phone: '', note: '' };
   state.patient.date = state.patient.date || S.todayISO();
+  if (!Array.isArray(state.guides)) state.guides = [];
 
   let panelMode = { type: 'all' };
   let searchQ = '';
@@ -374,6 +376,102 @@
     $('#pPhone').value = p.phone || '';
     $('#pNote').value = p.note || '';
     renderSelList();
+    renderGuides();
+  }
+
+  /* ======================= Guidelines (ice, heat…) ======================= */
+  const GLOCAL_KEY = 'support.guidesLocal';
+  /** The list of guideline options: the site's list, or this device's newer edit that hasn't reached the site yet. */
+  function guideOptions() {
+    const local = store.get(GLOCAL_KEY, null);
+    const siteAt = (SITE && SITE.guidesUpdated) || 0;
+    if (local && local.at > siteAt) return local.list;
+    if (local) store.set(GLOCAL_KEY, null);
+    return (SITE && SITE.guides) || [];
+  }
+  function guidesCount() { return state.guides.filter(g => String(g.text || '').trim()).length; }
+  function renderGuides() {
+    const box = $('#guidesBody');
+    if (!box) return;
+    const opts = guideOptions();
+    const chosen = new Set(state.guides.map(g => g.from).filter(Boolean));
+    let html = '<div class="pills guide-pills">' + opts.map(o =>
+      '<button type="button" data-guide-opt="' + esc(o.id) + '" aria-pressed="' + chosen.has(o.id) + '">' +
+      '<span class="g-ico">' + S.guideIcon(o.text) + '</span>' + esc(o.text) + '</button>').join('') + '</div>';
+    if (state.guides.length) {
+      html += '<div class="guide-sel">' + state.guides.map((g, i) =>
+        '<div class="guide-row"><span class="g-ico">' + S.guideIcon(g.text) + '</span>' +
+        '<input class="input" data-guide-text="' + i + '" value="' + esc(g.text) + '" placeholder="اكتب الإرشاد">' +
+        '<button type="button" class="icon-btn danger" data-guide-del="' + i + '" aria-label="شيل الإرشاد">' + icon('trash') + '</button></div>').join('') + '</div>';
+    }
+    html += '<div class="review-actions" style="margin-top:10px">' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-guide-custom>' + icon('plus') + 'إرشاد خاص لهاد المريض</button>' +
+      '<span style="flex:1"></span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-guide-manage>' + icon('edit') + 'تعديل القائمة</button></div>';
+    box.innerHTML = html;
+    updateSendButtons();
+  }
+  function updateSendButtons() {
+    const ok = state.selected.length || guidesCount();
+    $('#sendPdf').disabled = !ok;
+    $('#sendLink').disabled = !ok;
+  }
+  function openGuideManager(list) {
+    list = (list || guideOptions()).map(o => Object.assign({}, o));
+    const rows = list.map((o, i) =>
+      '<div class="guide-row"><span class="g-ico">' + S.guideIcon(o.text) + '</span>' +
+      '<input class="input" data-gopt="' + i + '" value="' + esc(o.text) + '" placeholder="مثلاً: ثلج لمدة 10 دقايق">' +
+      '<button type="button" class="icon-btn danger" data-gopt-del="' + i + '" aria-label="حذف">' + icon('trash') + '</button></div>').join('');
+    modal.open('قائمة الإرشادات',
+      '<div class="guide-sel" id="goptList">' + (rows || '<p class="note-muted">القائمة فاضية.</p>') + '</div>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-gopt-add style="margin-top:10px">' + icon('plus') + 'إرشاد جديد</button>' +
+      '<p class="note-muted">هاي الخيارات اللي بتطلعلك بكل برنامج. ' + (canPublish() ? 'بتنحفظ على الموقع وبتطلع بكل أجهزتك.' : 'بتنحفظ على هاد الجهاز (اربط «نشر على الموقع» عشان تطلع بكل الأجهزة).') + '</p>',
+      '<button type="button" class="btn btn-ghost" data-close>إلغاء</button>' +
+      '<button type="button" class="btn btn-primary" data-gopt-save>' + icon('check') + 'حفظ</button>', { small: true });
+    guideDraft = list;
+  }
+  let guideDraft = null;
+  function readGuideDraft() {
+    $$('#goptList [data-gopt]').forEach(inp => { const o = guideDraft[Number(inp.dataset.gopt)]; if (o) o.text = inp.value; });
+    return guideDraft;
+  }
+  async function saveGuideOptions(list) {
+    const clean = list.map(o => ({ id: o.id || 'g-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: String(o.text || '').trim() }))
+      .filter(o => o.text);
+    const at = Date.now();
+    store.set(GLOCAL_KEY, { at, list: clean });
+    // keep the program's picked guidelines in step with renamed options
+    state.guides.forEach(g => { const o = clean.find(x => x.id === g.from); if (o && g.text === g.orig) { g.text = o.text; g.orig = o.text; } });
+    save();
+    modal.close();
+    if (reviewOpen()) renderGuides();
+    if (!canPublish()) { toast('انحفظت القائمة على هاد الجهاز'); return; }
+    busy(true, 'جاري حفظ الإرشادات على الموقع…');
+    try {
+      await S.publisher.publishGuides(clean, at);
+      busy(false); toast('انحفظت الإرشادات على الموقع ✓');
+    } catch (e) {
+      console.error(e); busy(false);
+      toast('انحفظت على هاد الجهاز، بس ما قدرنا ننشرها هلأ. جرّب بعدين', 4500);
+    }
+  }
+  function handleGuideClick(e) {
+    let b;
+    if ((b = e.target.closest('[data-guide-opt]'))) {
+      const id = b.dataset.guideOpt;
+      const i = state.guides.findIndex(g => g.from === id);
+      if (i >= 0) state.guides.splice(i, 1);
+      else { const o = guideOptions().find(x => x.id === id); if (o) state.guides.push({ from: o.id, text: o.text, orig: o.text }); }
+      save(); renderGuides();
+    } else if ((b = e.target.closest('[data-guide-del]'))) {
+      state.guides.splice(Number(b.dataset.guideDel), 1); save(); renderGuides();
+    } else if (e.target.closest('[data-guide-custom]')) {
+      state.guides.push({ text: '' }); save(); renderGuides();
+      const inps = $$('#guidesBody [data-guide-text]'); if (inps.length) inps[inps.length - 1].focus();
+    } else if (e.target.closest('[data-guide-manage]')) {
+      openGuideManager();
+    } else return false;
+    return true;
   }
   function renderSelList(flashIdx) {
     const list = $('#selList');
@@ -390,8 +488,7 @@
         if (el) { el.classList.add('flash'); }
       }
     }
-    $('#sendPdf').disabled = !n;
-    $('#sendLink').disabled = !n;
+    updateSendButtons();
   }
 
   function clampField(field, v) {
@@ -430,6 +527,7 @@
       name: state.patient.name.trim(),
       date: state.patient.date,
       note: state.patient.note.trim(),
+      guides: state.guides.map(g => String(g.text || '').trim()).filter(Boolean),
       items: state.selected.map(s => {
         const it = Object.assign({}, s);
         const ex = LIB.byId[s.id];
@@ -565,7 +663,7 @@
 
   let lastPdf = null;
   async function sendPdf() {
-    if (!state.selected.length || !requireName()) return;
+    if ((!state.selected.length && !guidesCount()) || !requireName()) return;
     busy(true, 'جاري تجهيز ملف الـ PDF…');
     try {
       const prog = program();
@@ -616,7 +714,7 @@
       '<button type="button" class="linkish" data-open-publish>انشرها على الموقع</button></p>';
   }
   function sendLink() {
-    if (!state.selected.length || !requireName()) return;
+    if ((!state.selected.length && !guidesCount()) || !requireName()) return;
     if (!S.siteBase()) { openSiteSettings(true); return; }
     const url = patientUrl();
     const body =
@@ -1075,6 +1173,15 @@
       });
     });
 
+    const gb = $('#guidesBody');
+    gb.addEventListener('click', e => { handleGuideClick(e); });
+    gb.addEventListener('input', e => {
+      const inp = e.target.closest('[data-guide-text]');
+      if (!inp) return;
+      const g = state.guides[Number(inp.dataset.guideText)];
+      if (g) { g.text = inp.value; save(); updateSendButtons(); }
+    });
+
     const list = $('#selList');
     list.addEventListener('click', e => {
       if (e.target.closest('[data-goto-chart]')) { popLayer('review'); return; }
@@ -1139,6 +1246,13 @@
       if (e.target === m || e.target.closest('[data-close]')) { modal.close(); return; }
       let b;
       if (handleLibraryClick(e)) return;
+      if (e.target.closest('[data-gopt-add]')) {
+        readGuideDraft(); guideDraft.push({ text: '' }); openGuideManager(guideDraft);
+        const inps = $$('#goptList [data-gopt]'); if (inps.length) setTimeout(() => inps[inps.length - 1].focus(), 80);
+        return;
+      }
+      if ((b = e.target.closest('[data-gopt-del]'))) { readGuideDraft(); guideDraft.splice(Number(b.dataset.goptDel), 1); openGuideManager(guideDraft); return; }
+      if (e.target.closest('[data-gopt-save]')) { saveGuideOptions(readGuideDraft()); return; }
       if ((b = e.target.closest('[data-detail-toggle]'))) {
         toggleExercise(b.dataset.detailToggle); modal.close();
       } else if (e.target.closest('[data-tpl-save]')) {
@@ -1147,7 +1261,8 @@
         const tpls = store.get(TPL_KEY, []);
         const items = state.selected.map(s => Object.assign({}, s));
         const ex = tpls.findIndex(t => t.name === name);
-        if (ex >= 0) tpls[ex].items = items; else tpls.push({ name, items });
+        const guides = state.guides.filter(g => String(g.text || '').trim()).map(g => Object.assign({}, g));
+        if (ex >= 0) { tpls[ex].items = items; tpls[ex].guides = guides; } else tpls.push({ name, items, guides });
         store.set(TPL_KEY, tpls);
         modal.close(); toast('انحفظ القالب: ' + name);
       } else if ((b = e.target.closest('[data-tpl-load]'))) {
@@ -1155,6 +1270,8 @@
         if (!t) return;
         let added = 0;
         t.items.forEach(it => { if (LIB.byId[it.id] && !isSelected(it.id)) { state.selected.push(Object.assign({}, it)); added++; } });
+        (t.guides || []).forEach(g => { if (!state.guides.some(x => x.text === g.text)) state.guides.push(Object.assign({}, g)); });
+        if (reviewOpen()) renderGuides();
         save(); updateCount(true); renderChart(); renderPanel();
         if (reviewOpen()) renderSelList();
         modal.close();
@@ -1166,6 +1283,7 @@
         modal.close(); setTimeout(openTemplates, 280);
       } else if (e.target.closest('[data-confirm-new]')) {
         state.selected = [];
+        state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
         modal.close(); toast('بلّشنا برنامج جديد');

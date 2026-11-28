@@ -103,3 +103,13 @@ body.patient #toast { bottom: calc(24px + var(--safe-b)); }
 
 .p-hero-inner { position: relative; }
 .p-top { position: absolute; top: 16px; left: 16px; }
+
+/* Guidelines from the therapist */
+.p-guides { margin-top: 18px; background: var(--green-50); border-radius: 18px; padding: 16px 18px; border-inline-start: 4px solid var(--green); }
+.p-guides h2 { margin: 0 0 10px; font-size: 18px; font-weight: 800; color: var(--teal-700); }
+.p-guides ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.p-guides li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.p-guides .g-ico { width: 36px; height: 36px; border-radius: 12px; background: var(--surface); display: grid; place-items: center; flex: 0 0 auto; color: var(--green-700); }
+.p-guides .g-ico svg { width: 20px; height: 20px; }
+.p-guides .g-ice .g-ico { color: #1f8fb3; }
+.p-guides .g-heat .g-ico { color: #d9682e; }

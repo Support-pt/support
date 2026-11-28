@@ -192,6 +192,35 @@
     return h;
   }
 
+  /** Guidelines box (ice, heat…). */
+  function guidesBlock(ctx, guides, y, draw) {
+    const x0 = MX, x1 = W - MX, colR = x1 - PAD - 34, colW = colR - (x0 + PAD);
+    let cy = y + PAD + 22;
+    const ops = [];
+    { const yy = cy; ops.push(() => text(ctx, 'إرشادات من المعالج', x1 - PAD, yy, { size: 18, weight: 800, color: C.teal7 })); }
+    cy += 12;
+    guides.forEach(g => {
+      font(ctx, 14.5, 500);
+      const lines = wrap(ctx, g, colW);
+      const top = cy + 6;
+      const kind = S.guideKind(g);
+      const col = kind === 'ice' ? C.teal4 : kind === 'heat' ? '#E07A3F' : C.green;
+      ops.push(() => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1 - PAD - 12, top + 12, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x1 - PAD - 12, top + 12, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      lines.forEach((l, k) => { const yy = top + 17 + k * 22; ops.push(() => text(ctx, l, colR, yy, { size: 14.5, weight: 500, color: C.ink })); });
+      cy = top + lines.length * 22 + 4;
+    });
+    const h = cy - y + PAD;
+    if (draw) {
+      box(ctx, x0, y, x1 - x0, h, 16, C.green50, null);
+      ctx.fillStyle = C.green; ctx.fillRect(x1 - 4, y + 12, 4, h - 24);
+      ops.forEach(f => f());
+    }
+    return h;
+  }
+
   function firstHeader(ctx, p, count, logo, draw) {
     const x1 = W - MX;
     let y = TOP;
@@ -281,7 +310,9 @@
     const m = newCanvas().ctx;
     const firstTop = firstHeader(m, p, items.length, logo, false);
     const contTop = contHeader(m, p, false);
+    const guides = (p.guides || []).filter(Boolean);
     const heights = items.map((it, i) => exerciseBlock(m, lib.byId[it.id], it, i + 1, null, 0, false));
+    if (guides.length) heights.push(guidesBlock(m, guides, 0, false));
     const bottom = H - FOOT_H - 6;
 
     // Paginate
@@ -298,7 +329,7 @@
       const { c, ctx } = newCanvas();
       let yy = pi === 0 ? firstHeader(ctx, p, items.length, logo, true) : contHeader(ctx, p, true);
       idxs.forEach(i => {
-        const h = exerciseBlock(ctx, lib.byId[items[i].id], items[i], i + 1, imgs[i], yy, true);
+        const h = i === items.length ? guidesBlock(ctx, guides, yy, true) : exerciseBlock(ctx, lib.byId[items[i].id], items[i], i + 1, imgs[i], yy, true);
         yy += h + GAP;
       });
       footer(ctx, mark, pi + 1, pages.length);

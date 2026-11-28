@@ -72,7 +72,7 @@
       '<p class="p-sub">من ' + esc(S.CFG.centerNameAr) + '</p>' +
       '<div class="p-meta">' +
       (prog.date ? '<span class="chip">التاريخ: ' + esc(S.formatDate(prog.date)) + '</span>' : '') +
-      '<span class="chip g">' + (items.length === 1 ? 'تمرين واحد' : items.length === 2 ? 'تمرينين' : items.length + (items.length <= 10 ? ' تمارين' : ' تمرين')) + '</span>' +
+      (items.length ? '<span class="chip g">' + (items.length === 1 ? 'تمرين واحد' : items.length === 2 ? 'تمرينين' : items.length + (items.length <= 10 ? ' تمارين' : ' تمرين')) + '</span>' : '') +
       '</div>';
 
     const doneKey = 'support.done.' + hashKey(raw) + '.' + S.todayISO();
@@ -80,7 +80,7 @@
 
     let html = '';
     if (prog.note) html += '<div class="p-note"><strong>ملاحظة من المعالج</strong>' + esc(prog.note) + '</div>';
-    html += '<div class="p-progress"><div class="row">تقدّمك اليوم <span id="progTxt"></span></div><div class="p-bar"><i id="progBar"></i></div></div>';
+    if (items.length) html += '<div class="p-progress"><div class="row">تقدّمك اليوم <span id="progTxt"></span></div><div class="p-bar"><i id="progBar"></i></div></div>';
     html += '<div class="p-list">';
     items.forEach((it, i) => {
       const ex = lib.byId[it.id];
@@ -100,6 +100,10 @@
         '</div></article>';
     });
     html += '</div>';
+    if (prog.guides && prog.guides.length) {
+      html += '<section class="p-guides"><h2>إرشادات من المعالج</h2><ul>' + prog.guides.map(g =>
+        '<li class="g-' + S.guideKind(g) + '"><span class="g-ico">' + S.guideIcon(g) + '</span><span>' + esc(g) + '</span></li>').join('') + '</ul></section>';
+    }
     html += '<div class="p-tips"><strong>نصايح عامة</strong><ul>' +
       '<li>اعمل التمارين ببطء وبتركيز، وتنفّس بشكل طبيعي.</li>' +
       '<li>شد خفيف طبيعي، بس إذا صار ألم قوي وقّف التمرين وتواصل معنا.</li>' +
@@ -110,6 +114,7 @@
     function progress() {
       const n = items.length;
       const d = Object.keys(done).filter(k => done[k]).length;
+      if (!document.getElementById('progTxt')) return;
       document.getElementById('progTxt').textContent = d + ' من ' + n;
       document.getElementById('progBar').style.width = (n ? d / n * 100 : 0) + '%';
     }

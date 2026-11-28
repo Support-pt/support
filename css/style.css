@@ -643,3 +643,12 @@ a.btn { text-decoration: none; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--teal-400); text-decoration: underline; cursor: pointer; }
 .steps-ol { margin: 10px 0; padding-inline-start: 22px; display: grid; gap: 6px; line-height: 1.6; }
 .steps-ol .en, .modal .en { direction: ltr; unicode-bidi: isolate; }
+
+/* Guidelines (ice, heat…) in the review screen */
+.g-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: 0 0 auto; color: var(--teal); }
+.g-ico svg { width: 18px; height: 18px; }
+.guide-pills button { display: inline-flex; align-items: center; gap: 6px; }
+.guide-pills button[aria-pressed="true"] .g-ico { color: #fff; }
+.guide-sel { display: grid; gap: 8px; margin-top: 12px; }
+.guide-row { display: flex; align-items: center; gap: 8px; }
+.guide-row .input { flex: 1; min-width: 0; }
