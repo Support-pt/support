@@ -74,7 +74,13 @@
    "joint": "neck",
    "name_ar": "تقوية عضلات الفقرات العنقية",
    "name_en": "",
-   "steps_ar": [],
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم ورجليك على الأرض.",
+    "شبّك أصابع إيديك وحطهم ورا راسك.",
+    "ادفع راسك لورا على إيديك، وخلي إيديك تقاوم الحركة.",
+    "ثبّت وانت ضاغط، وكمّل تنفّس عادي.",
+    "ارخِ ببطء ورجّع راسك لوضعه الطبيعي."
+   ],
    "defaults": {
     "sets": 3,
     "reps": 10,
@@ -83,16 +89,23 @@
     "perDay": 1,
     "side": "na"
    },
-   "updated": 1795874382421,
+   "updated": 1795875646031,
    "image": "assets/images/neck-cervical-strength.jpg?v=3751546a",
-   "video": "assets/videos/neck-cervical-strength.mp4?v=e73c07d7"
+   "video": "assets/videos/neck-cervical-strength.mp4?v=e73c07d7",
+   "draft": true
   },
   {
    "id": "neck-stretch-1",
    "joint": "neck",
    "name_ar": "استطالة 1",
    "name_en": "",
-   "steps_ar": [],
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم وكتافك مرخية.",
+    "حط إيدك فوق راسك من الجهة الثانية، وخلي الإيد الثانية مرخية جنبك.",
+    "ميّل راسك بهدوء باتجاه كتفك، وإيدك بتساعد بشد خفيف.",
+    "لازم تحس بشد على جنب الرقبة، بدون ألم.",
+    "ثبّت، وبعدين رجّع راسك ببطء وكرر على الجهة الثانية."
+   ],
    "defaults": {
     "sets": 3,
     "reps": 3,
@@ -101,9 +114,10 @@
     "perDay": 1,
     "side": "both"
    },
-   "updated": 1795874801039,
+   "updated": 1795875646031,
    "image": "assets/images/neck-stretch-1.jpg?v=876faa98",
-   "video": "assets/videos/neck-stretch-1.mp4?v=21e15d27"
+   "video": "assets/videos/neck-stretch-1.mp4?v=21e15d27",
+   "draft": true
   }
  ],
  "_updated": "2026-11-28T13:34:27.884Z"

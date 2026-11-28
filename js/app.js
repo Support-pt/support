@@ -296,6 +296,7 @@
     const body = media +
       '<h4 class="detail-name">' + esc(ex.name_ar) + (ex.draft ? ' <span class="badge-draft">مسودة</span>' : '') + '</h4>' +
       '<div class="detail-en">' + (ex.name_en ? esc(ex.name_en) + ' · ' : '') + esc(LIB.joints[ex.joint].ar) + '</div>' +
+      (ex.draft ? '<p class="note-muted">طريقة العمل مكتوبة تلقائياً من الفيديو (مسودة). راجعها، وعدّل إذا لزم، واضغط «تعديل» ← «حفظ» عشان تعتمدها.</p>' : '') +
       (ex.steps_ar.length ? '<ol class="steps">' + ex.steps_ar.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') +
       '<div class="defaults-line">' + detailParts(d).map(p => '<span class="chip">' + esc(p) + '</span>').join('') + '</div>' +
       '<p class="note-muted">هاي القيم الافتراضية، وبتقدر تعدلها بعد ما تضيف التمرين.</p>';
