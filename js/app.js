@@ -25,6 +25,9 @@
   if (!state.patient) state.patient = { name: '', date: '', phone: '', note: '' };
   state.patient.date = state.patient.date || S.todayISO();
   if (!Array.isArray(state.guides)) state.guides = [];
+  // The patient part always opens empty: the therapist picks the file (or adds a new one) every time.
+  state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
+  state.patientId = null; state.programId = null; state.newFile = null; delete state.autoFile;
 
   let panelMode = { type: 'all' };
   let searchQ = '';
@@ -676,7 +679,7 @@
   let lastPdf = null;
   async function sendPdf() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
-    ensureFile(); sentPending = true;
+    save(); sentPending = true;
     busy(true, T('جاري تجهيز ملف الـ PDF…'));
     try {
       const prog = program();
@@ -730,7 +733,7 @@
   function sendLink() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
     if (!S.siteBase()) { openSiteSettings(true); return; }
-    ensureFile(); sentPending = true;
+    save(); sentPending = true;
     const url = patientUrl();
     const body =
       '<div class="share-preview"><div class="ico link">' + icon('link') + T('</div><div class="meta"><strong>صفحة تمارين ') + esc(state.patient.name) + '</strong>' +
@@ -1221,7 +1224,7 @@
     box.innerHTML = p
       ? '<div class="pat-link on">' + icon('folder') + T('<span class="grow">ملف المريض: <strong>') + esc(p.name) + T('</strong><small>البرنامج بينحفظ بملفه تلقائياً</small></span>') +
         '<button type="button" class="btn btn-ghost btn-sm" data-pat-open="' + p.id + T('">فتح الملف</button></div>')
-      : '<div class="pat-link">' + icon('folder') + '<span class="grow">' + T('مريض جديد؟') + '<small>' + T('اكتب اسمه وبينفتحله ملف تلقائياً، أو اختاره إذا إله ملف') + '</small></span>' +
+      : '<div class="pat-link">' + icon('folder') + '<span class="grow">' + T('مريض جديد؟') + '<small>' + T('اختاره من الملفات، أو عبّي بياناته تحت واكبس «إضافة إلى ملفات المرضى»') + '</small></span>' +
         T('<span class="pl-btns"><button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></span></div>');
     renderExtra();
   }
@@ -1234,6 +1237,7 @@
     const box = $('#pExtra'); if (!box) return;
     const v = extraSource();
     box.querySelectorAll('[data-px-gender]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pxGender === v.gender)));
+    const add = $('#pxAdd'); if (add) add.hidden = !!(state.patientId && findPatient(state.patientId));
     if (document.activeElement !== $('#pAge')) $('#pAge').value = v.age || '';
     if (document.activeElement !== $('#pDx')) $('#pDx').value = v.dx || '';
   }
@@ -1245,38 +1249,10 @@
       state.newFile = state.newFile || {}; state.newFile[key] = val; save();
     }
   }
-  let autoTimer = 0;
-  /** Name + phone typed for a patient with no file: open the file by itself. */
-  function autoFile() {
-    clearTimeout(autoTimer);
-    const name = state.patient.name.trim(), phone = (state.patient.phone || '').trim();
-    if (state.patientId && findPatient(state.patientId)) {
-      if (state.autoFile === state.patientId && name) { // still typing the name/number of the file that just opened
-        const list = loadPatients(); const p = list.find(x => x.id === state.autoFile);
-        if (!p) return;
-        const twin = digits(phone).length >= 9 && list.find(x => x.id !== p.id && x.name.trim() === name && digits(x.phone) === digits(phone));
-        if (twin) { // turned out to be a patient who already has a file: use that one
-          twin.programs = (p.programs || []).concat(twin.programs || []);
-          ['gender', 'age', 'dx'].forEach(k => { if (p[k] && !twin[k]) twin[k] = p[k]; });
-          twin.updated = Date.now();
-          list.splice(list.indexOf(p), 1); savePatients(list);
-          state.patientId = twin.id; state.autoFile = null; save(); renderPatLink();
-          toast('انربط البرنامج بملف ' + name + ' ✓'); return;
-        }
-        if (p.name !== name || p.phone !== phone) { p.name = name; p.phone = phone; p.updated = Date.now(); savePatients(list); renderPatLink(); }
-      }
-      return;
-    }
-    if (!name) return;
-    const before = loadPatients().length;
-    ensureFile();
-    if (loadPatients().length > before) { state.autoFile = state.patientId; save(); toast('انفتح ملف لـ ' + name + ' ✓'); }
-    else toast('انربط البرنامج بملف ' + name + ' ✓');
-  }
   /** Typed a different name while another patient's file is open: this is a new patient, so let go of that file. */
   function detachIfOtherName() {
     const p = state.patientId && findPatient(state.patientId);
-    if (!p || state.autoFile === p.id) return;
+    if (!p) return;
     const name = state.patient.name.trim();
     if (name === p.name.trim()) return;
     state.patientId = null; state.programId = null; state.newFile = null;
@@ -1287,7 +1263,7 @@
   function startFresh() {
     state.selected = []; state.guides = [];
     state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
-    state.patientId = null; state.programId = null; state.newFile = null; state.autoFile = null;
+    state.patientId = null; state.programId = null; state.newFile = null;
     save(); updateCount(); renderChart(); renderPanel();
     if (reviewOpen()) renderReview();
   }
@@ -1767,9 +1743,7 @@
         state.patient[key] = e.target.value;
         if (id === 'pName') { e.target.classList.remove('invalid'); detachIfOtherName(); }
         save();
-        if (id === 'pName' || id === 'pPhone') { clearTimeout(autoTimer); autoTimer = setTimeout(autoFile, 1500); }
       });
-      if (id === 'pName' || id === 'pPhone') $('#' + id).addEventListener('change', autoFile);
     });
 
     const gb = $('#guidesBody');
@@ -1843,6 +1817,13 @@
       state.newFile[inp.dataset.nf] = inp.value; save();
     });
     $('#pExtra').addEventListener('click', e => {
+      if (e.target.closest('#pxAdd')) {
+        if (!requireName()) return;
+        const before = loadPatients().length;
+        ensureFile(); renderExtra();
+        toast((loadPatients().length > before ? T('انضاف ') : T('انربط بملف ')) + state.patient.name.trim() + T(' لملفات المرضى ✓'));
+        return;
+      }
       const b = e.target.closest('[data-px-gender]'); if (!b) return;
       const cur = extraSource().gender;
       setExtra('gender', cur === b.dataset.pxGender ? '' : b.dataset.pxGender); renderExtra();
@@ -1900,7 +1881,7 @@
         state.selected = [];
         state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
-        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false; state.autoFile = null;
+        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false;
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
         modal.close(); toast(T('بلّشنا برنامج جديد'));
       } else if (e.target.closest('[data-copy-link]')) {

@@ -723,3 +723,5 @@ a.btn { text-decoration: none; }
 .px-box { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 10px; }
 .px-head { font-size: 14px; font-weight: 700; }
 .px-head .hint { font-weight: 500; color: var(--muted); font-size: 12px; }
+.px-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.px-head .grow { flex: 1 1 140px; }
