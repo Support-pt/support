@@ -1479,28 +1479,6 @@
    "updated": 1795961994509
   },
   {
-   "id": "lowback-dead-bug",
-   "joint": "lowback",
-   "name_ar": "تمرين الحشرة الميتة",
-   "name_en": "Dead Bug",
-   "steps_ar": [
-    "نام على ظهرك، وارفع إيديك لفوق للسقف، وارفع ركبك لفوق مثنية زاوية قائمة.",
-    "شد بطنك وخلّي أسفل ظهرك لازق بالأرض طول التمرين.",
-    "افرد رجل لقدّام، وبنفس الوقت نزّل الإيد المعاكسة لورا راسك، بدون ما يلمسوا الأرض.",
-    "ارجع ببطء وبدّل عالجهة الثانية."
-   ],
-   "defaults": {
-    "sets": 3,
-    "reps": 8,
-    "hold": 2,
-    "rest": 45,
-    "perDay": 1,
-    "side": "both"
-   },
-   "video": "assets/videos/lowback-dead-bug-0d4833b6.mp4",
-   "updated": 1795962208265
-  },
-  {
    "id": "lowback-plank",
    "joint": "lowback",
    "name_ar": "تمرين البلانك",
@@ -1838,9 +1816,32 @@
    },
    "video": "assets/videos/ankle-soleus-stretch-562f9479.mp4",
    "updated": 1795962683973
+  },
+  {
+   "id": "lowback-dead-bug",
+   "joint": "lowback",
+   "name_ar": "تمرين تبادل الاطراف",
+   "name_en": "Dead Bug",
+   "steps_ar": [
+    "نام على ظهرك، وارفع إيديك لفوق للسقف، وارفع ركبك لفوق مثنية زاوية قائمة.",
+    "شد بطنك وخلّي أسفل ظهرك لازق بالأرض طول التمرين.",
+    "افرد رجل لقدّام، وبنفس الوقت نزّل الإيد المعاكسة لورا راسك، بدون ما يلمسوا الأرض.",
+    "ارجع ببطء وبدّل عالجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795962929232,
+   "image": "assets/images/lowback-dead-bug-5d320af6.jpg",
+   "video": "assets/videos/lowback-dead-bug-000c3e54.mp4"
   }
  ],
- "_updated": "2026-11-29T14:31:24.973Z",
+ "_updated": "2026-11-29T14:35:34.450Z",
  "guides": [
   {
    "id": "g-ice",
