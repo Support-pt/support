@@ -80,29 +80,6 @@
    "video": "assets/videos/c-mx0g4oil9e35-2709fb2f.mp4"
   },
   {
-   "id": "neck-cervical-strength",
-   "joint": "neck",
-   "name_ar": "تقوية عضلات الفقرات العنقية",
-   "name_en": "",
-   "steps_ar": [
-    "اقعد على كرسي وظهرك مستقيم ورجليك على الأرض.",
-    "شبّك أصابع إيديك وحطهم ورا راسك.",
-    "ادفع راسك لورا على إيديك، وخلي إيديك تقاوم الحركة.",
-    "ثبّت وانت ضاغط، وكمّل تنفّس عادي.",
-    "ارخِ ببطء ورجّع راسك لوضعه الطبيعي."
-   ],
-   "defaults": {
-    "sets": 3,
-    "reps": 10,
-    "hold": 5,
-    "rest": 30,
-    "perDay": 1,
-    "side": "na"
-   },
-   "updated": 1795875748862,
-   "video": "assets/videos/neck-cervical-strength-e73c07d7.mp4"
-  },
-  {
    "id": "neck-chin-tuck",
    "joint": "neck",
    "name_ar": "سحب الذقن للخلف",
@@ -1232,7 +1209,7 @@
    "video": "assets/videos/lowback-pelvic-tilt-006297e5.mp4"
   }
  ],
- "_updated": "2026-11-29T11:40:42.133Z",
+ "_updated": "2026-11-29T11:40:54.979Z",
  "guides": [
   {
    "id": "g-ice",
