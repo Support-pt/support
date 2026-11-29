@@ -748,28 +748,6 @@
    "video": "assets/videos/lowback-knee-to-chest-f9ea1582.mp4"
   },
   {
-   "id": "lowback-pelvic-tilt",
-   "joint": "lowback",
-   "name_ar": "إمالة الحوض",
-   "name_en": "Pelvic Tilt",
-   "steps_ar": [
-    "نام على ظهرك وركبك مثنية ورجليك عالأرض.",
-    "شد بطنك والصق أسفل ظهرك بالأرض.",
-    "اثبت ٣ ثواني.",
-    "ارخِ ببطء."
-   ],
-   "defaults": {
-    "sets": 1,
-    "reps": 10,
-    "hold": 3,
-    "rest": 30,
-    "perDay": 1,
-    "side": "na"
-   },
-   "updated": 1795950351987,
-   "video": "assets/videos/lowback-pelvic-tilt-b28ffa6f.mp4"
-  },
-  {
    "id": "lowback-cat-camel",
    "joint": "lowback",
    "name_ar": "القطة والجمل",
@@ -1252,9 +1230,32 @@
    },
    "updated": 1795951263260,
    "video": "assets/videos/lowback-advanced-bridge-ce06d2bb.mp4"
+  },
+  {
+   "id": "lowback-pelvic-tilt",
+   "joint": "lowback",
+   "name_ar": "تقوية عضلات البطن",
+   "name_en": "ABS ex",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنية ورجليك عالأرض.",
+    "شد بطنك والصق أسفل ظهرك بالأرض.",
+    "اثبت ٣ ثواني.",
+    "ارخِ ببطء."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795951933915,
+   "image": "assets/images/lowback-pelvic-tilt-d7178476.jpg",
+   "video": "assets/videos/lowback-pelvic-tilt-006297e5.mp4"
   }
  ],
- "_updated": "2026-11-29T11:21:03.000Z",
+ "_updated": "2026-11-29T11:32:18.731Z",
  "guides": [
   {
    "id": "g-ice",
