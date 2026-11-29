@@ -1208,9 +1208,53 @@
    },
    "updated": 1795950485959,
    "video": "assets/videos/ankle-circles-562a94cb.mp4"
+  },
+  {
+   "id": "lowback-knee-rocks",
+   "joint": "lowback",
+   "name_ar": "تمييل الركب يمين ويسار",
+   "name_en": "Lumbar Rotation (Knee Rocks)",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنيات وإيديك عالجنب.",
+    "ميّل ركبك سوا لجهة اليمين وكتافك ضلّهم عالأرض.",
+    "ارجع للنص ببطء.",
+    "ميّلهم لجهة الشمال وارجع للنص."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795951263260,
+   "video": "assets/videos/lowback-knee-rocks-c691bbb8.mp4"
+  },
+  {
+   "id": "lowback-advanced-bridge",
+   "joint": "lowback",
+   "name_ar": "الجسر المتقدم",
+   "name_en": "Bridge with Leg Extension",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنية وارفع حوضك لفوق.",
+    "مدّ رجل وخلّي حوضك فوق ثابت.",
+    "نزّلها وحوضك لسّا فوق، وبعدين مدّ الرجل الثانية.",
+    "نزّل حوضك ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 6,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795951263260,
+   "video": "assets/videos/lowback-advanced-bridge-ce06d2bb.mp4"
   }
  ],
- "_updated": "2026-11-29T11:08:06.000Z",
+ "_updated": "2026-11-29T11:21:03.000Z",
  "guides": [
   {
    "id": "g-ice",
