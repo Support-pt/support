@@ -273,9 +273,32 @@
    },
    "updated": 1795949308975,
    "video": "assets/videos/neck-scapular-retraction-4185d659.mp4"
+  },
+  {
+   "id": "neck-scapular-band-row",
+   "joint": "neck",
+   "name_ar": "سحب لوحي الكتف بالمطّاط",
+   "name_en": "Scapular Band Row",
+   "steps_ar": [
+    "اربط المطّاط بشي ثابت قدّامك على مستوى صدرك.",
+    "اوقف مستقيم وامسك طرفي المطّاط وإيديك ممدودة لقدّام.",
+    "اسحب كوعك لورا واضغط لوحي الكتف على بعض، وخلي كتافك نازلة.",
+    "ثبّت ثانيتين.",
+    "ارجع ببطء لقدّام."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795949406159,
+   "video": "assets/videos/neck-scapular-band-row-4f7d303a.mp4"
   }
  ],
- "_updated": "2026-11-29T10:48:29.000Z",
+ "_updated": "2026-11-29T10:50:06.000Z",
  "guides": [
   {
    "id": "g-ice",
