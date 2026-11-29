@@ -183,6 +183,10 @@
     ['بيانات الملف', 'File details'], ['مثلاً: خشونة ركبة يمين', 'e.g. right knee osteoarthritis'], ['مريض جديد؟', 'New patient?'],
     ['اختاره من الملفات، أو عبّي بياناته تحت واكبس «إضافة إلى ملفات المرضى»', 'Pick from patient files, or fill in the details below and tap “Add to patient files”'],
     ['إضافة إلى ملفات المرضى', 'Add to patient files'], ['انضاف ', 'Added '], ['انربط بملف ', 'Linked to '], [' لملفات المرضى ✓', ' in patient files ✓'],
+    ['اختار المفصل،', 'Pick a joint,'], ['وابني برنامج المريض', 'and build the patient’s program'], ['مركز الإسناد للعلاج الطبيعي', 'SUPPORT Physiotherapy Center'],
+    ['التشخيص', 'Diagnosis'], ['التمارين', 'Exercises'], ['كل التشخيصات', 'All diagnoses'], ['إضافة تمرين', 'Add exercise'], ['أضف الكل للبرنامج', 'Add all to program'],
+    ['لسا ما في تمارين لهاد التشخيص', 'No exercises for this diagnosis yet'], ['اكبس «إضافة تمرين» واختار من التمارين الموجودة.', 'Tap “Add exercise” and pick from your library.'],
+    ['فاضي', 'Empty'], ['انحفظت تمارين ', 'Saved exercises for '], ['انضافوا للبرنامج: ', 'Added to program: '], ['كلهم مضافين أصلاً', 'All already added'], ['حفظ', 'Save'],
     ['تمارين', 'exercises']
   ];
   const D = Object.create(null);
