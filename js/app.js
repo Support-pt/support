@@ -1218,10 +1218,47 @@
     box.innerHTML = p
       ? '<div class="pat-link on">' + icon('folder') + T('<span class="grow">ملف المريض: <strong>') + esc(p.name) + T('</strong><small>البرنامج بينحفظ بملفه تلقائياً</small></span>') +
         '<button type="button" class="btn btn-ghost btn-sm" data-pat-open="' + p.id + T('">فتح الملف</button></div>')
-      : '<div class="pat-link' + (newFileOpen ? ' open' : '') + '">' + icon('folder') + '<span class="grow">مريض جديد أو مسجّل؟<small>احفظه كملف من هون، أو اختاره من الملفات</small></span>' +
-        '<span class="pl-btns"><button type="button" class="btn btn-primary btn-sm" data-nf-toggle>' + icon('plus') + 'حفظ كملف</button>' +
-        T('<button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></span></div>') +
-        (newFileOpen ? newFileForm() : '');
+      : '<div class="pat-link">' + icon('folder') + '<span class="grow">' + T('مريض جديد؟') + '<small>' + T('اكتب اسمه ورقمه وبينفتحله ملف تلقائياً. أو اختاره إذا إله ملف') + '</small></span>' +
+        T('<span class="pl-btns"><button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></span></div>');
+    renderExtra();
+  }
+  /** Optional file details (gender, age, diagnosis) on the review page: edit the linked file, or wait for the new one. */
+  function extraSource() {
+    const p = state.patientId && findPatient(state.patientId);
+    return p ? { gender: p.gender || '', age: p.age || '', dx: p.dx || '' } : (state.newFile || {});
+  }
+  function renderExtra() {
+    const box = $('#pExtra'); if (!box) return;
+    const v = extraSource();
+    box.querySelectorAll('[data-px-gender]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pxGender === v.gender)));
+    if (document.activeElement !== $('#pAge')) $('#pAge').value = v.age || '';
+    if (document.activeElement !== $('#pDx')) $('#pDx').value = v.dx || '';
+  }
+  function setExtra(key, val) {
+    if (state.patientId && findPatient(state.patientId)) {
+      const list = loadPatients(); const p = list.find(x => x.id === state.patientId);
+      p[key] = String(val).trim(); p.updated = Date.now(); savePatients(list);
+    } else {
+      state.newFile = state.newFile || {}; state.newFile[key] = val; save();
+    }
+  }
+  let autoFileId = null, autoTimer = 0;
+  /** Name + phone typed for a patient with no file: open the file by itself. */
+  function autoFile() {
+    clearTimeout(autoTimer);
+    const name = state.patient.name.trim(), ph = digits(state.patient.phone);
+    if (state.patientId && findPatient(state.patientId)) {
+      if (autoFileId === state.patientId && name && ph.length >= 9) { // still fixing the name/number of the file just opened
+        const list = loadPatients(); const p = list.find(x => x.id === autoFileId);
+        if (p && (p.name !== name || p.phone !== state.patient.phone.trim())) { p.name = name; p.phone = state.patient.phone.trim(); p.updated = Date.now(); savePatients(list); renderPatLink(); }
+      }
+      return;
+    }
+    if (!name || ph.length < 9) return;
+    const before = loadPatients().length;
+    ensureFile();
+    if (loadPatients().length > before) { autoFileId = state.patientId; toast('انفتح ملف لـ ' + name + ' ✓'); }
+    else toast('انربط البرنامج بملف ' + name + ' ✓');
   }
   function newFileForm() {
     const nf = state.newFile || {};
@@ -1699,7 +1736,9 @@
         state.patient[key] = e.target.value;
         if (id === 'pName') e.target.classList.remove('invalid');
         save();
+        if (id === 'pName' || id === 'pPhone') { clearTimeout(autoTimer); autoTimer = setTimeout(autoFile, 1500); }
       });
+      if (id === 'pName' || id === 'pPhone') $('#' + id).addEventListener('change', autoFile);
     });
 
     const gb = $('#guidesBody');
@@ -1772,6 +1811,12 @@
       state.newFile = state.newFile || {};
       state.newFile[inp.dataset.nf] = inp.value; save();
     });
+    $('#pExtra').addEventListener('click', e => {
+      const b = e.target.closest('[data-px-gender]'); if (!b) return;
+      const cur = extraSource().gender;
+      setExtra('gender', cur === b.dataset.pxGender ? '' : b.dataset.pxGender); renderExtra();
+    });
+    $('#pExtra').addEventListener('input', e => { const inp = e.target.closest('[data-px]'); if (inp) setExtra(inp.dataset.px, inp.value); });
     $('#newExBtn').addEventListener('click', () => openExerciseForm(null, panelMode.type === 'joint' ? panelMode.joint : ''));
     $('#newProgram').addEventListener('click', newProgram);
     $('#sendPdf').addEventListener('click', sendPdf);
@@ -1824,7 +1869,7 @@
         state.selected = [];
         state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
-        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false;
+        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false; autoFileId = null;
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
         modal.close(); toast(T('بلّشنا برنامج جديد'));
       } else if (e.target.closest('[data-copy-link]')) {

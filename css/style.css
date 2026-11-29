@@ -720,3 +720,6 @@ a.btn { text-decoration: none; }
 .file-note > svg { width: 20px; height: 20px; color: var(--green); flex: none; }
 .file-note .grow { flex: 1; min-width: 160px; font-size: 14px; }
 .file-note small { display: block; color: var(--muted); font-size: 12.5px; }
+.px-box { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 10px; }
+.px-head { font-size: 14px; font-weight: 700; }
+.px-head .hint { font-weight: 500; color: var(--muted); font-size: 12px; }

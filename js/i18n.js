@@ -180,6 +180,8 @@
     ['جاري الاتصال بالموقع…', 'Connecting to the website…'], ['جاري رفع «', 'Uploading “'], ['من', 'of'],
     ['جاري حفظ التغييرات على الموقع…', 'Saving changes to the website…'],
     ['استلقِ على ظهرك&#10;شدّ عضلة الفخذ&#10;ارفع الرجل وثبّت&#10;نزّلها ببطء', 'Lie on your back&#10;Tighten the thigh muscle&#10;Lift the leg and hold&#10;Lower it slowly'],
+    ['بيانات الملف', 'File details'], ['مثلاً: خشونة ركبة يمين', 'e.g. right knee osteoarthritis'], ['مريض جديد؟', 'New patient?'],
+    ['اكتب اسمه ورقمه وبينفتحله ملف تلقائياً. أو اختاره إذا إله ملف', 'Type the name and phone and a file opens automatically. Or pick an existing file'],
     ['تمارين', 'exercises']
   ];
   const D = Object.create(null);
