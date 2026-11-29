@@ -1567,9 +1567,101 @@
    },
    "video": "assets/videos/lowback-child-pose-03c869e0.mp4",
    "updated": 1795962208265
+  },
+  {
+   "id": "hip-band-side-steps",
+   "joint": "pelvis",
+   "name_ar": "المشي عالجنب بالمطّاط",
+   "name_en": "Banded Side Steps",
+   "steps_ar": [
+    "حط حلقة مطّاط حوالين كواحلك (أو فوق الركبة).",
+    "اوقف ورجليك بعرض الحوض، وانزل شوي بركبك وظهرك مستقيم.",
+    "اخطي خطوة عالجنب وخلّي المطّاط مشدود.",
+    "قرّب الرجل الثانية بهدوء بدون ما يرتخي المطّاط.",
+    "كمّل كم خطوة، وبعدين ارجع بنفس الطريقة للجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-band-side-steps-a8bc8baa.mp4",
+   "updated": 1795962357546
+  },
+  {
+   "id": "hip-donkey-kick",
+   "joint": "pelvis",
+   "name_ar": "رفع الرجل لورا وانت على إيديك وركبك",
+   "name_en": "Quadruped Hip Extension",
+   "steps_ar": [
+    "انزل على إيديك وركبك، الإيدين تحت الكتاف والركب تحت الحوض.",
+    "شد بطنك وخلّي ظهرك مستقيم.",
+    "ارفع رجل لورا وركبتك مثنية لحد ما يصير فخذك بمستوى ظهرك، وشد المؤخرة.",
+    "ما تقوّس ظهرك، ونزّل رجلك ببطء.",
+    "كرّر عالرجل الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-donkey-kick-ccb16378.mp4",
+   "updated": 1795962357546
+  },
+  {
+   "id": "hip-single-leg-bridge",
+   "joint": "pelvis",
+   "name_ar": "الجسر على رجل وحدة",
+   "name_en": "Single-leg Bridge",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنية ورجليك عالأرض.",
+    "افرد رجل وحدة بخط الفخذ.",
+    "ادفع بكعب الرجل الثانية وارفع حوضك، وخلّي الحوض مستوي ما يميل.",
+    "اثبت ثانيتين، وبعدين نزّل حوضك ببطء.",
+    "كرّر عالجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-single-leg-bridge-0c8f12de.mp4",
+   "updated": 1795962357546
+  },
+  {
+   "id": "hip-figure4-stretch",
+   "joint": "pelvis",
+   "name_ar": "استطالة عضلات المقعدة وانت قاعد",
+   "name_en": "Seated Figure-4 Stretch",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم ورجليك عالأرض.",
+    "حط كاحل رجل فوق ركبة الرجل الثانية.",
+    "ميّل لقدّام بظهر مستقيم لحد ما تحس بشد بالمقعدة.",
+    "اثبت وتنفّس عادي، وبعدين ارجع ببطء.",
+    "كرّر عالجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-figure4-stretch-964c0381.mp4",
+   "updated": 1795962357546
   }
  ],
- "_updated": "2026-11-29T14:23:28.265Z",
+ "_updated": "2026-11-29T14:25:57.546Z",
  "guides": [
   {
    "id": "g-ice",
