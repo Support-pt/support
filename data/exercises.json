@@ -1207,9 +1207,101 @@
    "updated": 1795951933915,
    "image": "assets/images/lowback-pelvic-tilt-d7178476.jpg",
    "video": "assets/videos/lowback-pelvic-tilt-006297e5.mp4"
+  },
+  {
+   "id": "neck-head-lift",
+   "joint": "neck",
+   "name_ar": "تقوية عضلات الرقبة العميقة",
+   "name_en": "Deep Neck Flexor Head Lift",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنية ورجليك عالأرض.",
+    "دخّل ذقنك لجوّا بهدوء كأنك بتهز راسك «آه».",
+    "وانت مدخّل ذقنك، ارفع راسك شوي عن الأرض (قد إصبعين).",
+    "اثبت وانت متنفّس عادي، وبعدين نزّل راسك ببطء.",
+    "إذا حسيت بألم أو دوخة وقّف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-head-lift-7fd8833a.mp4",
+   "updated": 1795961700191
+  },
+  {
+   "id": "neck-isometric-flexion",
+   "joint": "neck",
+   "name_ar": "تقوية عضلات الرقبة الأمامية",
+   "name_en": "Isometric Neck Flexion",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم.",
+    "حط كفّك على جبينك.",
+    "ادفع راسك لقدّام على إيدك، وقاوم بإيدك بحيث راسك ما يتحرك.",
+    "اثبت، وبعدين ارخِ ببطء.",
+    "الضغط يكون خفيف لمتوسط وبدون ألم."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-isometric-flexion-6b385841.mp4",
+   "updated": 1795961700191
+  },
+  {
+   "id": "neck-isometric-side",
+   "joint": "neck",
+   "name_ar": "تقوية عضلات جنب الرقبة",
+   "name_en": "Isometric Side Bend",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم.",
+    "حط إيدك على جنب راسك فوق الإذن.",
+    "ادفع راسك على إيدك كأنك بدك تميّله، وقاوم بإيدك بحيث راسك ما يتحرك.",
+    "اثبت، وبعدين ارخِ ببطء.",
+    "كرّر عالجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/neck-isometric-side-2fc92a62.mp4",
+   "updated": 1795961700191
+  },
+  {
+   "id": "neck-prone-y",
+   "joint": "neck",
+   "name_ar": "رفع الإيدين على شكل Y",
+   "name_en": "Prone Y Raise",
+   "steps_ar": [
+    "نام على بطنك وحط منشفة صغيرة تحت جبينك.",
+    "افرد إيديك لقدّام فوق راسك على شكل حرف Y، والإبهام لفوق.",
+    "اضغط لوحي الكتف لتحت ولورا، وارفع إيديك شوي عن الأرض.",
+    "اثبت، وبعدين نزّلهم ببطء.",
+    "خلّي راسك ورقبتك مرخيين وما ترفعهم."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-prone-y-4b8427a1.mp4",
+   "updated": 1795961700191
   }
  ],
- "_updated": "2026-11-29T11:40:54.979Z",
+ "_updated": "2026-11-29T14:15:00.191Z",
  "guides": [
   {
    "id": "g-ice",
