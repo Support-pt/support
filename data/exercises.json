@@ -1659,9 +1659,100 @@
    },
    "video": "assets/videos/hip-figure4-stretch-964c0381.mp4",
    "updated": 1795962357546
+  },
+  {
+   "id": "knee-wall-sit",
+   "joint": "knee",
+   "name_ar": "القعدة عالحيط",
+   "name_en": "Wall Sit",
+   "steps_ar": [
+    "اسند ظهرك عالحيط ورجليك لقدّام بعرض الحوض.",
+    "زحلق ظهرك لتحت لحد ما ركبك تنثني (ابدأ بنص النزلة، وزيد مع الوقت).",
+    "خلّي ركبك فوق كواحلك وما تتعدى أصابع رجليك.",
+    "اثبت، وبعدين اطلع ببطء.",
+    "وقّف إذا حسيت بألم بالركبة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 20,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/knee-wall-sit-4dd11a77.mp4",
+   "updated": 1795962535295
+  },
+  {
+   "id": "knee-split-squat",
+   "joint": "knee",
+   "name_ar": "النزول بخطوة لقدّام",
+   "name_en": "Split Squat",
+   "steps_ar": [
+    "اوقف ورجل لقدّام ورجل لورا على أصابعها، ويفضّل تمسك كرسي جنبك للتوازن.",
+    "انزل لتحت بشكل مستقيم، والركبة الخلفية تقرّب من الأرض.",
+    "خلّي الركبة الأمامية فوق الكاحل وما تميل لجوّا.",
+    "ادفع بكعب الرجل الأمامية واطلع.",
+    "كرّر وبعدين بدّل الرجلين."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/knee-split-squat-5814cff9.mp4",
+   "updated": 1795962535295
+  },
+  {
+   "id": "knee-standing-hamstring-curl",
+   "joint": "knee",
+   "name_ar": "ثني الركبة لورا وانت واقف",
+   "name_en": "Standing Hamstring Curl",
+   "steps_ar": [
+    "اوقف وامسك ظهر الكرسي، ويمكن تحط وزن على الكاحل.",
+    "اثني ركبتك وارفع كعبك لورا باتجاه المقعدة.",
+    "خلّي الفخذ ثابت ونازل لتحت والركبتين جنب بعض.",
+    "نزّلها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-standing-hamstring-curl-87718a15.mp4",
+   "updated": 1795962535295
+  },
+  {
+   "id": "knee-quad-stretch",
+   "joint": "knee",
+   "name_ar": "استطالة عضلة الفخذ الأمامية",
+   "name_en": "Standing Quad Stretch",
+   "steps_ar": [
+    "اوقف وامسك ظهر الكرسي بإيد.",
+    "اثني ركبتك وامسك كاحلك بالإيد الثانية.",
+    "اسحب كعبك باتجاه المقعدة لحد ما تحس بشد قدّام الفخذ.",
+    "خلّي الركبتين جنب بعض وظهرك مستقيم، واثبت.",
+    "نزّلها ببطء. (إذا ما قدرت تمسك كاحلك استخدم منشفة.)"
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-quad-stretch-4a5a2aab.mp4",
+   "updated": 1795962535295
   }
  ],
- "_updated": "2026-11-29T14:26:51.762Z",
+ "_updated": "2026-11-29T14:28:55.295Z",
  "guides": [
   {
    "id": "g-ice",
