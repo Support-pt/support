@@ -114,9 +114,168 @@
    },
    "updated": 1795875748862,
    "video": "assets/videos/neck-stretch-1-21e15d27.mp4"
+  },
+  {
+   "id": "neck-chin-tuck",
+   "joint": "neck",
+   "name_ar": "سحب الذقن للخلف",
+   "name_en": "Chin Tuck",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم وعيونك لقدّام.",
+    "رجّع ذقنك لورا بخط مستقيم، كأنك بتعمل «دبل ذقن»، بدون ما تنزّل راسك.",
+    "ثبّت وانت حاسس بشد خفيف ورا الرقبة.",
+    "ارجع ببطء للوضع الطبيعي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795949308969,
+   "video": "assets/videos/neck-chin-tuck-60686dea.mp4"
+  },
+  {
+   "id": "neck-rotation",
+   "joint": "neck",
+   "name_ar": "لفّ الرقبة",
+   "name_en": "Neck Rotation",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم وكتافك مرخية.",
+    "لفّ راسك بهدوء لليمين لحد ما تحس بشد خفيف.",
+    "ثبّت ثانيتين.",
+    "ارجع للنص، وبعدين لفّ راسك لليسار وثبّت ثانيتين.",
+    "خلي الحركة بطيئة وبدون ألم."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795949308970,
+   "video": "assets/videos/neck-rotation-ffe463e5.mp4"
+  },
+  {
+   "id": "neck-side-bend",
+   "joint": "neck",
+   "name_ar": "ميلان الرقبة للجنب",
+   "name_en": "Neck Side Bend",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم وكتافك نازلة ومرخية.",
+    "قرّب إذنك اليمين من كتفك بهدوء، بدون ما ترفع الكتف.",
+    "ثبّت ثانيتين.",
+    "ارجع للنص، وميّل للجهة الثانية وثبّت ثانيتين."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795949308971,
+   "video": "assets/videos/neck-side-bend-25c93443.mp4"
+  },
+  {
+   "id": "neck-upper-trap-stretch",
+   "joint": "neck",
+   "name_ar": "استطالة جنب الرقبة",
+   "name_en": "Upper Trapezius Stretch",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم، وامسك طرف الكرسي بإيدك الشمال.",
+    "حط إيدك اليمين فوق راسك.",
+    "ميّل راسك بهدوء لليمين وإيدك بتساعد بشد خفيف.",
+    "ثبّت 30 ثانية، لازم تحس بشد على جنب الرقبة بدون ألم.",
+    "ارجع ببطء، وكرر على الجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 3,
+    "hold": 30,
+    "rest": 15,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795949308972,
+   "video": "assets/videos/neck-upper-trap-stretch-f92a4a47.mp4"
+  },
+  {
+   "id": "neck-levator-stretch",
+   "joint": "neck",
+   "name_ar": "استطالة لوح الكتف والرقبة",
+   "name_en": "Levator Scapulae Stretch",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم.",
+    "لفّ راسك شوي لليمين.",
+    "حط إيدك اليمين ورا راسك، ونزّل ذقنك باتجاه إبطك.",
+    "ثبّت 30 ثانية بشد خفيف ورا الرقبة، بدون ألم.",
+    "ارجع ببطء، وكرر على الجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 3,
+    "hold": 30,
+    "rest": 15,
+    "perDay": 1,
+    "side": "both"
+   },
+   "updated": 1795949308973,
+   "video": "assets/videos/neck-levator-stretch-779a7b8c.mp4"
+  },
+  {
+   "id": "neck-isometric-extension",
+   "joint": "neck",
+   "name_ar": "تقوية عضلات الرقبة الخلفية",
+   "name_en": "Isometric Neck Extension",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم ورجليك على الأرض.",
+    "شبّك إيديك ورا راسك.",
+    "ادفع راسك لورا على إيديك، وخلي إيديك تقاوم بحيث راسك ما يتحرك.",
+    "ثبّت 5 ثواني وانت بتتنفس عادي.",
+    "ارخِ ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795949308974,
+   "video": "assets/videos/neck-isometric-extension-cf1defae.mp4"
+  },
+  {
+   "id": "neck-scapular-retraction",
+   "joint": "neck",
+   "name_ar": "ضمّ لوحي الكتف",
+   "name_en": "Scapular Retraction",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم وإيديك على فخادك.",
+    "رجّع كتافك لورا واضغط لوحي الكتف على بعض.",
+    "خلي كتافك نازلة لتحت، وما ترفعهم لفوق.",
+    "ثبّت 5 ثواني.",
+    "ارخِ ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795949308975,
+   "video": "assets/videos/neck-scapular-retraction-4185d659.mp4"
   }
  ],
- "_updated": "2026-11-28T13:34:27.884Z",
+ "_updated": "2026-11-29T10:48:29.000Z",
  "guides": [
   {
    "id": "g-ice",
