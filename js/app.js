@@ -272,6 +272,7 @@
   }
 
   /* ======================= Exercise details modal ======================= */
+  let sentPending = false; // a program was just sent: start clean once its window closes
   const modal = {
     el: null,
     open(title, bodyHTML, footHTML, opts) {
@@ -287,6 +288,7 @@
         m.setAttribute('aria-hidden', 'false');
         pushLayer('modal', () => {
           m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+          if (sentPending) { sentPending = false; startFresh(); toast(T('انحفظ البرنامج بالملف. جاهز لمريض جديد')); }
           m.querySelectorAll('video').forEach(v => v.pause());
           setTimeout(() => { if (!m.classList.contains('show')) $('#modalBody').innerHTML = ''; }, 250);
         });
@@ -674,7 +676,7 @@
   let lastPdf = null;
   async function sendPdf() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
-    ensureFile();
+    ensureFile(); sentPending = true;
     busy(true, T('جاري تجهيز ملف الـ PDF…'));
     try {
       const prog = program();
@@ -696,6 +698,7 @@
           : T('<p class="note-muted">على الكمبيوتر: بينزل الملف وبيفتح واتساب برسالة جاهزة، وبعدين اسحب الملف للمحادثة.</p>')) + videosBlock(false) + fileNote();
       modal.open(T('ملف الـ PDF جاهز'), body, '', { small: true });
     } catch (e) {
+      sentPending = false;
       console.error(e);
       busy(false);
       toast(T('صار خطأ بتجهيز الملف، جرّب مرة ثانية'));
@@ -727,7 +730,7 @@
   function sendLink() {
     if ((!state.selected.length && !guidesCount()) || !requireName()) return;
     if (!S.siteBase()) { openSiteSettings(true); return; }
-    ensureFile();
+    ensureFile(); sentPending = true;
     const url = patientUrl();
     const body =
       '<div class="share-preview"><div class="ico link">' + icon('link') + T('</div><div class="meta"><strong>صفحة تمارين ') + esc(state.patient.name) + '</strong>' +
@@ -1218,7 +1221,7 @@
     box.innerHTML = p
       ? '<div class="pat-link on">' + icon('folder') + T('<span class="grow">ملف المريض: <strong>') + esc(p.name) + T('</strong><small>البرنامج بينحفظ بملفه تلقائياً</small></span>') +
         '<button type="button" class="btn btn-ghost btn-sm" data-pat-open="' + p.id + T('">فتح الملف</button></div>')
-      : '<div class="pat-link">' + icon('folder') + '<span class="grow">' + T('مريض جديد؟') + '<small>' + T('اكتب اسمه ورقمه وبينفتحله ملف تلقائياً. أو اختاره إذا إله ملف') + '</small></span>' +
+      : '<div class="pat-link">' + icon('folder') + '<span class="grow">' + T('مريض جديد؟') + '<small>' + T('اكتب اسمه وبينفتحله ملف تلقائياً، أو اختاره إذا إله ملف') + '</small></span>' +
         T('<span class="pl-btns"><button type="button" class="btn btn-soft btn-sm" data-pat-list>ملفات المرضى</button></span></div>');
     renderExtra();
   }
@@ -1242,23 +1245,51 @@
       state.newFile = state.newFile || {}; state.newFile[key] = val; save();
     }
   }
-  let autoFileId = null, autoTimer = 0;
+  let autoTimer = 0;
   /** Name + phone typed for a patient with no file: open the file by itself. */
   function autoFile() {
     clearTimeout(autoTimer);
-    const name = state.patient.name.trim(), ph = digits(state.patient.phone);
+    const name = state.patient.name.trim(), phone = (state.patient.phone || '').trim();
     if (state.patientId && findPatient(state.patientId)) {
-      if (autoFileId === state.patientId && name && ph.length >= 9) { // still fixing the name/number of the file just opened
-        const list = loadPatients(); const p = list.find(x => x.id === autoFileId);
-        if (p && (p.name !== name || p.phone !== state.patient.phone.trim())) { p.name = name; p.phone = state.patient.phone.trim(); p.updated = Date.now(); savePatients(list); renderPatLink(); }
+      if (state.autoFile === state.patientId && name) { // still typing the name/number of the file that just opened
+        const list = loadPatients(); const p = list.find(x => x.id === state.autoFile);
+        if (!p) return;
+        const twin = digits(phone).length >= 9 && list.find(x => x.id !== p.id && x.name.trim() === name && digits(x.phone) === digits(phone));
+        if (twin) { // turned out to be a patient who already has a file: use that one
+          twin.programs = (p.programs || []).concat(twin.programs || []);
+          ['gender', 'age', 'dx'].forEach(k => { if (p[k] && !twin[k]) twin[k] = p[k]; });
+          twin.updated = Date.now();
+          list.splice(list.indexOf(p), 1); savePatients(list);
+          state.patientId = twin.id; state.autoFile = null; save(); renderPatLink();
+          toast('انربط البرنامج بملف ' + name + ' ✓'); return;
+        }
+        if (p.name !== name || p.phone !== phone) { p.name = name; p.phone = phone; p.updated = Date.now(); savePatients(list); renderPatLink(); }
       }
       return;
     }
-    if (!name || ph.length < 9) return;
+    if (!name) return;
     const before = loadPatients().length;
     ensureFile();
-    if (loadPatients().length > before) { autoFileId = state.patientId; toast('انفتح ملف لـ ' + name + ' ✓'); }
+    if (loadPatients().length > before) { state.autoFile = state.patientId; save(); toast('انفتح ملف لـ ' + name + ' ✓'); }
     else toast('انربط البرنامج بملف ' + name + ' ✓');
+  }
+  /** Typed a different name while another patient's file is open: this is a new patient, so let go of that file. */
+  function detachIfOtherName() {
+    const p = state.patientId && findPatient(state.patientId);
+    if (!p || state.autoFile === p.id) return;
+    const name = state.patient.name.trim();
+    if (name === p.name.trim()) return;
+    state.patientId = null; state.programId = null; state.newFile = null;
+    if (digits(state.patient.phone) === digits(p.phone)) { state.patient.phone = ''; $('#pPhone').value = ''; } // that number was the other patient's
+    renderPatLink();
+  }
+  /** After a program was sent and its window closed: start clean for the next patient (the program stays in its file). */
+  function startFresh() {
+    state.selected = []; state.guides = [];
+    state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
+    state.patientId = null; state.programId = null; state.newFile = null; state.autoFile = null;
+    save(); updateCount(); renderChart(); renderPanel();
+    if (reviewOpen()) renderReview();
   }
   function newFileForm() {
     const nf = state.newFile || {};
@@ -1734,7 +1765,7 @@
       const key = { pName: 'name', pDate: 'date', pPhone: 'phone', pNote: 'note' }[id];
       $('#' + id).addEventListener('input', e => {
         state.patient[key] = e.target.value;
-        if (id === 'pName') e.target.classList.remove('invalid');
+        if (id === 'pName') { e.target.classList.remove('invalid'); detachIfOtherName(); }
         save();
         if (id === 'pName' || id === 'pPhone') { clearTimeout(autoTimer); autoTimer = setTimeout(autoFile, 1500); }
       });
@@ -1869,7 +1900,7 @@
         state.selected = [];
         state.guides = [];
         state.patient = { name: '', date: S.todayISO(), phone: '', note: '' };
-        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false; autoFileId = null;
+        state.patientId = null; state.programId = null; state.newFile = null; newFileOpen = false; state.autoFile = null;
         save(); renderReview(); updateCount(); renderChart(); renderPanel();
         modal.close(); toast(T('بلّشنا برنامج جديد'));
       } else if (e.target.closest('[data-copy-link]')) {
