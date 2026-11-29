@@ -1076,9 +1076,141 @@
    },
    "updated": 1795950351987,
    "video": "assets/videos/knee-step-up-0597f468.mp4"
+  },
+  {
+   "id": "ankle-pumps",
+   "joint": "ankle",
+   "name_ar": "تحريك الكاحل لفوق ولتحت",
+   "name_en": "Ankle Pumps",
+   "steps_ar": [
+    "نام على ظهرك ورجليك مفرودين.",
+    "اسحب أصابع رجلك لعندك.",
+    "ادفعها لبعيد.",
+    "كرّر بإيقاع ثابت، ٢٠ مرة كل ساعة."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 20,
+    "hold": 0,
+    "rest": 0,
+    "perDay": 8,
+    "side": "affected"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-pumps-07c8126e.mp4"
+  },
+  {
+   "id": "ankle-heel-raises",
+   "joint": "ankle",
+   "name_ar": "الوقوف عالأمشاط",
+   "name_en": "Heel Raises",
+   "steps_ar": [
+    "اوقف وامسك ظهر كرسي.",
+    "ارفع كعابك واطلع عالأمشاط.",
+    "اثبت ثانيتين.",
+    "نزّل ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-heel-raises-3ea9078d.mp4"
+  },
+  {
+   "id": "ankle-calf-stretch",
+   "joint": "ankle",
+   "name_ar": "استطالة السمانة عالحيط",
+   "name_en": "Wall Calf Stretch",
+   "steps_ar": [
+    "اسند إيديك عالحيط ورجل لورا مفرودة.",
+    "ميّل لقدّام وخلّي الكعب الخلفي عالأرض.",
+    "اثبت ٣٠ ثانية وانت حاسس بشد بالسمانة.",
+    "ارجع ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-calf-stretch-d141567e.mp4"
+  },
+  {
+   "id": "ankle-single-leg-balance",
+   "joint": "ankle",
+   "name_ar": "الوقوف على رجل وحدة",
+   "name_en": "Single-leg Balance",
+   "steps_ar": [
+    "اوقف مستقيم وجنبك كرسي أو حيط للأمان.",
+    "ارفع رجل وحدة عن الأرض.",
+    "حافظ على توازنك ٣٠ ثانية.",
+    "نزّلها بهدوء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-single-leg-balance-f0136513.mp4"
+  },
+  {
+   "id": "ankle-toe-raises",
+   "joint": "ankle",
+   "name_ar": "الوقوف عالكعبين",
+   "name_en": "Toe Raises",
+   "steps_ar": [
+    "اوقف وامسك ظهر الكرسي.",
+    "ارفع أصابع رجليك وخلّيك عالكعبين.",
+    "اثبت ثانيتين.",
+    "نزّلها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-toe-raises-fe258f6f.mp4"
+  },
+  {
+   "id": "ankle-circles",
+   "joint": "ankle",
+   "name_ar": "دوائر الكاحل",
+   "name_en": "Ankle Circles",
+   "steps_ar": [
+    "اقعد وارفع رجلك شوي عن الأرض.",
+    "دوّر قدمك بدواير ١٠ مرات.",
+    "بعدين ١٠ مرات عكس الاتجاه.",
+    "خلّي الحركة من الكاحل بس."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "updated": 1795950485959,
+   "video": "assets/videos/ankle-circles-562a94cb.mp4"
   }
  ],
- "_updated": "2026-11-29T11:05:52.000Z",
+ "_updated": "2026-11-29T11:08:06.000Z",
  "guides": [
   {
    "id": "g-ice",
