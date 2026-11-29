@@ -192,6 +192,7 @@
     ['؟ التمارين نفسها ما بتنحذف من المكتبة.', '? The exercises stay in your library.'], ['انحذف ', 'Deleted '], ['إضافة تشخيص جديد', 'Add a new diagnosis'],
     ['اختار التشخيص أو اكتب جديد', 'Pick a diagnosis or type a new one'], ['ما لقينا هالتشخيص بالمحفوظات', 'Not in your saved diagnoses'], ['«', '“'],
     ['» تحت أي مفصل؟', '” — which joint?'], ['إضافة «', 'Add “'], ['» كتشخيص جديد', '” as a new diagnosis'], ['انحفظ «', 'Saved “'], ['» بتشخيصات ', '” in diagnoses of '],
+    ['انحفظت التعديلات ✓', 'Changes saved ✓'], ['انضاف التمرين ✓', 'Exercise added ✓'],
     ['تمارين', 'exercises']
   ];
   const D = Object.create(null);

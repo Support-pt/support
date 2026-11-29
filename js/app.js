@@ -1159,7 +1159,7 @@
       busy(false);
       modal.close();
       if (canPublish()) publishNow({ auto: true });
-      else toast((old ? T('انحفظت التعديلات') : T('انضاف التمرين')) + T(' على هاد الجهاز. انشره على الموقع عشان يطلع بكل الأجهزة'), 4500);
+      else { toast(old ? T('انحفظت التعديلات ✓') : T('انضاف التمرين ✓')); setTimeout(openPublish, 500); }
     } catch (e) {
       console.error(e);
       busy(false);
