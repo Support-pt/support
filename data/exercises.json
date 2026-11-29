@@ -1299,9 +1299,100 @@
    },
    "video": "assets/videos/neck-prone-y-4b8427a1.mp4",
    "updated": 1795961700191
+  },
+  {
+   "id": "shoulder-band-extension",
+   "joint": "shoulder",
+   "name_ar": "سحب المطّاط لتحت والإيد مفرودة",
+   "name_en": "Band Shoulder Extension",
+   "steps_ar": [
+    "اربط المطّاط بمكان ثابت أعلى من مستوى كتافك (باب أو حيط).",
+    "اوقف قباله وامسك الطرفين وإيديك مفرودين لقدّام.",
+    "اسحب المطّاط لتحت ولورا لحد جنب فخذك، وإيدك ضلّها مفرودة.",
+    "اضغط لوحي الكتف لورا وانت ساحب.",
+    "ارجع ببطء للبداية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/shoulder-band-extension-3af24e78.mp4",
+   "updated": 1795961855304
+  },
+  {
+   "id": "shoulder-wall-pushup",
+   "joint": "shoulder",
+   "name_ar": "الضغط عالحيط",
+   "name_en": "Wall Push-up",
+   "steps_ar": [
+    "اوقف قبال الحيط على بعد خطوة، وحط كفوفك عليه بمستوى كتافك.",
+    "خلّي جسمك مستقيم من الراس للكعب.",
+    "اثني كوعك وقرّب صدرك من الحيط ببطء.",
+    "ادفع بإيديك وارجع لورا، وفي الآخر ادفع شوي زيادة كأنك بتبعد لوحي الكتف عن بعض.",
+    "وقّف إذا حسيت بألم بالكتف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/shoulder-wall-pushup-e006f8af.mp4",
+   "updated": 1795961855304
+  },
+  {
+   "id": "shoulder-overhead-press",
+   "joint": "shoulder",
+   "name_ar": "رفع الأوزان فوق الراس",
+   "name_en": "Overhead Press",
+   "steps_ar": [
+    "اوقف مستقيم وامسك قنينة مي (أو وزن خفيف) بكل إيد بمستوى كتافك.",
+    "ادفعهم لفوق لحد ما تبلّش تحس بألم.",
+    "ما تقوّس ظهرك، وخلّي بطنك مشدود.",
+    "نزّلهم ببطء لمستوى الكتف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/shoulder-overhead-press-d09284e4.mp4",
+   "updated": 1795961855304
+  },
+  {
+   "id": "shoulder-dumbbell-row",
+   "joint": "shoulder",
+   "name_ar": "السحب بالوزن وانت مايل",
+   "name_en": "Bent-over Row",
+   "steps_ar": [
+    "اسند إيدك السليمة على كرسي وميّل لقدّام وظهرك مستقيم.",
+    "امسك الوزن بالإيد الثانية وخلّيها نازلة لتحت.",
+    "اسحب الوزن لفوق وكوعك رايح لورا جنب جسمك، واضغط لوح الكتف.",
+    "نزّله ببطء.",
+    "كرّر عالجهة الثانية إذا طلب منك المعالج."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/shoulder-dumbbell-row-16955398.mp4",
+   "updated": 1795961855304
   }
  ],
- "_updated": "2026-11-29T14:15:00.191Z",
+ "_updated": "2026-11-29T14:17:36.304Z",
  "guides": [
   {
    "id": "g-ice",
