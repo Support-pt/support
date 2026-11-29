@@ -103,29 +103,6 @@
    "video": "assets/videos/neck-cervical-strength-e73c07d7.mp4"
   },
   {
-   "id": "neck-stretch-1",
-   "joint": "neck",
-   "name_ar": "استطالة 1",
-   "name_en": "",
-   "steps_ar": [
-    "اقعد على كرسي وظهرك مستقيم وكتافك مرخية.",
-    "حط إيدك فوق راسك من الجهة الثانية، وخلي الإيد الثانية مرخية جنبك.",
-    "ميّل راسك بهدوء باتجاه كتفك، وإيدك بتساعد بشد خفيف.",
-    "لازم تحس بشد على جنب الرقبة، بدون ألم.",
-    "ثبّت، وبعدين رجّع راسك ببطء وكرر على الجهة الثانية."
-   ],
-   "defaults": {
-    "sets": 3,
-    "reps": 3,
-    "hold": 30,
-    "rest": 15,
-    "perDay": 1,
-    "side": "both"
-   },
-   "updated": 1795875748862,
-   "video": "assets/videos/neck-stretch-1-21e15d27.mp4"
-  },
-  {
    "id": "neck-chin-tuck",
    "joint": "neck",
    "name_ar": "سحب الذقن للخلف",
@@ -1255,7 +1232,7 @@
    "video": "assets/videos/lowback-pelvic-tilt-006297e5.mp4"
   }
  ],
- "_updated": "2026-11-29T11:32:18.731Z",
+ "_updated": "2026-11-29T11:40:42.133Z",
  "guides": [
   {
    "id": "g-ice",
