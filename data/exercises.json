@@ -1750,9 +1750,97 @@
    },
    "video": "assets/videos/knee-quad-stretch-4a5a2aab.mp4",
    "updated": 1795962535295
+  },
+  {
+   "id": "ankle-band-plantarflexion",
+   "joint": "ankle",
+   "name_ar": "دفع المطّاط بمشط الرجل",
+   "name_en": "Band Plantarflexion",
+   "steps_ar": [
+    "اقعد عالأرض ورجلك مفرودة، ولف المطّاط حوالين مشط رجلك وامسك طرفيه بإيديك.",
+    "ادفع المطّاط بمشط رجلك لقدّام (كأنك بتدعس بنزين).",
+    "رجّعها ببطء وانت مسيطر عالحركة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-band-plantarflexion-b3475cfa.mp4",
+   "updated": 1795962683973
+  },
+  {
+   "id": "ankle-band-dorsiflexion",
+   "joint": "ankle",
+   "name_ar": "سحب المطّاط بمشط الرجل لعندك",
+   "name_en": "Band Dorsiflexion",
+   "steps_ar": [
+    "اربط المطّاط بشي ثابت قدّامك (رجل طاولة)، ولفّه على ظهر رجلك.",
+    "اقعد عالأرض ورجلك مفرودة.",
+    "اسحب أصابع رجلك لعندك عكس المطّاط.",
+    "رجّعها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-band-dorsiflexion-a1dcb67c.mp4",
+   "updated": 1795962683973
+  },
+  {
+   "id": "ankle-step-heel-drop",
+   "joint": "ankle",
+   "name_ar": "نزول الكعب عن الدرجة",
+   "name_en": "Eccentric Heel Drop",
+   "steps_ar": [
+    "اوقف على طرف درجة بمشط رجلك والكعب برّا الدرجة، وامسك شي ثابت للتوازن.",
+    "اطلع عالأمشاط.",
+    "نزّل كعبك ببطء لتحت مستوى الدرجة (عدّ ٣ ثواني).",
+    "اطلع مرة ثانية بمساعدة الرجل الثانية إذا لزم.",
+    "لما تقوى، اعمله على رجل وحدة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-step-heel-drop-291bb853.mp4",
+   "updated": 1795962683973
+  },
+  {
+   "id": "ankle-soleus-stretch",
+   "joint": "ankle",
+   "name_ar": "استطالة السمانة والركبة مثنية",
+   "name_en": "Soleus Wall Stretch",
+   "steps_ar": [
+    "اسند إيديك عالحيط، ورجل لقدّام ورجل لورا.",
+    "اثني الركبتين ونزّل لتحت، والكعب الخلفي ضلّه عالأرض.",
+    "لازم تحس بشد تحت السمانة قريب من الكاحل.",
+    "اثبت، وبعدين ارجع ببطء وبدّل الرجلين."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/ankle-soleus-stretch-562f9479.mp4",
+   "updated": 1795962683973
   }
  ],
- "_updated": "2026-11-29T14:28:55.295Z",
+ "_updated": "2026-11-29T14:31:24.973Z",
  "guides": [
   {
    "id": "g-ice",
