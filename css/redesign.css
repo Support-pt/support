@@ -167,3 +167,8 @@ body {
 .pick-box { width: 28px; height: 28px; border-radius: 9px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line-strong); color: transparent; }
 .pick-box svg { width: 16px; height: 16px; }
 .pick-row.on .pick-box { background: var(--green); box-shadow: none; color: #fff; }
+.cond-top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.cond-top .cond-back { margin: 0; }
+.cond-top .grow { flex: 1; }
+.cond-top .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+.cond-list .add-tile { margin-top: 4px; }

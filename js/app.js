@@ -174,12 +174,16 @@
       } else {
         JOINT_ORDER.forEach(j => { const l = res.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
       }
+    } else if (panelMode.type === 'cond' && !condById(panelMode.cond)) {
+      panelMode = { type: 'joint', joint: panelMode.joint, tab: 'dx' }; return renderPanel();
     } else if (panelMode.type === 'cond') {
       const c = condById(panelMode.cond);
       const ids = condExercises(c.id);
       title = c.en;
       sub = (EN ? '' : c.ar + ' · ') + jName(c.joint);
-      html = '<button type="button" class="cond-back" data-cond-back>' + icon('back') + T('كل التشخيصات') + '</button>' +
+      html = '<div class="cond-top"><button type="button" class="cond-back" data-cond-back>' + icon('back') + T('كل التشخيصات') + '</button>' +
+        '<span class="grow"></span><button type="button" class="icon-btn" data-cond-edit title="' + T('تعديل') + '" aria-label="' + T('تعديل') + '">' + icon('edit') + '</button>' +
+        '<button type="button" class="icon-btn danger" data-cond-del title="' + T('حذف') + '" aria-label="' + T('حذف') + '">' + icon('trash') + '</button></div>' +
         '<div class="cond-actions"><button type="button" class="btn btn-primary btn-sm" data-cond-pick>' + icon('plus') + T('إضافة تمرين') + '</button>' +
         (ids.length ? '<button type="button" class="btn btn-soft btn-sm" data-cond-addall>' + icon('check') + T('أضف الكل للبرنامج') + '</button>' : '') + '</div>' +
         (ids.length ? '<div class="ex-list">' + ids.map(id => cardHTML(LIB.byId[id])).join('') + '</div>'
@@ -192,15 +196,15 @@
       const dx = panelMode.tab === 'dx';
       title = (EN ? jName(j) + ' exercises' : 'تمارين ' + jName(j));
       sub = countText(list.length) + ' · ' + LIB.joints[j].en;
-      html = conds.length ? '<div class="pan-tabs" role="tablist">' +
+      html = '<div class="pan-tabs" role="tablist">' +
         '<button type="button" role="tab" data-tab="ex" aria-selected="' + !dx + '">' + icon('list') + T('التمارين') + ' <span class="n">' + list.length + '</span></button>' +
-        '<button type="button" role="tab" data-tab="dx" aria-selected="' + dx + '">' + icon('dx') + T('التشخيص') + ' <span class="n">' + conds.length + '</span></button></div>' : '';
+        '<button type="button" role="tab" data-tab="dx" aria-selected="' + dx + '">' + icon('dx') + T('التشخيص') + ' <span class="n">' + conds.length + '</span></button></div>';
       if (dx) {
         html += '<div class="cond-list">' + conds.map(c => {
           const n = condExercises(c.id).length;
           return '<button type="button" class="cond-row" data-cond="' + c.id + '"><span class="grow"><b dir="ltr">' + esc(c.en) + '</b>' +
             (EN ? '' : '<small>' + esc(c.ar) + '</small>') + '</span><span class="cond-n' + (n ? ' on' : '') + '">' + (n ? countText(n) : T('فاضي')) + '</span>' + icon('next') + '</button>';
-        }).join('') + '</div>';
+        }).join('') + '<button type="button" class="add-tile" data-cond-new>' + icon('plus') + T('إضافة تشخيص جديد') + '</button></div>';
       } else {
         html += list.length ? '<div class="ex-list">' + list.map(cardHTML).join('') + '</div>' + addTile(j)
           : emptyJoint(j);
@@ -219,10 +223,70 @@
 
   /* ======================= Diagnoses (common conditions per joint) ======================= */
   const COND_KEY = 'support.conditions';
-  const COND_LIST = [];
-  Object.keys(window.SUPPORT_CONDITIONS || {}).forEach(j => (window.SUPPORT_CONDITIONS[j] || []).forEach(([id, en, ar]) => COND_LIST.push({ id, en, ar, joint: j })));
-  const condById = id => COND_LIST.find(c => c.id === id);
-  const condsFor = j => COND_LIST.filter(c => c.joint === j);
+  const DEF_KEY = 'support.condDefs'; // the therapist's own changes to the list: {added:[{id,joint,en,ar}], edit:{id:{en,ar}}, removed:[ids]}
+  const BASE_CONDS = [];
+  Object.keys(window.SUPPORT_CONDITIONS || {}).forEach(j => (window.SUPPORT_CONDITIONS[j] || []).forEach(([id, en, ar]) => BASE_CONDS.push({ id, en, ar, joint: j })));
+  function condDefs() {
+    const site = (SITE && SITE.condDefs) || {}, local = store.get(DEF_KEY, {});
+    const added = (site.added || []).filter(a => !(local.added || []).some(b => b.id === a.id)).concat(local.added || []);
+    return { added, edit: Object.assign({}, site.edit || {}, local.edit || {}), removed: [...new Set((site.removed || []).concat(local.removed || []))] };
+  }
+  function condList() {
+    const d = condDefs();
+    return BASE_CONDS.concat(d.added).filter(c => !d.removed.includes(c.id))
+      .map(c => Object.assign({}, c, d.edit[c.id] || {}));
+  }
+  const condById = id => condList().find(c => c.id === id);
+  const condsFor = j => condList().filter(c => c.joint === j);
+  async function saveCondDefs(fn) {
+    const local = store.get(DEF_KEY, {}); local.added = local.added || []; local.edit = local.edit || {}; local.removed = local.removed || [];
+    fn(local); store.set(DEF_KEY, local);
+    if (!canPublish()) return;
+    try { const all = condDefs(); await S.publisher.publishSetting('condDefs', all); if (SITE) SITE.condDefs = all; }
+    catch (e) { console.warn(e); }
+  }
+  function openCondForm(cid) {
+    const c = cid ? condById(cid) : { en: '', ar: '' };
+    modal.open(cid ? T('تعديل التشخيص') : T('تشخيص جديد') + ' · ' + jName(panelMode.joint),
+      '<div class="stack"><div class="field"><label for="cfEn">' + T('اسم التشخيص بالإنجليزي') + '</label>' +
+      '<input class="input" id="cfEn" dir="ltr" data-autofocus placeholder="e.g. Cervical disc herniation" value="' + esc(c.en) + '"></div>' +
+      '<div class="field"><label for="cfAr">' + T('شرح بالعربي') + ' <span class="hint">' + T('(اختياري)') + '</span></label>' +
+      '<input class="input" id="cfAr" placeholder="' + T('مثلاً: انزلاق غضروفي رقبي') + '" value="' + esc(c.ar || '') + '"></div></div>',
+      T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+      '<button type="button" class="btn btn-primary" data-cf-save="' + (cid || '') + '">' + icon('check') + T('حفظ') + '</button>', { small: true });
+  }
+  function saveCondForm(cid) {
+    const en = $('#cfEn').value.trim(), ar = $('#cfAr').value.trim();
+    if (!en) { $('#cfEn').classList.add('invalid'); $('#cfEn').focus(); return; }
+    const j = panelMode.joint;
+    if (cid) {
+      saveCondDefs(d => { const a = d.added.find(x => x.id === cid); if (a) { a.en = en; a.ar = ar; } else d.edit[cid] = { en, ar }; });
+    } else {
+      const id = uid('dx');
+      saveCondDefs(d => { d.added.push({ id, joint: j, en, ar }); });
+      panelMode = { type: 'cond', joint: j, cond: id };
+    }
+    modal.close(); renderPanel();
+    toast(T('انحفظ التشخيص ✓'));
+  }
+  function confirmCondDelete(cid) {
+    const c = condById(cid);
+    modal.open(T('حذف التشخيص'), '<p style="margin:0">' + T('متأكد بدك تحذف') + ' <b dir="ltr">' + esc(c.en) + '</b>' + T('؟ التمارين نفسها ما بتنحذف من المكتبة.') + '</p>',
+      T('<button type="button" class="btn btn-ghost" data-close>إلغاء</button>') +
+      '<button type="button" class="btn btn-danger-soft" data-cf-del="' + cid + '">' + icon('trash') + T('حذف') + '</button>', { small: true });
+  }
+  function deleteCond(cid) {
+    const name = (condById(cid) || {}).en || '';
+    saveCondDefs(d => {
+      const i = d.added.findIndex(x => x.id === cid);
+      if (i > -1) d.added.splice(i, 1);
+      if (!d.removed.includes(cid)) d.removed.push(cid);
+      delete d.edit[cid];
+    });
+    panelMode = { type: 'joint', joint: panelMode.joint, tab: 'dx' };
+    modal.close(); renderPanel();
+    toast(T('انحذف ') + name);
+  }
   /** {conditionId: [exerciseIds]}: the site's copy, with this device's changes on top. */
   function condMap() { return Object.assign({}, (SITE && SITE.conditions) || {}, store.get(COND_KEY, {})); }
   function condExercises(cid) { return (condMap()[cid] || []).filter(id => LIB && LIB.byId[id]); }
@@ -267,6 +331,8 @@
       const on = pick.ids.has(id);
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
       $('#modalFoot').innerHTML = pickFoot();
+    } else if ((b = e.target.closest('[data-cf-save]'))) { saveCondForm(b.dataset.cfSave);
+    } else if ((b = e.target.closest('[data-cf-del]'))) { deleteCond(b.dataset.cfDel);
     } else if (e.target.closest('[data-pick-save]')) {
       const keep = condExercises(pick.cid).filter(id => pick.ids.has(id));
       const ids = keep.concat([...pick.ids].filter(id => !keep.includes(id)));
@@ -284,6 +350,9 @@
     else if ((b = e.target.closest('[data-cond]'))) { panelMode = { type: 'cond', joint: panelMode.joint, cond: b.dataset.cond }; renderPanel(); $('#panelBody').scrollTop = 0; }
     else if (e.target.closest('[data-cond-back]')) { panelMode = { type: 'joint', joint: panelMode.joint, tab: 'dx' }; renderPanel(); }
     else if (e.target.closest('[data-cond-pick]')) openPicker(panelMode.cond);
+    else if (e.target.closest('[data-cond-new]')) openCondForm(null);
+    else if (e.target.closest('[data-cond-edit]')) openCondForm(panelMode.cond);
+    else if (e.target.closest('[data-cond-del]')) confirmCondDelete(panelMode.cond);
     else if (e.target.closest('[data-cond-addall]')) {
       const ids = condExercises(panelMode.cond).filter(id => !isSelected(id));
       ids.forEach(id => { const ex = LIB.byId[id]; const d = ex.defaults || {};

@@ -187,6 +187,9 @@
     ['التشخيص', 'Diagnosis'], ['التمارين', 'Exercises'], ['كل التشخيصات', 'All diagnoses'], ['إضافة تمرين', 'Add exercise'], ['أضف الكل للبرنامج', 'Add all to program'],
     ['لسا ما في تمارين لهاد التشخيص', 'No exercises for this diagnosis yet'], ['اكبس «إضافة تمرين» واختار من التمارين الموجودة.', 'Tap “Add exercise” and pick from your library.'],
     ['فاضي', 'Empty'], ['انحفظت تمارين ', 'Saved exercises for '], ['انضافوا للبرنامج: ', 'Added to program: '], ['كلهم مضافين أصلاً', 'All already added'], ['حفظ', 'Save'],
+    ['تعديل التشخيص', 'Edit diagnosis'], ['تشخيص جديد', 'New diagnosis'], ['اسم التشخيص بالإنجليزي', 'Diagnosis name (English)'], ['شرح بالعربي', 'Arabic description'],
+    ['مثلاً: انزلاق غضروفي رقبي', 'e.g. short Arabic note'], ['انحفظ التشخيص ✓', 'Diagnosis saved ✓'], ['حذف التشخيص', 'Delete diagnosis'], ['متأكد بدك تحذف', 'Delete'],
+    ['؟ التمارين نفسها ما بتنحذف من المكتبة.', '? The exercises stay in your library.'], ['انحذف ', 'Deleted '], ['إضافة تشخيص جديد', 'Add a new diagnosis'],
     ['تمارين', 'exercises']
   ];
   const D = Object.create(null);
