@@ -1477,9 +1477,99 @@
    },
    "video": "assets/videos/wrist-hammer-radial-2d808878.mp4",
    "updated": 1795961994509
+  },
+  {
+   "id": "lowback-dead-bug",
+   "joint": "lowback",
+   "name_ar": "تمرين الحشرة الميتة",
+   "name_en": "Dead Bug",
+   "steps_ar": [
+    "نام على ظهرك، وارفع إيديك لفوق للسقف، وارفع ركبك لفوق مثنية زاوية قائمة.",
+    "شد بطنك وخلّي أسفل ظهرك لازق بالأرض طول التمرين.",
+    "افرد رجل لقدّام، وبنفس الوقت نزّل الإيد المعاكسة لورا راسك، بدون ما يلمسوا الأرض.",
+    "ارجع ببطء وبدّل عالجهة الثانية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/lowback-dead-bug-0d4833b6.mp4",
+   "updated": 1795962208265
+  },
+  {
+   "id": "lowback-plank",
+   "joint": "lowback",
+   "name_ar": "تمرين البلانك",
+   "name_en": "Forearm Plank",
+   "steps_ar": [
+    "نام على بطنك واسند على كوعك، والكوع تحت الكتف مباشرة.",
+    "شد بطنك وارفع جسمك على كوعك وأصابع رجليك.",
+    "خلّي جسمك خط مستقيم من الراس للكعب، ولا ترفع حوضك ولا تنزّله.",
+    "اثبت وتنفّس عادي، وبعدين نزّل ببطء.",
+    "إذا صعب عليك، اعمله وانت ساند على ركبك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 20,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-plank-5500cc95.mp4",
+   "updated": 1795962208265
+  },
+  {
+   "id": "lowback-hamstring-stretch",
+   "joint": "lowback",
+   "name_ar": "استطالة العضلة الخلفية بالمنشفة",
+   "name_en": "Hamstring Stretch with Towel",
+   "steps_ar": [
+    "نام على ظهرك ورجليك مفرودين، ولف منشفة حوالين مشط رجلك.",
+    "ارفع رجلك وهي مفرودة.",
+    "اسحب المنشفة بهدوء لحد ما تحس بشد ورا الفخذ، بدون ألم.",
+    "اثبت والركبة مفرودة، وبعدين نزّل رجلك ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/lowback-hamstring-stretch-f59f2fe2.mp4",
+   "updated": 1795962208265
+  },
+  {
+   "id": "lowback-child-pose",
+   "joint": "lowback",
+   "name_ar": "وضعية الطفل",
+   "name_en": "Child's Pose",
+   "steps_ar": [
+    "انزل على إيديك وركبك.",
+    "رجّع حوضك لورا لحد ما يقعد على كعابك.",
+    "مد إيديك لقدّام عالأرض ونزّل راسك.",
+    "اثبت وتنفّس بعمق، وحس بالشد بظهرك.",
+    "ارجع ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-child-pose-03c869e0.mp4",
+   "updated": 1795962208265
   }
  ],
- "_updated": "2026-11-29T14:19:55.509Z",
+ "_updated": "2026-11-29T14:23:28.265Z",
  "guides": [
   {
    "id": "g-ice",
