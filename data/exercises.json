@@ -1390,9 +1390,96 @@
    },
    "video": "assets/videos/shoulder-dumbbell-row-16955398.mp4",
    "updated": 1795961855304
+  },
+  {
+   "id": "elbow-triceps-overhead",
+   "joint": "elbow",
+   "name_ar": "تقوية عضلة الترايسبس",
+   "name_en": "Overhead Triceps Extension",
+   "steps_ar": [
+    "اوقف أو اقعد وظهرك مستقيم، وامسك وزن خفيف (أو قنينة مي) بإيديك الثنتين.",
+    "ارفعه فوق راسك، وبعدين نزّله ورا راسك بثني الكوع.",
+    "افرد كوعك لفوق، وخلّي الكوع ثابت جنب راسك وما يفتح لبرّا.",
+    "نزّله ببطء ورا راسك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-triceps-overhead-24d35472.mp4",
+   "updated": 1795961994509
+  },
+  {
+   "id": "elbow-hammer-curl",
+   "joint": "elbow",
+   "name_ar": "تمرين المطرقة للباي",
+   "name_en": "Hammer Curl",
+   "steps_ar": [
+    "اوقف مستقيم وامسك الوزن وإيدك جنبك، والإبهام لقدّام (زي ما بتمسك المطرقة).",
+    "ارفع الوزن بثني كوعك، والكوع ثابت جنب جسمك.",
+    "نزّله ببطء لحد ما يفرد الكوع."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-hammer-curl-20c4e69d.mp4",
+   "updated": 1795961994509
+  },
+  {
+   "id": "wrist-flexion-curl",
+   "joint": "wrist",
+   "name_ar": "تقوية عضلات ثني الرسغ",
+   "name_en": "Wrist Flexion Curl",
+   "steps_ar": [
+    "اقعد وحط ساعدك عالطاولة والكف لفوق، والرسغ برّا طرف الطاولة.",
+    "امسك وزن خفيف (أو قنينة مي) وخلّي رسغك نازل لتحت.",
+    "اثني رسغك لفوق وارفع الوزن، والساعد ثابت عالطاولة.",
+    "نزّله ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/wrist-flexion-curl-5d8cb581.mp4",
+   "updated": 1795961994509
+  },
+  {
+   "id": "wrist-hammer-radial",
+   "joint": "wrist",
+   "name_ar": "رفع المطرقة بالرسغ",
+   "name_en": "Radial Deviation with Hammer",
+   "steps_ar": [
+    "اقعد وحط ساعدك عالطاولة والإبهام لفوق، والرسغ برّا طرف الطاولة.",
+    "امسك مطرقة (أو قنينة مي) من طرف المسكة.",
+    "ميّل رسغك لفوق وارفع راس المطرقة، والساعد ثابت.",
+    "نزّلها ببطء. كل ما تقوى امسك المسكة أبعد عن الراس."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/wrist-hammer-radial-2d808878.mp4",
+   "updated": 1795961994509
   }
  ],
- "_updated": "2026-11-29T14:17:36.304Z",
+ "_updated": "2026-11-29T14:19:55.509Z",
  "guides": [
   {
    "id": "g-ice",
