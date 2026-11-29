@@ -190,6 +190,8 @@
     ['تعديل التشخيص', 'Edit diagnosis'], ['تشخيص جديد', 'New diagnosis'], ['اسم التشخيص بالإنجليزي', 'Diagnosis name (English)'], ['شرح بالعربي', 'Arabic description'],
     ['مثلاً: انزلاق غضروفي رقبي', 'e.g. short Arabic note'], ['انحفظ التشخيص ✓', 'Diagnosis saved ✓'], ['حذف التشخيص', 'Delete diagnosis'], ['متأكد بدك تحذف', 'Delete'],
     ['؟ التمارين نفسها ما بتنحذف من المكتبة.', '? The exercises stay in your library.'], ['انحذف ', 'Deleted '], ['إضافة تشخيص جديد', 'Add a new diagnosis'],
+    ['اختار التشخيص أو اكتب جديد', 'Pick a diagnosis or type a new one'], ['ما لقينا هالتشخيص بالمحفوظات', 'Not in your saved diagnoses'], ['«', '“'],
+    ['» تحت أي مفصل؟', '” — which joint?'], ['إضافة «', 'Add “'], ['» كتشخيص جديد', '” as a new diagnosis'], ['انحفظ «', 'Saved “'], ['» بتشخيصات ', '” in diagnoses of '],
     ['تمارين', 'exercises']
   ];
   const D = Object.create(null);

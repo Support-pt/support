@@ -172,3 +172,15 @@ body {
 .cond-top .grow { flex: 1; }
 .cond-top .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
 .cond-list .add-tile { margin-top: 4px; }
+.dx-pop { margin-top: 6px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow); overflow: hidden; }
+.dx-list { max-height: 260px; overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+.dx-group { font-size: 12px; font-weight: 800; color: var(--teal-700); padding: 8px 8px 4px; }
+.dx-opt { display: block; width: 100%; text-align: start; border: 0; background: transparent; padding: 8px 10px; border-radius: 12px; color: var(--ink); }
+.dx-opt:hover, .dx-opt:focus-visible { background: var(--teal-50); }
+.dx-opt b { display: block; font-size: 14.5px; font-weight: 700; unicode-bidi: plaintext; text-align: start; }
+.dx-opt small { display: block; font-size: 12.5px; color: var(--muted); }
+.dx-none { padding: 12px; font-size: 13.5px; color: var(--muted); text-align: center; }
+.dx-add { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--line); background: var(--surface-2); padding: 12px 14px; font-weight: 800; font-size: 14.5px; color: var(--teal-700); text-align: start; }
+.dx-add svg { width: 18px; height: 18px; flex: none; }
+.dx-add-box { border-top: 1px solid var(--line); background: var(--surface-2); padding: 12px; display: grid; gap: 8px; }
+.dx-add-q { font-weight: 800; font-size: 14px; }

@@ -363,6 +363,60 @@
     return true;
   }
 
+  /* Diagnosis field (patient file / review): pick from the saved diagnoses, or add a new one to the list */
+  let dxInp = null, dxNew = false, dxSkip = false;
+  function dxPopHTML() {
+    const q = dxInp.value.trim(), nq = norm(q);
+    const all = condList();
+    const hit = all.filter(c => !nq || norm(c.en + ' ' + (c.ar || '')).includes(nq));
+    let html = '';
+    JOINT_ORDER.forEach(j => {
+      const l = hit.filter(c => c.joint === j);
+      if (!l.length) return;
+      html += '<div class="dx-group">' + esc(jName(j)) + '</div>' + l.map(c =>
+        '<button type="button" class="dx-opt" data-dx-opt="' + c.id + '"><b dir="ltr">' + esc(c.en) + '</b>' + (c.ar && !EN ? '<small>' + esc(c.ar) + '</small>' : '') + '</button>').join('');
+    });
+    if (!html) html = '<div class="dx-none">' + T('ما لقينا هالتشخيص بالمحفوظات') + '</div>';
+    const exact = all.some(c => norm(c.en) === nq || norm(c.ar || '') === nq);
+    let add = '';
+    if (q && !exact) {
+      add = dxNew
+        ? '<div class="dx-add-box"><div class="dx-add-q">' + T('«') + esc(q) + T('» تحت أي مفصل؟') + '</div><div class="pills">' +
+          JOINT_ORDER.map(j => '<button type="button" data-dx-joint="' + j + '">' + esc(jName(j)) + '</button>').join('') + '</div></div>'
+        : '<button type="button" class="dx-add" data-dx-add>' + icon('plus') + T('إضافة «') + esc(q) + T('» كتشخيص جديد') + '</button>';
+    }
+    return '<div class="dx-list">' + html + '</div>' + add;
+  }
+  function dxRender() {
+    if (!dxInp) return;
+    let pop = dxInp.parentElement.querySelector('.dx-pop');
+    if (!pop) { pop = document.createElement('div'); pop.className = 'dx-pop'; dxInp.insertAdjacentElement('afterend', pop); }
+    pop.innerHTML = dxPopHTML();
+  }
+  function dxOpen(inp) { if (dxInp && dxInp !== inp) dxClose(); dxInp = inp; dxRender(); }
+  function dxClose() { if (!dxInp) return; const pop = dxInp.parentElement.querySelector('.dx-pop'); if (pop) pop.remove(); dxInp = null; dxNew = false; }
+  function dxSet(val) {
+    const inp = dxInp; dxSkip = true;
+    inp.value = val; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    dxSkip = false; dxClose();
+  }
+  document.addEventListener('focusin', e => { const i = e.target.closest && e.target.closest('[data-dx-combo]'); if (i) dxOpen(i); });
+  document.addEventListener('input', e => { if (!dxSkip && dxInp && e.target === dxInp) { dxNew = false; dxRender(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dxInp) { e.stopPropagation(); dxClose(); } }, true);
+  document.addEventListener('click', e => {
+    if (!dxInp) return;
+    let b;
+    if ((b = e.target.closest('[data-dx-opt]'))) { dxSet(condById(b.dataset.dxOpt).en); }
+    else if (e.target.closest('[data-dx-add]')) { dxNew = true; dxRender(); }
+    else if ((b = e.target.closest('[data-dx-joint]'))) {
+      const name = dxInp.value.trim(), j = b.dataset.dxJoint;
+      saveCondDefs(d => { d.added.push({ id: uid('dx'), joint: j, en: name, ar: '' }); });
+      dxSet(name);
+      toast(T('انحفظ «') + name + T('» بتشخيصات ') + jName(j) + ' ✓');
+      if (LIB) renderPanel();
+    } else if (!e.target.closest('.dx-pop') && e.target !== dxInp) dxClose();
+  });
+
   function refreshCard(id) {
     $$('.ex-card[data-id="' + id + '"]').forEach(card => {
       const tmp = document.createElement('div');
@@ -1556,7 +1610,7 @@
       T('<div class="field"><label for="pfAge">العمر</label><input class="input" id="pfAge" type="number" inputmode="numeric" min="0" max="120" value="') + v('age') + '"></div>' +
       '</div>' +
       T('<div class="opt-row"><span class="lbl">الجنس</span><div class="pills" id="pfGender">') + g + '</div></div>' +
-      T('<div class="field"><label for="pfDx">التشخيص</label><textarea class="textarea" id="pfDx" placeholder="مثلاً: خشونة ركبة يمين، ألم أسفل الظهر">') + v('dx') + '</textarea></div>' +
+      '<div class="field"><label for="pfDx">' + T('التشخيص') + '</label><input class="input" id="pfDx" data-dx-combo autocomplete="off" placeholder="' + T('اختار التشخيص أو اكتب جديد') + '" value="' + v('dx') + '"></div>' +
       '</div>';
     modal.open(p ? T('تعديل بيانات المريض') : T('مريض جديد'), body,
       '<button type="button" class="btn btn-ghost" ' + (p ? 'data-pat-open="' + p.id + '"' : 'data-pat-list') + T('>إلغاء</button>') +
