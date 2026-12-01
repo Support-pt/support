@@ -1820,7 +1820,7 @@
   {
    "id": "lowback-dead-bug",
    "joint": "lowback",
-   "name_ar": "الحشرة الميتة",
+   "name_ar": "التمرين التبادلي النائم",
    "name_en": "Dead Bug",
    "steps_ar": [
     "نام على ظهرك، وارفع إيديك لفوق للسقف، وارفع ركبك لفوق مثنية زاوية قائمة.",
@@ -1836,9 +1836,9 @@
     "perDay": 1,
     "side": "both"
    },
-   "updated": 1796135112803,
+   "updated": 1796135235977,
    "image": "assets/images/lowback-dead-bug-5d320af6.jpg",
-   "video": "assets/videos/lowback-dead-bug-000c3e54.mp4"
+   "video": "assets/videos/lowback-dead-bug-06cd3146.mp4"
   },
   {
    "id": "neck-mckenzie",
@@ -2398,7 +2398,7 @@
    "updated": 1796134220350
   }
  ],
- "_updated": "2026-12-01T14:22:00.837Z",
+ "_updated": "2026-12-01T14:27:16.977Z",
  "guides": [
   {
    "id": "g-ice",
