@@ -1862,9 +1862,77 @@
    },
    "video": "assets/videos/neck-mckenzie-1405e8e2.mp4",
    "updated": 1796025499458
+  },
+  {
+   "id": "neck-thoracic-extension",
+   "joint": "neck",
+   "name_ar": "فرد أعلى الظهر عالكرسي",
+   "name_en": "Thoracic Extension over Chair",
+   "steps_ar": [
+    "اقعد على كرسي له ظهر، بحيث حافة الظهر تيجي تحت لوحي الكتف.",
+    "شبّك إيديك ورا راسك والكوعين لقدّام.",
+    "ميّل أعلى ظهرك لورا فوق حافة الكرسي بهدوء، وخلّي أسفل ظهرك ثابت.",
+    "اثبت ثانية، وبعدين ارجع للنص ببطء.",
+    "مفيد لتيبّس أعلى الظهر والرقبة والجلسة المنحنية."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-thoracic-extension-b3c23239.mp4",
+   "updated": 1796133477485
+  },
+  {
+   "id": "neck-shoulder-rolls",
+   "joint": "neck",
+   "name_ar": "تدوير الكتفين لورا",
+   "name_en": "Shoulder Rolls",
+   "steps_ar": [
+    "اقعد مستقيم وإيديك مرخيات على فخادك.",
+    "ارفع كتافك لفوق باتجاه إذنيك.",
+    "رجّعهم لورا واضغط لوحي الكتف.",
+    "نزّلهم لتحت وارخِ، وكرّر بحركة دائرية هادية."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 20,
+    "perDay": 3,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-shoulder-rolls-0a98db75.mp4",
+   "updated": 1796133477485
+  },
+  {
+   "id": "neck-quadruped-extension",
+   "joint": "neck",
+   "name_ar": "تقوية الرقبة على إيديك وركبك",
+   "name_en": "Quadruped Neck Extension",
+   "steps_ar": [
+    "انزل على إيديك وركبك، الإيدين تحت الكتاف والركب تحت الحوض.",
+    "خلّي راسك مرخي لتحت.",
+    "دخّل ذقنك شوي، وارفع راسك ببطء لحد ما يصير بمستوى ظهرك (عيونك عالأرض).",
+    "اثبت، وبعدين نزّل راسك ببطء.",
+    "ما ترفع راسك أعلى من مستوى ظهرك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-quadruped-extension-56a4367e.mp4",
+   "updated": 1796133477485
   }
  ],
- "_updated": "2026-11-30T07:58:19.458Z",
+ "_updated": "2026-12-01T13:57:57.485Z",
  "guides": [
   {
    "id": "g-ice",
