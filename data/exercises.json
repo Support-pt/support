@@ -2330,9 +2330,97 @@
    },
    "video": "assets/videos/knee-seated-flexion-slide-07a36bb4.mp4",
    "updated": 1796134101160
+  },
+  {
+   "id": "ankle-tandem-stance",
+   "joint": "ankle",
+   "name_ar": "الوقوف رجل قدّام رجل",
+   "name_en": "Tandem Stance",
+   "steps_ar": [
+    "اوقف جنب حيط أو كرسي للأمان.",
+    "حط كعب رجل مباشرة قدّام أصابع الرجل الثانية، كأنك ماشي على خط.",
+    "حافظ على توازنك وظهرك مستقيم.",
+    "بدّل الرجلين. لما يصير سهل جرّبه وعيونك مسكّرة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 20,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/ankle-tandem-stance-cdd33daa.mp4",
+   "updated": 1796134220350
+  },
+  {
+   "id": "ankle-seated-heel-raise",
+   "joint": "ankle",
+   "name_ar": "رفع الكعبين وانت قاعد",
+   "name_en": "Seated Heel Raise",
+   "steps_ar": [
+    "اقعد على كرسي ورجليك عالأرض، وحط وزن (أو شنطة فيها كتب) على ركبك.",
+    "ارفع كعابك لفوق ومشط رجلك ضله عالأرض.",
+    "اثبت، وبعدين نزّلهم ببطء.",
+    "بيقوّي عضلة السمانة العميقة، ومفيد لالتهاب وتر أكيلس واللفافة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/ankle-seated-heel-raise-c7b4d308.mp4",
+   "updated": 1796134220350
+  },
+  {
+   "id": "ankle-single-leg-heel-raise",
+   "joint": "ankle",
+   "name_ar": "الوقوف عالأمشاط على رجل وحدة",
+   "name_en": "Single-leg Heel Raise",
+   "steps_ar": [
+    "اوقف وامسك ظهر كرسي، وارفع رجل عن الأرض.",
+    "اطلع عالمشط بالرجل الثانية لأعلى حد.",
+    "نزّل ببطء.",
+    "بدّل الرجلين. هاد التمرين أقوى من الوقوف عالأمشاط بالرجلين."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 1,
+    "rest": 60,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-single-leg-heel-raise-cbcbec8d.mp4",
+   "updated": 1796134220350
+  },
+  {
+   "id": "ankle-towel-calf-stretch",
+   "joint": "ankle",
+   "name_ar": "استطالة السمانة بالمنشفة",
+   "name_en": "Towel Calf Stretch",
+   "steps_ar": [
+    "اقعد عالأرض ورجلك مفرودة، ولف منشفة حوالين مشط رجلك.",
+    "اسحب المنشفة لعندك والركبة مفرودة، لحد ما تحس بشد بالسمانة.",
+    "اثبت، وبعدين ارخِ ببطء.",
+    "مفيد لالتهاب اللفافة (شوكة الكعب) وشد السمانة، والأفضل الصبح قبل ما تنزل من التخت."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 20,
+    "perDay": 2,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-towel-calf-stretch-75d7931b.mp4",
+   "updated": 1796134220350
   }
  ],
- "_updated": "2026-12-01T14:08:21.160Z",
+ "_updated": "2026-12-01T14:10:20.350Z",
  "guides": [
   {
    "id": "g-ice",
