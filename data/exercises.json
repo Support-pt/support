@@ -1930,9 +1930,98 @@
    },
    "video": "assets/videos/neck-quadruped-extension-56a4367e.mp4",
    "updated": 1796133477485
+  },
+  {
+   "id": "shoulder-band-external-rotation",
+   "joint": "shoulder",
+   "name_ar": "لف الإيد لبرّا بالمطّاط",
+   "name_en": "Band External Rotation",
+   "steps_ar": [
+    "اوقف مستقيم وكوعك جنبك مثني زاوية قائمة، وامسك المطّاط بإيديك الثنتين (ممكن تحط منشفة صغيرة بين الكوع والجسم).",
+    "لف إيديك لبرّا والكوع لازق بجنبك.",
+    "اضغط لوحي الكتف لورا شوي.",
+    "رجّعهم ببطء لقدّام.",
+    "تمرين أساسي لتقوية عضلات الكفة المدوّرة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/shoulder-band-external-rotation-d9a01d4d.mp4",
+   "updated": 1796133606582
+  },
+  {
+   "id": "shoulder-table-slide",
+   "joint": "shoulder",
+   "name_ar": "زحلقة الإيد عالطاولة",
+   "name_en": "Table Slide",
+   "steps_ar": [
+    "اقعد قبال طاولة وحط إيدك المصابة على منشفة فوق الطاولة.",
+    "زحلق إيدك لقدّام على الطاولة وميّل بجسمك لقدّام.",
+    "وقّف لما تحس بشد خفيف بالكتف، واثبت.",
+    "ارجع ببطء.",
+    "مفيد لتيبّس الكتف (الكتف المتجمد) وبعد العمليات."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 3,
+    "side": "affected"
+   },
+   "video": "assets/videos/shoulder-table-slide-9cba93ac.mp4",
+   "updated": 1796133606582
+  },
+  {
+   "id": "shoulder-supine-wand-flexion",
+   "joint": "shoulder",
+   "name_ar": "رفع العصاية فوق الراس وانت نايم",
+   "name_en": "Supine Wand Flexion",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنية، وامسك عصاية (أو عصاية مكنسة) بإيديك الثنتين.",
+    "ارفع العصاية لفوق وإيديك مفرودين، والإيد السليمة بتساعد المصابة.",
+    "كمّل فوق راسك لآخر حد مريح، واثبت.",
+    "رجّعها ببطء."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "affected"
+   },
+   "video": "assets/videos/shoulder-supine-wand-flexion-ae713b79.mp4",
+   "updated": 1796133606582
+  },
+  {
+   "id": "shoulder-shrugs",
+   "joint": "shoulder",
+   "name_ar": "رفع الكتفين بالأوزان",
+   "name_en": "Weighted Shrugs",
+   "steps_ar": [
+    "اوقف مستقيم وامسك وزن خفيف (أو قنينة مي) بكل إيد.",
+    "ارفع كتافك لفوق باتجاه إذنيك بدون ما تثني كوعك.",
+    "اثبت ثانية، وبعدين نزّلهم ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/shoulder-shrugs-8b390727.mp4",
+   "updated": 1796133606582
   }
  ],
- "_updated": "2026-12-01T13:57:57.485Z",
+ "_updated": "2026-12-01T14:00:07.582Z",
  "guides": [
   {
    "id": "g-ice",
