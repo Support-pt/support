@@ -2242,9 +2242,97 @@
    },
    "video": "assets/videos/hip-butterfly-stretch-a2618437.mp4",
    "updated": 1796133956288
+  },
+  {
+   "id": "knee-terminal-extension",
+   "joint": "knee",
+   "name_ar": "شد الركبة لورا بالمطّاط",
+   "name_en": "Terminal Knee Extension",
+   "steps_ar": [
+    "اربط المطّاط بمكان ثابت قدّامك بمستوى الركبة، وحط الحلقة ورا ركبتك.",
+    "اوقف وركبتك مثنية شوي والمطّاط مشدود.",
+    "افرد ركبتك لورا لآخر حد وشد عضلة الفخذ.",
+    "اثبت ثانية، وبعدين ارخِ ببطء.",
+    "مفيد بعد عمليات الركبة ولآلام الرضفة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-terminal-extension-cd287db6.mp4",
+   "updated": 1796134101160
+  },
+  {
+   "id": "knee-short-arc-quad",
+   "joint": "knee",
+   "name_ar": "فرد الركبة فوق المنشفة",
+   "name_en": "Short Arc Quad",
+   "steps_ar": [
+    "نام على ظهرك وحط منشفة كبيرة ملفوفة (أو مخدة) تحت ركبتك.",
+    "افرد ركبتك وارفع كعبك عن الأرض، والفخذ ضله على المنشفة.",
+    "اثبت، وبعدين نزّلها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-short-arc-quad-0f30ab50.mp4",
+   "updated": 1796134101160
+  },
+  {
+   "id": "knee-prone-hamstring-curl",
+   "joint": "knee",
+   "name_ar": "ثني الركبة وانت على بطنك",
+   "name_en": "Prone Hamstring Curl",
+   "steps_ar": [
+    "نام على بطنك ورجليك مفرودين.",
+    "اثني ركبتك وارفع كعبك لفوق باتجاه المقعدة.",
+    "ما ترفع حوضك عن الأرض.",
+    "نزّلها ببطء. لما تقوى ممكن تحط وزن على الكاحل."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-prone-hamstring-curl-799b45dd.mp4",
+   "updated": 1796134101160
+  },
+  {
+   "id": "knee-seated-flexion-slide",
+   "joint": "knee",
+   "name_ar": "ثني الركبة وانت قاعد",
+   "name_en": "Seated Knee Flexion Slide",
+   "steps_ar": [
+    "اقعد على كرسي ورجلك عالأرض (ممكن تحط كيس نايلون تحت رجلك عشان تتزحلق).",
+    "زحلق رجلك لورا تحت الكرسي واثني ركبتك لآخر حد مريح.",
+    "اثبت وحس بشد خفيف بالركبة.",
+    "رجّعها لقدّام. مفيد لزيادة ثني الركبة بعد العمليات."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 3,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-seated-flexion-slide-07a36bb4.mp4",
+   "updated": 1796134101160
   }
  ],
- "_updated": "2026-12-01T14:05:56.288Z",
+ "_updated": "2026-12-01T14:08:21.160Z",
  "guides": [
   {
    "id": "g-ice",
