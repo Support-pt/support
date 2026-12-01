@@ -2176,9 +2176,75 @@
    },
    "video": "assets/videos/lowback-double-knee-to-chest-5bda10e3.mp4",
    "updated": 1796133839583
+  },
+  {
+   "id": "hip-standing-march",
+   "joint": "pelvis",
+   "name_ar": "رفع الركبة لفوق وانت واقف",
+   "name_en": "Standing Hip Flexion (March)",
+   "steps_ar": [
+    "اوقف مستقيم وامسك ظهر كرسي.",
+    "ارفع ركبتك لفوق لحد مستوى الحوض، وظهرك مستقيم.",
+    "اثبت ثانية، وبعدين نزّلها ببطء.",
+    "بدّل الرجلين. لما تقوى ممكن تحط وزن على الكاحل أو مطّاط."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-standing-march-18c9870a.mp4",
+   "updated": 1796133956288
+  },
+  {
+   "id": "hip-prone-extension",
+   "joint": "pelvis",
+   "name_ar": "رفع الرجل لورا وانت على بطنك",
+   "name_en": "Prone Hip Extension",
+   "steps_ar": [
+    "نام على بطنك وإيديك لقدّام (أو حط راسك على إيديك)، وحط مخدة تحت بطنك إذا ظهرك بيوجعك.",
+    "شد المؤخرة وارفع رجلك لورا وهي مفرودة شوي عن الأرض.",
+    "ما تلف حوضك ولا تقوّس ظهرك.",
+    "اثبت، وبعدين نزّلها ببطء وبدّل الرجل."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-prone-extension-be3f1429.mp4",
+   "updated": 1796133956288
+  },
+  {
+   "id": "hip-butterfly-stretch",
+   "joint": "pelvis",
+   "name_ar": "استطالة الفراشة",
+   "name_en": "Butterfly Stretch",
+   "steps_ar": [
+    "اقعد عالأرض وظهرك مستقيم، وضم كفوف رجليك ببعض وامسكهم بإيديك.",
+    "خلّي ركبك تنزل لبرّا باتجاه الأرض بهدوء.",
+    "ميّل لقدّام شوي بظهر مستقيم لحد ما تحس بشد جوّا الفخذ.",
+    "اثبت وتنفّس عادي، بدون ما تضغط بقوة على ركبك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/hip-butterfly-stretch-a2618437.mp4",
+   "updated": 1796133956288
   }
  ],
- "_updated": "2026-12-01T14:04:00.583Z",
+ "_updated": "2026-12-01T14:05:56.288Z",
  "guides": [
   {
    "id": "g-ice",
