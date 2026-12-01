@@ -2086,9 +2086,99 @@
    },
    "video": "assets/videos/wrist-prayer-stretch-bf2a8471.mp4",
    "updated": 1796133707125
+  },
+  {
+   "id": "lowback-prone-opposite-lift",
+   "joint": "lowback",
+   "name_ar": "تمرين السوبرمان",
+   "name_en": "Prone Opposite Arm & Leg Lift",
+   "steps_ar": [
+    "نام على بطنك وإيديك مفرودين لقدّام، وحط مخدة صغيرة تحت بطنك إذا بتحتاج.",
+    "شد بطنك والمؤخرة.",
+    "ارفع إيد والرجل المعاكسة شوي عن الأرض (قد ١٠ سم) وهم مفرودين.",
+    "اثبت، وبعدين نزّلهم ببطء وبدّل الجهة.",
+    "ما ترفع راسك لفوق، خلّي نظرك عالأرض."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/lowback-prone-opposite-lift-9e8afe6e.mp4",
+   "updated": 1796133839583
+  },
+  {
+   "id": "lowback-hip-hinge",
+   "joint": "lowback",
+   "name_ar": "الانحناء من الحوض بالعصاية",
+   "name_en": "Hip Hinge with Dowel",
+   "steps_ar": [
+    "اوقف ورجليك بعرض الحوض، وحط عصاية على ظهرك بحيث تلمس راسك وبين كتافك وحوضك.",
+    "امسك العصاية بإيد ورا رقبتك وإيد ورا أسفل ظهرك.",
+    "رجّع حوضك لورا وميّل لقدّام مع ثني خفيف بالركب، والعصاية ضلها لازقة بالثلاث نقاط.",
+    "اطلع بشد المؤخرة.",
+    "بيعلّمك تنحني صح لما ترفع أغراض بدون ما توجع ظهرك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-hip-hinge-fe3eab25.mp4",
+   "updated": 1796133839583
+  },
+  {
+   "id": "lowback-curl-up",
+   "joint": "lowback",
+   "name_ar": "تقوية البطن بدون ما توجع ظهرك",
+   "name_en": "McGill Curl-up",
+   "steps_ar": [
+    "نام على ظهرك، رجل مثنية ورجل مفرودة، وحط إيديك تحت أسفل ظهرك.",
+    "شد بطنك بدون ما تلصق ظهرك بالأرض.",
+    "ارفع راسك وكتافك شوي عن الأرض، والرقبة مستقيمة (ما تقرّب ذقنك لصدرك).",
+    "اثبت، وبعدين نزّل ببطء. بدّل الرجلين بنص المجموعة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 6,
+    "hold": 8,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-curl-up-f74c3a98.mp4",
+   "updated": 1796133839583
+  },
+  {
+   "id": "lowback-double-knee-to-chest",
+   "joint": "lowback",
+   "name_ar": "الركبتين للصدر",
+   "name_en": "Double Knee to Chest",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنيات.",
+    "ارفع الركبتين وحده وحده، واسحبهم لصدرك بإيديك.",
+    "اثبت وتنفّس عادي وحس بشد بأسفل ظهرك.",
+    "رجّعهم ببطء وحده وحده."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-double-knee-to-chest-5bda10e3.mp4",
+   "updated": 1796133839583
   }
  ],
- "_updated": "2026-12-01T14:01:47.125Z",
+ "_updated": "2026-12-01T14:04:00.583Z",
  "guides": [
   {
    "id": "g-ice",
