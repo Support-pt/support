@@ -2019,9 +2019,76 @@
    },
    "video": "assets/videos/shoulder-shrugs-8b390727.mp4",
    "updated": 1796133606582
+  },
+  {
+   "id": "elbow-band-pushdown",
+   "joint": "elbow",
+   "name_ar": "دفع المطّاط لتحت للترايسبس",
+   "name_en": "Band Triceps Pushdown",
+   "steps_ar": [
+    "اربط المطّاط بمكان عالي (فوق باب)، واوقف قباله.",
+    "امسك المطّاط وكوعك مثني جنبك.",
+    "افرد كوعك لتحت لآخر حد، والكوع ثابت لازق بجنبك.",
+    "رجّعه ببطء لحد ما ينثني الكوع."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-band-pushdown-680538bb.mp4",
+   "updated": 1796133707125
+  },
+  {
+   "id": "wrist-extension-curl",
+   "joint": "wrist",
+   "name_ar": "تقوية عضلات فرد الرسغ",
+   "name_en": "Wrist Extension Curl",
+   "steps_ar": [
+    "اقعد وحط ساعدك عالطاولة والكف لتحت، والرسغ برّا طرف الطاولة.",
+    "امسك وزن خفيف (أو قنينة مي) وخلّي رسغك نازل لتحت.",
+    "ارفع ظهر إيدك لفوق مع الوزن، والساعد ثابت عالطاولة.",
+    "نزّله ببطء.",
+    "مفيد لكوع التنس ولتقوية الرسغ بعد الكسور."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/wrist-extension-curl-fafd8526.mp4",
+   "updated": 1796133707125
+  },
+  {
+   "id": "wrist-prayer-stretch",
+   "joint": "wrist",
+   "name_ar": "استطالة الرسغ بضم الكفين",
+   "name_en": "Prayer Stretch",
+   "steps_ar": [
+    "اقعد مستقيم وضم كفوفك قدّام صدرك والأصابع لفوق.",
+    "نزّل إيديك لتحت ببطء والكفوف لازقين ببعض، لحد ما تحس بشد تحت الساعد.",
+    "اثبت، وبعدين ارجع ببطء.",
+    "مفيد لتيبّس الرسغ ومتلازمة النفق الرسغي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 20,
+    "rest": 20,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/wrist-prayer-stretch-bf2a8471.mp4",
+   "updated": 1796133707125
   }
  ],
- "_updated": "2026-12-01T14:00:07.582Z",
+ "_updated": "2026-12-01T14:01:47.125Z",
  "guides": [
   {
    "id": "g-ice",
