@@ -4494,9 +4494,32 @@
    },
    "video": "assets/videos/lowback-alternate-knee-to-chest-f84b4e26.mp4",
    "updated": 1796210000038
+  },
+  {
+   "id": "neck-seated-shrug-chair",
+   "joint": "neck",
+   "name_ar": "رفع لوح الكتف والإيدين عالكرسي",
+   "name_en": "Seated Shrug, Hands on Chair",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم.",
+    "حط إيديك عالكرسي جنبك وكوعك مفرود.",
+    "ارفع كتافك ولوحي الكتف لفوق باتجاه إذنيك، وكوعك يضل مفرود.",
+    "اثبت شوي وبعدين نزّلهم ببطء.",
+    "بيقوّي عضلة الترابيس العلوية."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-seated-shrug-chair-c785bd72.mp4",
+   "updated": 1796213178908
   }
  ],
- "_updated": "2026-12-02T11:13:20.038Z",
+ "_updated": "2026-12-02T12:06:19.908Z",
  "guides": [
   {
    "id": "g-ice",
