@@ -2856,9 +2856,141 @@
    },
    "video": "assets/videos/kids-step-up-241f6c83.mp4",
    "updated": 1796205228696
+  },
+  {
+   "id": "kids-crawling",
+   "joint": "kids_wb",
+   "name_ar": "الحبي بمساعدة",
+   "name_en": "Assisted Crawling",
+   "steps_ar": [
+    "خلّي الطفل على إيديه وركبه وامسكه من حوضه.",
+    "حط لعبة قدّامه على مسافة شوي.",
+    "ساعده يحبي لقدّام بنمط تبادلي: إيد ورجل معاكسة (الإيد اليمين مع الرجل الشمال).",
+    "شجّعه يوصل للعبة، وقلّل مساعدتك من الحوض مع الوقت."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-crawling-4cf78ec6.mp4",
+   "updated": 1796206171023
+  },
+  {
+   "id": "kids-crawl-roll-support",
+   "joint": "kids_wb",
+   "name_ar": "الحبي بسند الرول",
+   "name_en": "Crawling with Roll Support",
+   "steps_ar": [
+    "حط رول صغير (أو منشفة ملفوفة) تحت بطن الطفل، وإيديه وركبه عالأرض.",
+    "امسكه من حوضه.",
+    "خلّيه يحبي لقدّام والرول بيتدحرج معه وبيسند وزنه.",
+    "لما يقوى، شيل الرول وكمّل بالحبي العادي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-crawl-roll-support-00133f5c.mp4",
+   "updated": 1796206171023
+  },
+  {
+   "id": "kids-roll-back-to-tummy",
+   "joint": "kids_trunk",
+   "name_ar": "القلب من الظهر للبطن",
+   "name_en": "Rolling from Back to Tummy",
+   "steps_ar": [
+    "مدّد الطفل على ظهره، وحط لعبة على الجنب اللي بدّه يقلب عليه.",
+    "اثني رجله اللي من الجهة الثانية، وحرّكها فوق الرجل الثانية بهدوء.",
+    "ساعده يكمّل القلبة على بطنه، وخلّيه يطلّع إيده من تحته.",
+    "خلّيه يرفع راسه ويسند على كوعه. كرّر للجهتين، وقلّل مساعدتك مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 5,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-roll-back-to-tummy-25efe2da.mp4",
+   "updated": 1796206171023
+  },
+  {
+   "id": "kids-roll-tummy-to-back",
+   "joint": "kids_trunk",
+   "name_ar": "القلب من البطن للظهر",
+   "name_en": "Rolling from Tummy to Back",
+   "steps_ar": [
+    "مدّد الطفل على بطنه وهو ساند على كوعه.",
+    "حط لعبة على الجنب عشان يلف راسه لعندها.",
+    "ارفع كتفه وحوضه من جهة وحدة بهدوء، وساعده يقلب على ظهره.",
+    "خلّيه يتطلّع على اللعبة ويمدّ إيديه. كرّر للجهتين، وقلّل مساعدتك مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 5,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-roll-tummy-to-back-ea83e745.mp4",
+   "updated": 1796206171023
+  },
+  {
+   "id": "kids-stairs",
+   "joint": "kids_stand",
+   "name_ar": "طلوع الدرجة ونزولها",
+   "name_en": "Stepping Up and Down a Stair",
+   "steps_ar": [
+    "وقّف الطفل قدّام درجة واطية وامسكه من حوضه.",
+    "خلّيه يطلّع رجل عالدرجة، ويدفش عليها ليطلّع الرجل الثانية.",
+    "وبعدين ينزّل رجل لورا ببطء، وينزّل الثانية.",
+    "بدّل الرجل اللي بيبلّش فيها، وقلّل مساعدتك مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-stairs-ef8af920.mp4",
+   "updated": 1796206171023
+  },
+  {
+   "id": "kids-gait",
+   "joint": "kids_stand",
+   "name_ar": "محاكاة المشي",
+   "name_en": "Supported Walking Practice",
+   "steps_ar": [
+    "وقّف الطفل قدّامك وامسكه من خصره أو حوضه.",
+    "امشي وراه ببطء (على ركبك) وخلّيه ياخد خطوات لقدّام.",
+    "خلّي الخطوات منتظمة، وشجّعه يحط كعبه أول بكل خطوة.",
+    "حط لعبة قدّامه عشان يمشي لعندها، وقلّل مساعدتك شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-gait-c848f653.mp4",
+   "updated": 1796206171023
   }
  ],
- "_updated": "2026-12-02T09:54:01.000Z",
+ "_updated": "2026-12-02T10:09:32.000Z",
  "guides": [
   {
    "id": "g-ice",
