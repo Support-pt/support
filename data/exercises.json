@@ -2988,9 +2988,427 @@
    },
    "video": "assets/videos/kids-gait-c848f653.mp4",
    "updated": 1796206171023
+  },
+  {
+   "id": "kids-wedge-tummy-time",
+   "joint": "kids_head",
+   "name_ar": "رفع الراس على الإسفنجة المائلة",
+   "name_en": "Tummy Time on a Wedge",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق إسفنجة مائلة (الجهة العالية تحت صدره) وإيديه قدّامه.",
+    "انزل لمستواه وامسك لعبة ملوّنة أو بتصوّت قدّام عيونه.",
+    "حرّك اللعبة لفوق شوي شوي عشان يرفع راسه ويسند على إيديه.",
+    "خلّيه يرتاح كل شوي، ولما يقوى قلّل ميلان الإسفنجة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 60,
+    "rest": 30,
+    "perDay": 3,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-wedge-tummy-time-9af57f2c.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-ball-prone-head",
+   "joint": "kids_head",
+   "name_ar": "رفع الراس على الكرة",
+   "name_en": "Head Lift Prone on a Ball",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الكرة العلاجية وامسكه من فخاده.",
+    "رجّع الكرة لعندك شوي بهدوء.",
+    "خلّيه يرفع راسه ويتطلّع لقدّام على لعبة.",
+    "ارجع بهدوء وكرّر. الحركة بطيئة وصغيرة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-prone-head-14616ea3.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-wedge-head-lift",
+   "joint": "kids_head",
+   "name_ar": "رفع الراس من الاستلقاء",
+   "name_en": "Head Lift in Supported Reclining",
+   "steps_ar": [
+    "مدّد الطفل على ظهره فوق إسفنجة مائلة (راسه عالجهة العالية).",
+    "امسك إيديه بلطف وخلّيه يتطلّع عليك.",
+    "خلّيه يرفع راسه وذقنه لصدره.",
+    "نزّل راسه ببطء وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-wedge-head-lift-d0925857.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-superman",
+   "joint": "kids_trunk",
+   "name_ar": "تمرين السوبرمان",
+   "name_en": "Superman (Prone Extension)",
+   "steps_ar": [
+    "مدّد الطفل على بطنه عالأرض قدّامك.",
+    "امسك لعبة فوق قدّامه.",
+    "خلّيه يرفع إيديه ورجليه وراسه مع بعض، زي السوبرمان.",
+    "اثبت شوي ونزّله يرتاح. مناسب للأطفال الأكبر شوي."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-superman-2d49e194.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-bridge-ball",
+   "joint": "kids_trunk",
+   "name_ar": "الجسر مع الكرة",
+   "name_en": "Bridging with Feet on a Ball",
+   "steps_ar": [
+    "مدّد الطفل على ظهره ورجليه فوق كرة صغيرة.",
+    "ثبّت الكرة وركبه بإيديك.",
+    "خلّيه يرفع حوضه لفوق.",
+    "اثبت شوي ونزّله ببطء. أصعب من الجسر العادي."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-bridge-ball-e9ec52e0.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-scooter-board",
+   "joint": "kids_trunk",
+   "name_ar": "لوح السكوتر",
+   "name_en": "Prone Scooter Board",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق لوح السكوتر وصدره وحوضه عاللوح.",
+    "انزل قدّامه وامسك لعبة.",
+    "خلّيه يسحب حاله بإيديه لقدّام لعند اللعبة وراسه مرفوع.",
+    "بيقوّي الظهر والكتاف. ابعد اللعبة شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-scooter-board-cbc163b4.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-rocker-sit",
+   "joint": "kids_sit",
+   "name_ar": "القعدة على لوح التوازن",
+   "name_en": "Sitting on a Rocker Board",
+   "steps_ar": [
+    "قعّد الطفل على لوح التوازن وامسكه من خصره.",
+    "ميّل اللوح لقدّام ولورا ببطء.",
+    "خلّيه يحافظ على قعدته وظهره مستقيم.",
+    "قلّل سندك مع الوقت، وزيد الميلان شوي شوي."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-rocker-sit-869a8139.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-trampoline-sit",
+   "joint": "kids_sit",
+   "name_ar": "القعدة على الترامبولين",
+   "name_en": "Sitting Bounce on a Trampoline",
+   "steps_ar": [
+    "قعّد الطفل على الترامبولين الصغير وامسكه من خصره.",
+    "اضغط على الترامبولين بهزّات خفيفة ومنتظمة.",
+    "خلّيه يحافظ على ظهره وراسه مستقيمين.",
+    "قلّل سندك شوي شوي، ووقّف إذا انزعج."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-trampoline-sit-a02729a1.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-ball-catch-sit",
+   "joint": "kids_sit",
+   "name_ar": "مسك الطابة وهو قاعد",
+   "name_en": "Catch and Throw in Sitting",
+   "steps_ar": [
+    "قعّد الطفل عالأرض قدّامك.",
+    "ارمي له طابة طرية بهدوء.",
+    "خلّيه يمسكها بإيديه الثنتين ويرجّعها لك.",
+    "غيّر مكان الرمية (فوق، جنب) عشان يتحدّى توازنه."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-catch-sit-c6beac63.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-walker",
+   "joint": "kids_stand",
+   "name_ar": "المشي بالووكر",
+   "name_en": "Walking with a Posterior Walker",
+   "steps_ar": [
+    "وقّف الطفل بالووكر (اللي بيكون وراه) وإيديه عالمسكات.",
+    "خلّيه يمشي لقدّام خطوة خطوة والووكر وراه.",
+    "خلّيك قريب منه وماسك الووكر.",
+    "زيد المسافة شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-walker-cedfa99d.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-parallel-bars",
+   "joint": "kids_stand",
+   "name_ar": "المشي بين المتوازي",
+   "name_en": "Walking in Parallel Bars",
+   "steps_ar": [
+    "وقّف الطفل بين المتوازي وإيديه عالعارضة.",
+    "خلّيه يمشي لقدّام وهو ماسك العارضة.",
+    "انت وراه ماسكه من خصره، وقلّل مساعدتك مع الوقت.",
+    "ركّز إنه يحط كعبه أول بكل خطوة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 2,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-parallel-bars-50c607ea.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-rocker-stand",
+   "joint": "kids_stand",
+   "name_ar": "الوقوف على لوح التوازن",
+   "name_en": "Standing on a Rocker Board",
+   "steps_ar": [
+    "وقّف الطفل على لوح التوازن وامسكه من حوضه.",
+    "ميّل اللوح لقدّام ولورا ببطء.",
+    "خلّيه يحافظ على توازنه.",
+    "قلّل سندك مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-rocker-stand-3a558f65.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-trampoline-stand",
+   "joint": "kids_stand",
+   "name_ar": "النطّ على الترامبولين",
+   "name_en": "Bouncing on a Trampoline",
+   "steps_ar": [
+    "وقّف الطفل على الترامبولين الصغير وامسكه من حوضه أو إيديه.",
+    "خلّيه يثني ركبه وينطّ نطّات صغيرة.",
+    "خلّيه ينزل على رجليه الثنتين مع بعض.",
+    "زيد عدد النطّات شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-trampoline-stand-5927cf48.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-ball-kick",
+   "joint": "kids_stand",
+   "name_ar": "شوط الطابة",
+   "name_en": "Kicking a Ball",
+   "steps_ar": [
+    "وقّف الطفل وحط الطابة قدّامه، وامسكه من حوضه.",
+    "خلّيه يرجّع رجله لورا ويشوط الطابة.",
+    "خلّيه يرجع يوقف على الرجلين.",
+    "بدّل الرجل كل مرة. بيقوّي التوازن على رجل وحدة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-ball-kick-93bf74e9.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-wheelbarrow",
+   "joint": "kids_wb",
+   "name_ar": "مشي العربانة",
+   "name_en": "Wheelbarrow Walking",
+   "steps_ar": [
+    "امسك الطفل من فخاده وإيديه عالأرض.",
+    "خلّيه يمشي على إيديه لقدّام.",
+    "خلّي إيديه مفرودة وراسه لفوق.",
+    "كل ما يقوى امسكه أقرب لركبه. للأطفال الأكبر شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-wheelbarrow-82053eba.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-ball-walkout",
+   "joint": "kids_wb",
+   "name_ar": "المشي بالإيدين على الكرة",
+   "name_en": "Hand Walk-Out over a Ball",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الكرة وإيديه عالأرض، وامسكه من رجليه.",
+    "خلّيه يمشي على إيديه لقدّام والكرة تتدحرج تحت رجليه.",
+    "اثبت شوي وإيديه مفرودة.",
+    "ويرجع على إيديه لورا."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 5,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-walkout-fc66fdf1.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-half-kneel-to-stand",
+   "joint": "kids_wb",
+   "name_ar": "من نص ركوع للوقوف",
+   "name_en": "Half Kneel to Stand",
+   "steps_ar": [
+    "خلّي الطفل على ركبة ورجل لقدّام (نص ركوع) قدّام طاولة.",
+    "امسكه من حوضه.",
+    "خلّيه يدفش على الرجل اللي قدّام ويوقف.",
+    "ويرجع ينزل ببطء. بدّل الرجل اللي قدّام."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-half-kneel-to-stand-8116e66b.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-knee-walk",
+   "joint": "kids_wb",
+   "name_ar": "المشي على الركب",
+   "name_en": "Knee Walking",
+   "steps_ar": [
+    "خلّي الطفل واقف على ركبه وامسكه من حوضه.",
+    "خلّيه يمشي على ركبه لقدّام وظهره مستقيم.",
+    "خلّي حوضه لقدّام، مش قاعد على كعابه.",
+    "استعمل فرشة طرية تحت ركبه."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-knee-walk-b566d1f7.mp4",
+   "updated": 1796207577596
+  },
+  {
+   "id": "kids-ball-protective",
+   "joint": "kids_wb",
+   "name_ar": "السند على الإيدين من الكرة",
+   "name_en": "Protective Arm Reaction on a Ball",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق كرة صغيرة وامسكه من فخاده.",
+    "دحرج الكرة لقدّام ببطء.",
+    "خلّيه يحط إيديه عالأرض ويسند حاله.",
+    "ورجّعه ببطء. بيقوّي ردّة فعل الحماية بالإيدين."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-protective-360655b2.mp4",
+   "updated": 1796207577596
   }
  ],
- "_updated": "2026-12-02T10:09:32.000Z",
+ "_updated": "2026-12-02T10:33:00.000Z",
  "guides": [
   {
    "id": "g-ice",
