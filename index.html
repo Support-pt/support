@@ -11,9 +11,9 @@
   <link rel="preload" href="assets/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>(function(){var t;try{t=localStorage.getItem('support.theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <script>try{if(localStorage.getItem('support.lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}</script>
-  <link rel="stylesheet" href="css/style.css?v=20261202a">
-  <link rel="stylesheet" href="css/redesign.css?v=20261202a">
-  <link rel="stylesheet" href="css/friendly.css?v=20261202a">
+  <link rel="stylesheet" href="css/style.css?v=20261202b">
+  <link rel="stylesheet" href="css/redesign.css?v=20261202b">
+  <link rel="stylesheet" href="css/friendly.css?v=20261202b">
 </head>
 <body>
 
@@ -76,7 +76,13 @@
       <img src="assets/logo-mark.png" alt="">
       <span class="brand-text"><strong>الإسناد</strong><span>وصف التمارين</span></span>
     </a>
+    <nav class="top-nav" aria-label="الأقسام">
+      <button type="button" class="on" data-nav-home>التمارين</button>
+      <button type="button" data-nav-pat>المرضى</button>
+      <button type="button" data-nav-lib>مكتبتي</button>
+    </nav>
     <div class="header-spacer"></div>
+    <button type="button" class="kids-open" data-kids-open><span class="kb-ic" aria-hidden="true">🧸</span><b>الأطفال</b><span class="cnt" hidden></span></button>
     <label class="search" id="searchDesk">
       <span class="sr-only">بحث عن تمرين</span>
       <svg class="s-ico"><use href="#i-search"/></svg>
@@ -90,6 +96,7 @@
     <button type="button" class="icon-btn" id="tplBtn" title="مكتبتي: القوالب والنسخة الاحتياطية" aria-label="مكتبتي"><svg><use href="#i-folder"/></svg></button>
   </div>
   <div class="header-search-row">
+    <button type="button" class="kids-open" data-kids-open><span class="kb-ic" aria-hidden="true">🧸</span><b>الأطفال</b><span class="cnt" hidden></span></button>
     <label class="search">
       <span class="sr-only">بحث عن تمرين</span>
       <svg class="s-ico"><use href="#i-search"/></svg>
@@ -101,13 +108,15 @@
 
 <main class="main">
   <section class="chart-card" aria-label="شارت الجسم">
-    <div class="hero"><small>مركز الإسناد للعلاج الطبيعي</small><h1>اختار المفصل،<br><em>وابني برنامج المريض</em></h1></div>
-    <div class="chart-toolbar">
-      <button type="button" class="kids-btn" id="kidsBtn"><span class="kb-ic" aria-hidden="true">🧸</span><span class="kb-txt"><b>قسم الأطفال</b></span><span class="cnt" hidden></span></button>
-      <button type="button" class="btn btn-soft btn-sm all-btn" id="allBtn"><svg><use href="#i-grid"/></svg>كل التمارين</button>
+    <div class="hero"><div class="grow"><h1 id="greet">صباح الخير! 👋</h1><small>اكبس على المفصل وابدأ البرنامج</small></div>
+      <button type="button" class="btn btn-primary btn-sm" id="heroNew"><svg><use href="#i-plus"/></svg>برنامج جديد</button></div>
+    <div class="chart-stage">
+      <div class="chart-toolbar">
+        <button type="button" class="btn btn-soft btn-sm all-btn" id="allBtn"><svg><use href="#i-grid"/></svg>كل التمارين</button>
+      </div>
+      <div class="body-chart" id="bodyChart"></div>
+      <p class="chart-hint">اكبس على المفصل لتشوف تمارينه</p>
     </div>
-    <div class="body-chart" id="bodyChart"></div>
-    <p class="chart-hint">اكبس على المفصل لتشوف تمارينه</p>
   </section>
 
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -125,7 +134,25 @@
       <div class="empty"><div class="spinner"></div>جاري تحميل التمارين…</div>
     </div>
   </section>
+
+  <aside class="prog-aside" id="progAside" aria-label="برنامج المريض"></aside>
 </main>
+
+<!-- Kids page: its own screen, no body chart -->
+<section class="view kids-view" id="kidsView" aria-label="قسم الأطفال" aria-hidden="true">
+  <div class="view-head">
+    <button type="button" class="icon-btn" id="kidsBack" aria-label="رجوع"><svg><use href="#i-back"/></svg></button>
+    <h2>قسم الأطفال 🎈</h2>
+    <button type="button" class="btn btn-soft btn-sm" id="kidsNewEx"><svg><use href="#i-plus"/></svg>تمرين</button>
+  </div>
+  <div class="view-body"><div class="view-inner" id="kidsBody"></div></div>
+  <div class="view-foot">
+    <div class="inner kids-foot">
+      <div class="kf-txt"><b id="kidsCount">ما اخترت تمارين</b><span id="kidsSub">اختار تمارين من الأقسام</span></div>
+      <button type="button" class="btn btn-primary" id="kidsReview"><svg><use href="#i-list"/></svg>مراجعة البرنامج</button>
+    </div>
+  </div>
+</section>
 
 <!-- Bottom bar -->
 <div class="bottom-bar">
@@ -223,16 +250,16 @@
 <div class="busy" id="busy" hidden><div class="box"><div class="spinner"></div><div id="busyText">جاري تجهيز الملف…</div></div></div>
 
 
-<script src="js/i18n.js?v=20261202a"></script>
-<script src="js/config.js?v=20261202a"></script>
-<script src="js/vendor/lz-string.min.js?v=20261202a"></script>
-<script src="js/vendor/fflate.min.js?v=20261202a"></script>
-<script src="js/common.js?v=20261202a"></script>
-<script src="js/userlib.js?v=20261202a"></script>
-<script src="js/publish.js?v=20261202a"></script>
-<script src="js/pin.js?v=20261202a"></script>
-<script src="js/pdf.js?v=20261202a"></script>
-<script src="js/conditions.js?v=20261202a"></script>
-<script src="js/app.js?v=20261202a"></script>
+<script src="js/i18n.js?v=20261202b"></script>
+<script src="js/config.js?v=20261202b"></script>
+<script src="js/vendor/lz-string.min.js?v=20261202b"></script>
+<script src="js/vendor/fflate.min.js?v=20261202b"></script>
+<script src="js/common.js?v=20261202b"></script>
+<script src="js/userlib.js?v=20261202b"></script>
+<script src="js/publish.js?v=20261202b"></script>
+<script src="js/pin.js?v=20261202b"></script>
+<script src="js/pdf.js?v=20261202b"></script>
+<script src="js/conditions.js?v=20261202b"></script>
+<script src="js/app.js?v=20261202b"></script>
 </body>
 </html>

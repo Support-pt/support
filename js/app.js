@@ -32,7 +32,7 @@
   let panelMode = { type: 'all' };
   let searchQ = '';
 
-  function save() { syncToFile(); store.set(DRAFT_KEY, state); }
+  function save() { syncToFile(); store.set(DRAFT_KEY, state); if (typeof renderAside === 'function' && LIB) renderAside(); }
   const EN = S.LANG === 'en';
   const exName = ex => (EN && ex.name_en) || ex.name_ar;
   const exAlt = ex => (EN && ex.name_en ? ex.name_ar : ex.name_en) || '';
@@ -113,13 +113,11 @@
     const chart = $('#bodyChart');
     chart.innerHTML = html;
     if (activeJ) chart.querySelectorAll('.leader[data-j="' + activeJ + '"]').forEach(l => l.classList.add('active'));
-    const kb = $('#kidsBtn');
-    if (kb) {
-      const nk = state.selected.filter(s => { const e = LIB && LIB.byId[s.id]; return e && isKids(e.joint); }).length;
-      kb.classList.toggle('active', panelMode.type === 'kids' || (panelMode.type === 'joint' && isKids(panelMode.joint)));
+    const nk = state.selected.filter(s => { const e = LIB && LIB.byId[s.id]; return e && isKids(e.joint); }).length;
+    $$('[data-kids-open]').forEach(kb => {
       kb.querySelector('.cnt').textContent = nk || '';
       kb.querySelector('.cnt').hidden = !nk;
-    }
+    });
   }
 
   /* ======================= Exercise list panel ======================= */
@@ -138,16 +136,22 @@
     const on = isSelected(ex.id);
     return '<article class="ex-card' + (on ? ' selected' : '') + '" data-id="' + ex.id + '">' +
       T('<button type="button" class="ex-thumb" data-act="detail" aria-label="عرض التفاصيل"><img data-ex="') + ex.id + '" alt="" loading="lazy"></button>' +
-      '<div class="ex-info">' +
+      '<div class="ex-info" data-act="detail">' +
       '<div class="ex-name">' + esc(exName(ex)) + (ex.draft ? T('<span class="badge-draft">مسودة</span>') : '') + (ex.video ? '<span class="badge-video">' + icon('play') + T('فيديو</span>') : '') + '</div>' +
-      '<div class="ex-en">' + esc(exAlt(ex)) + '</div>' +
+      '<div class="ex-en">' + esc(exAlt(ex)) + '</div>' + dosePill(ex) +
       '<div class="ex-actions">' +
       '<button type="button" class="btn btn-ghost" data-act="detail">' + icon('eye') + T('التفاصيل</button>') +
       '<button type="button" class="btn btn-soft add-btn' + (on ? ' on' : '') + '" data-act="add" aria-pressed="' + on + '">' +
-      (on ? icon('check') + T('مضاف') : icon('plus') + T('إضافة')) + '</button>' +
+      (on ? icon('check') + '<span class="lbl">' + T('مضاف') + '</span>' : icon('plus') + '<span class="lbl">' + T('إضافة') + '</span>') + '</button>' +
       '</div></div></article>';
   }
 
+  function dosePill(ex) {
+    const d = ex.defaults || {}, st = Number(d.sets) || 0, r = Number(d.reps) || 0;
+    if (!st && !r) return '';
+    const sets = st === 1 ? T('جولة') : st === 2 ? T('جولتين') : st + T(' جولات');
+    return '<span class="dose-pill">' + [st ? sets : '', r ? r + T(' تكرار') : ''].filter(Boolean).join(' · ') + '</span>';
+  }
   function countText(n) {
     return n === 0 ? T('ما في تمارين') : n === 1 ? T('تمرين واحد') : n === 2 ? T('تمرينين') : n + (n <= 10 ? T(' تمارين') : T(' تمرين'));
   }
@@ -249,6 +253,122 @@
     $('#panelSub').textContent = sub;
     body.innerHTML = html;
     S.hydrateImages(body, LIB.byId);
+    if (kidsOpen()) renderKids();
+  }
+
+  /* ======================= Program side panel (wide screens) ======================= */
+  const NUM_COLS = ['#127F93', '#FF7A59', '#8455C2', '#2F9E5B', '#D9822B', '#C24C7A'];
+  function renderAside() {
+    const box = $('#progAside');
+    if (!box || !LIB) return;
+    const name = state.patient.name.trim();
+    const items = state.selected.filter(s => LIB.byId[s.id]);
+    const kids = S.isKidsProgram(items, LIB.byId);
+    let html = '<div class="pa-head"><h3>' + (name ? T('برنامج ') + esc(name) : T('برنامج المريض')) + ' ' + (kids ? '🌟' : '🎯') + '</h3>' +
+      '<span>' + (items.length ? countText(items.length) : T('اختار تمارين من الشارت')) + '</span></div>';
+    if (items.length) {
+      html += '<div class="pa-list">' + items.map((it, i) => {
+        const ex = LIB.byId[it.id];
+        return '<div class="pa-item"><span class="pa-num" style="background:' + NUM_COLS[i % NUM_COLS.length] + '">' + (i + 1) + '</span>' +
+          '<img data-ex="' + ex.id + '" alt=""><div class="grow"><b>' + esc(exName(ex)) + '</b><small>' + esc(shortDose(it)) + '</small></div>' +
+          '<button type="button" class="pa-x" data-pa-del="' + ex.id + '" aria-label="' + T('حذف') + '">' + icon('x') + '</button></div>';
+      }).join('') + '</div>' +
+        '<button type="button" class="btn btn-ghost btn-sm pa-edit" data-pa-review>' + icon('edit') + T('بيانات المريض وتعديل الجرعات') + '</button>';
+    } else {
+      html += '<div class="pa-empty"><div class="pa-art" aria-hidden="true">📋</div>' + T('اكبس على المفصل بالشارت، واختار التمارين بـ «+»، وبتطلع هون.') + '</div>';
+    }
+    const dis = items.length || guidesCount() ? '' : ' disabled';
+    html += '<div class="pa-send"><button type="button" class="btn btn-wa btn-block" data-pa-send="link"' + dis + '>' + icon('wa') + T('ابعت على واتساب') + '</button>' +
+      '<div class="pa-two"><button type="button" class="btn btn-ghost" data-pa-send="link"' + dis + '>' + icon('link') + T('الرابط') + '</button>' +
+      '<button type="button" class="btn btn-ghost" data-pa-send="pdf"' + dis + '>' + icon('pdf') + 'PDF</button></div></div>';
+    box.innerHTML = html;
+    S.hydrateImages(box, LIB.byId);
+  }
+  function shortDose(it) {
+    const st = Number(it.sets) || 0, r = Number(it.reps) || 0, h = Number(it.hold) || 0;
+    return [st ? (st === 1 ? T('جولة') : st === 2 ? T('جولتين') : st + T(' جولات')) : '', r ? r + T(' تكرار') : '', h ? T('ثبات ') + h + T(' ث') : ''].filter(Boolean).join(' · ');
+  }
+  function handleAsideClick(e) {
+    let b;
+    if ((b = e.target.closest('[data-pa-del]'))) removeExercise(b.dataset.paDel);
+    else if (e.target.closest('[data-pa-review]')) openReview();
+    else if ((b = e.target.closest('[data-pa-send]'))) {
+      if (!state.patient.name.trim()) { openReview(); setTimeout(requireName, 350); return; }
+      if (b.dataset.paSend === 'pdf') sendPdf(); else sendLink();
+    }
+  }
+
+  /* ======================= Kids page ======================= */
+  let kidsCat = null;
+  const kidsOpen = () => { const v = $('#kidsView'); return !!(v && v.classList.contains('open')); };
+  function openKids() {
+    if (kidsOpen()) return;
+    kidsCat = null;
+    closeSheet();
+    renderKids(); updateKidsFoot();
+    const v = $('#kidsView');
+    v.classList.add('open'); v.setAttribute('aria-hidden', 'false');
+    pushLayer('kids', () => { v.classList.remove('open'); v.setAttribute('aria-hidden', 'true'); });
+  }
+  function kidFiles() { return loadPatients().filter(p => p.kid).sort((a, b) => (b.updated || 0) - (a.updated || 0)); }
+  function kidAvatar(p) { return p.gender === 'f' ? '👧' : p.gender === 'm' ? '👦' : '🧒'; }
+  function renderKids() {
+    const box = $('#kidsBody');
+    if (!box || !LIB) return;
+    let html;
+    if (kidsCat) {
+      const k = KIDS[kidsCat] || {};
+      const list = LIB.exercises.filter(e => e.joint === kidsCat);
+      html = '<button type="button" class="cond-back kids-back" data-kids-home>' + icon('back') + T('كل الأقسام') + '</button>' +
+        '<div class="kc-head" style="--kc:' + k.color + ';--kb:' + k.bg + '"><span class="kt-ic">' + k.icon + '</span><div><h3>' + esc(jName(kidsCat)) + '</h3><span>' + countText(list.length) + '</span></div></div>' +
+        (list.length ? '<div class="ex-list kids-ex">' + list.map(cardHTML).join('') + '</div>' + addTile(kidsCat)
+          : '<div class="empty kids-empty" style="--kc:' + k.color + ';--kb:' + k.bg + '"><div class="ke-art" aria-hidden="true">🧸<i>⭐</i></div><strong>' +
+            T('لسا ما في تمارين بهاد القسم') + '</strong>' + T('ضيف أول تمرين، وبيطلع هون للأطفال.') +
+            '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-new-ex="' + kidsCat + '">' + icon('plus') + T('إضافة تمرين') + '</button></div></div>');
+    } else {
+      const files = kidFiles();
+      const cur = state.patientId && findPatient(state.patientId);
+      html = '<div class="kids-hero"><div class="kh-art" aria-hidden="true"><span>🎈</span><span>⭐</span><span>🧸</span></div>' +
+        '<b>' + T('أهلاً بالأبطال الصغار!') + '</b><span>' + T('افتح ملف الطفل، واختار تمارينه من الأقسام') + '</span></div>' +
+        (cur && cur.kid ? '<div class="kid-cur">' + kidAvatar(cur) + ' ' + T('البرنامج المفتوح لـ') + ' <b>' + esc(cur.name) + '</b></div>' : '') +
+        '<div class="k-sec"><h3>' + T('ملفات الأطفال') + (files.length ? ' <small>' + files.length + '</small>' : '') + '</h3>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-kid-new>' + icon('plus') + T('طفل جديد') + '</button></div>' +
+        '<div class="kid-files">' + (files.length ? files.map((p, i) => {
+          const n = (p.programs || []).length;
+          return '<button type="button" class="kid-file" data-kid-open="' + p.id + '" style="--kc:' + NUM_COLS[i % NUM_COLS.length] + '">' +
+            '<span class="kf-av">' + kidAvatar(p) + '</span><b>' + esc(p.name) + '</b>' +
+            '<small>' + esc([p.age ? p.age + T(' سنة') : '', p.dx || ''].filter(Boolean).join(' · ') || ' ') + '</small>' +
+            '<span class="kf-n">' + (n === 0 ? T('ما في برامج') : n === 1 ? T('برنامج واحد') : n === 2 ? T('برنامجين') : n + T(' برامج')) + '</span></button>';
+        }).join('') : '<div class="kid-files-empty">' + T('لسا ما في ملفات أطفال. اكبس «طفل جديد» وافتحله ملف.') + '</div>') + '</div>' +
+        '<div class="k-sec"><h3>' + T('أقسام التمارين') + '</h3></div>' +
+        '<div class="kids-grid">' + KIDS_ORDER.map(k => {
+          const n = LIB.exercises.filter(e => e.joint === k).length;
+          return '<button type="button" class="kid-tile" data-kids-cat="' + k + '" style="--kc:' + KIDS[k].color + ';--kb:' + KIDS[k].bg + '">' +
+            '<span class="kt-ic" aria-hidden="true">' + KIDS[k].icon + '</span><b>' + esc(jName(k)) + '</b>' +
+            '<small>' + (n ? countText(n) : T('فاضي، جاهز تعبّيه')) + '</small></button>';
+        }).join('') + '</div>';
+    }
+    box.innerHTML = html;
+    S.hydrateImages(box, LIB.byId);
+  }
+  function updateKidsFoot() {
+    const c = $('#kidsCount'); if (!c) return;
+    const n = state.selected.length;
+    c.textContent = n === 0 ? T('ما اخترت تمارين') : n === 1 ? T('تمرين واحد بالبرنامج') : n === 2 ? T('تمرينين بالبرنامج') : n + (n <= 10 ? T(' تمارين') : T(' تمرين')) + T(' بالبرنامج');
+    const cur = state.patientId && findPatient(state.patientId);
+    $('#kidsSub').textContent = cur ? T('ملف ') + cur.name : T('اختار تمارين من الأقسام');
+  }
+  function handleKidsClick(e) {
+    let b;
+    if ((b = e.target.closest('[data-kids-cat]'))) { kidsCat = b.dataset.kidsCat; renderKids(); $('#kidsView .view-body').scrollTop = 0; }
+    else if (e.target.closest('[data-kids-home]')) { kidsCat = null; renderKids(); }
+    else if (e.target.closest('[data-kid-new]')) openPatientForm(null, true);
+    else if ((b = e.target.closest('[data-kid-open]'))) openPatient(b.dataset.kidOpen);
+    else if ((b = e.target.closest('[data-new-ex]'))) openExerciseForm(null, b.dataset.newEx || kidsCat || 'kids_trunk');
+    else if ((b = e.target.closest('[data-act]'))) {
+      const id = b.closest('[data-id]').dataset.id;
+      if (b.dataset.act === 'add') toggleExercise(id); else openDetail(id);
+    }
   }
 
   /* ======================= Diagnoses (common conditions per joint) ======================= */
@@ -524,6 +644,7 @@
 
   function updateCount(bump) {
     const n = state.selected.length;
+    if (LIB) { renderAside(); updateKidsFoot(); }
     const num = $('#selNum');
     num.textContent = n;
     if (bump) { num.classList.add('bump'); setTimeout(() => num.classList.remove('bump'), 260); }
@@ -1462,6 +1583,7 @@
     let p = list.find(x => x.name.trim() === name && digits(x.phone) === digits(state.patient.phone));
     if (!p) {
       p = { id: uid('p'), name, phone: (state.patient.phone || '').trim(), gender: '', age: '', dx: '', created: Date.now(), updated: Date.now(), programs: [] };
+      if (kidsProg()) p.kid = true;
       list.push(p);
       justCreated = p.id;
     }
@@ -1584,7 +1706,7 @@
     return list.map(p => {
       const n = (p.programs || []).length;
       return '<button type="button" class="pat-row" data-pat-open="' + p.id + '">' +
-        '<span class="pat-av' + (p.gender === 'f' ? ' f' : '') + '">' + esc((p.name.trim()[0] || '?')) + '</span>' +
+        '<span class="pat-av' + (p.gender === 'f' ? ' f' : '') + (p.kid ? ' kid' : '') + '">' + (p.kid ? kidAvatar(p) : esc((p.name.trim()[0] || '?'))) + '</span>' +
         '<span class="grow"><strong>' + esc(p.name) + '</strong><span>' + esc(patMeta(p) || p.phone || '') + '</span></span>' +
         '<span class="pat-n">' + (n === 0 ? T('ما في برامج') : n === 1 ? T('برنامج واحد') : n === 2 ? T('برنامجين') : n + T(' برامج')) + '</span></button>';
     }).join('');
@@ -1636,18 +1758,19 @@
       '<button type="button" class="btn btn-primary btn-sm" data-pat-newprog="' + p.id + '">' + icon('plus') + T('برنامج جديد</button></div>') +
       T('<h4 class="pat-h">برامج التمارين</h4><div class="prog-list">') + rows + '</div><div id="visitHint" style="margin-top:8px"></div>' +
       '<button type="button" class="linkish danger-link" data-pat-del="' + p.id + T('">حذف ملف المريض</button>');
-    modal.open(p.name, body, '<button type="button" class="btn btn-ghost" data-pat-list>' + icon('back') + T('كل المرضى</button>'));
+    modal.open((p.kid ? kidAvatar(p) + ' ' : '') + p.name, body, '<button type="button" class="btn btn-ghost" data-pat-list>' + icon('back') + T('كل المرضى</button>'));
+    if (kidsOpen()) renderKids();
     loadPatientVisits(p);
   }
   let patForm = null;
-  function openPatientForm(id) {
+  function openPatientForm(id, kid) {
     const p = id ? findPatient(id) : null;
-    patForm = { id: id || '', gender: p ? p.gender || '' : '' };
+    patForm = { id: id || '', gender: p ? p.gender || '' : '', kid: p ? !!p.kid : !!kid };
     const v = k => esc(p ? p[k] || '' : '');
     const g = GENDERS.map(([k, l]) => '<button type="button" data-pat-gender="' + k + '" aria-pressed="' + (patForm.gender === k) + '">' + T(l) + '</button>').join('');
     const body =
       '<div class="stack">' +
-      T('<div class="field"><label for="pfName">اسم المريض</label><input class="input" id="pfName" data-autofocus value="') + v('name') + T('" placeholder="الاسم الكامل" autocomplete="off"></div>') +
+      (patForm.kid ? '<div class="field"><label for="pfName">' + T('اسم الطفل') + '</label>' : T('<div class="field"><label for="pfName">اسم المريض</label>')) + T('<input class="input" id="pfName" data-autofocus value="') + v('name') + T('" placeholder="الاسم الكامل" autocomplete="off"></div>') +
       '<div class="grid-2">' +
       T('<div class="field"><label for="pfPhone">رقم التلفون</label><input class="input" id="pfPhone" type="tel" inputmode="tel" dir="ltr" placeholder="07xxxxxxxx" value="') + v('phone') + '"></div>' +
       T('<div class="field"><label for="pfAge">العمر</label><input class="input" id="pfAge" type="number" inputmode="numeric" min="0" max="120" value="') + v('age') + '"></div>' +
@@ -1655,7 +1778,7 @@
       T('<div class="opt-row"><span class="lbl">الجنس</span><div class="pills" id="pfGender">') + g + '</div></div>' +
       '<div class="field"><label for="pfDx">' + T('التشخيص') + '</label><input class="input" id="pfDx" data-dx-combo autocomplete="off" placeholder="' + T('اختار التشخيص أو اكتب جديد') + '" value="' + v('dx') + '"></div>' +
       '</div>';
-    modal.open(p ? T('تعديل بيانات المريض') : T('مريض جديد'), body,
+    modal.open(p ? T('تعديل بيانات المريض') : patForm.kid ? T('طفل جديد') + ' 🧸' : T('مريض جديد'), body,
       '<button type="button" class="btn btn-ghost" ' + (p ? 'data-pat-open="' + p.id + '"' : 'data-pat-list') + T('>إلغاء</button>') +
       '<button type="button" class="btn btn-primary" data-pat-save>' + icon('check') + T('حفظ</button>'), { small: true });
   }
@@ -1669,6 +1792,7 @@
       name, phone: ($('#pfPhone').value || '').trim(), age: ($('#pfAge').value || '').trim(),
       gender: patForm.gender, dx: ($('#pfDx').value || '').trim(), updated: Date.now()
     });
+    if (patForm.kid) p.kid = true;
     savePatients(list);
     if (state.patientId === p.id) { state.patient.name = p.name; if (p.phone) state.patient.phone = p.phone; save(); if (reviewOpen()) renderReview(); }
     toast(T('انحفظ ملف ') + p.name);
@@ -1703,7 +1827,11 @@
       state.selected = []; state.guides = [];
       state.patient = { name: p.name, date: S.todayISO(), phone: p.phone || '', note: '' };
       save();
-      afterModal(() => { refreshAll(); toast(T('اختار تمارين لـ') + p.name + T(' من الشارت')); });
+      afterModal(() => {
+        refreshAll();
+        if (p.kid) { openKids(); renderKids(); updateKidsFoot(); toast(T('اختار تمارين لـ') + p.name + T(' من الأقسام')); }
+        else toast(T('اختار تمارين لـ') + p.name + T(' من الشارت'));
+      });
     });
   }
   function deleteProgram(pid, rid) {
@@ -1974,7 +2102,21 @@
       $$('#bodyChart .leader').forEach(l => l.classList.toggle('active',
         (b && l.dataset.j === b.dataset.joint) || (panelMode.type === 'joint' && l.dataset.j === panelMode.joint)));
     });
-    $('#kidsBtn').addEventListener('click', showKids);
+    $$('[data-kids-open]').forEach(b => b.addEventListener('click', openKids));
+    $('[data-nav-home]').addEventListener('click', () => { if (kidsOpen()) popLayer('kids'); showAll(); });
+    $('[data-nav-pat]').addEventListener('click', openPatients);
+    $('[data-nav-lib]').addEventListener('click', openLibraryMenu);
+    $('#heroNew').addEventListener('click', () => {
+      if (!state.selected.length && !guidesCount() && !state.patient.name.trim()) { toast(T('اختار تمارين من الشارت')); return; }
+      newProgram();
+    });
+    $('#kidsBack').addEventListener('click', () => popLayer('kids'));
+    $('#kidsNewEx').addEventListener('click', () => openExerciseForm(null, kidsCat || 'kids_trunk'));
+    $('#kidsReview').addEventListener('click', openReview);
+    $('#kidsView').addEventListener('click', handleKidsClick);
+    $('#progAside').addEventListener('click', handleAsideClick);
+    const hr = new Date().getHours();
+    $('#greet').textContent = (hr >= 4 && hr < 12 ? T('صباح الخير!') : T('مساء الخير!')) + ' 👋';
     $('#allBtn').addEventListener('click', showAll);
 
     // Sheet
