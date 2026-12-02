@@ -3406,9 +3406,405 @@
    },
    "video": "assets/videos/kids-ball-protective-360655b2.mp4",
    "updated": 1796207577596
+  },
+  {
+   "id": "kids-roll-prone-reach",
+   "joint": "kids_head",
+   "name_ar": "مدّ الإيد على البطن فوق الرول",
+   "name_en": "Prone Reach over a Roll",
+   "steps_ar": [
+    "مدّد الطفل على بطنه والرول الصغير تحت صدره.",
+    "امسك لعبة قدّامه وأعلى من راسه.",
+    "خلّيه يرفع راسه ويمدّ إيد وحدة للعبة ويسند على الثانية.",
+    "بدّل الإيد كل مرة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-roll-prone-reach-74e9a01f.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-ball-sit-head-tilt",
+   "joint": "kids_head",
+   "name_ar": "تعديل الراس على الكرة",
+   "name_en": "Head Righting Sitting on a Ball",
+   "steps_ar": [
+    "قعّد الطفل على الكرة وامسكه من حوضه.",
+    "ميّل الكرة شوي لجنب وحدة ببطء.",
+    "استنى لحد ما يعدّل راسه ويرجعه للنص.",
+    "رجّع للنص وكرّر للجنب الثاني."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-ball-sit-head-tilt-d1424d8d.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-wedge-prone-reach",
+   "joint": "kids_head",
+   "name_ar": "مدّ الإيد على الإسفنجة المائلة",
+   "name_en": "Prone Reach on a Wedge",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الإسفنجة المائلة وراسه للجهة العالية.",
+    "حط لعبة قدّامه.",
+    "خلّيه يرفع راسه ويمدّ إيده للعبة.",
+    "ويرجع يسند على كوعه."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-wedge-prone-reach-ab7ee92c.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-bolster-prone-reach",
+   "joint": "kids_trunk",
+   "name_ar": "تقوية الظهر على الرول الكبير",
+   "name_en": "Prone Reach over a Large Roll",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الرول الكبير وامسكه من فخاده.",
+    "حط لعبة قدّامه.",
+    "خلّيه يرفع صدره وراسه ويمدّ إيديه لقدّام.",
+    "واثبت شوي وارجع ببطء."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-bolster-prone-reach-f99a10cc.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-supine-reach-up",
+   "joint": "kids_trunk",
+   "name_ar": "مسك الطابة وهو مستلقي",
+   "name_en": "Supine Reach for a Ball",
+   "steps_ar": [
+    "مدّد الطفل على ضهره.",
+    "امسك طابة فوق صدره.",
+    "خلّيه يرفع إيديه الثنتين ويمسك الطابة.",
+    "ويرجّع إيديه ببطء. بيقوّي البطن والكتاف."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-supine-reach-up-8f4db774.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-ball-bridge-shoulders",
+   "joint": "kids_trunk",
+   "name_ar": "الجسر وظهره على الكرة",
+   "name_en": "Bridge with Shoulders on a Ball",
+   "steps_ar": [
+    "خلّي ظهر الطفل على الكرة ورجليه عالأرض.",
+    "ثبّت ركبه بإيديك.",
+    "خلّيه يرفع حوضه لحد ما يصير مستقيم زي الطاولة.",
+    "ونزّله ببطء."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-bridge-shoulders-866515fd.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-bench-reach-up",
+   "joint": "kids_sit",
+   "name_ar": "القعدة عالكرسي ومدّ الإيدين لفوق",
+   "name_en": "Bench Sitting with Overhead Reach",
+   "steps_ar": [
+    "قعّد الطفل على كرسي صغير ورجليه مسطّحة عالأرض.",
+    "امسكه من حوضه.",
+    "خلّيه يرفع إيديه لفوق للعبة وظهره مفرود.",
+    "وينزّل إيديه ببطء."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-bench-reach-up-97fee42b.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-ball-reach-down",
+   "joint": "kids_sit",
+   "name_ar": "النزول لتحت من القعدة على الكرة",
+   "name_en": "Reach Down While Sitting on a Ball",
+   "steps_ar": [
+    "قعّد الطفل على كرة صغيرة ورجليه عالأرض وامسكه من حوضه.",
+    "حط لعبة بصندوق جنبه.",
+    "خلّيه ينزل يجيب اللعبة.",
+    "ويرجع يقعد مستقيم."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-ball-reach-down-7bcd8c9d.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-roll-rock",
+   "joint": "kids_sit",
+   "name_ar": "التأرجح على الرول",
+   "name_en": "Rocking on a Therapy Roll",
+   "steps_ar": [
+    "قعّد الطفل على الرول ورجليه عالأرض.",
+    "امسكه من حوضه.",
+    "حرّك الرول ببطء لقدّام ولورا.",
+    "خلّيه يحافظ على ظهره مستقيم وتوازنه."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-roll-rock-a1cd2f27.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-table-stand-knee",
+   "joint": "kids_stand",
+   "name_ar": "الوقوف عالطاولة بسند الركب",
+   "name_en": "Standing at a Table with Knee Support",
+   "steps_ar": [
+    "وقّف الطفل قدّام طاولة صغيرة عليها لعبة.",
+    "ثبّت ركبه من قدّام بإيديك.",
+    "خلّيه يلعب وهو واقف.",
+    "زيد الوقت شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-table-stand-knee-1cc32c0a.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-stand-ball-throw",
+   "joint": "kids_stand",
+   "name_ar": "رمي الطابة وهو واقف",
+   "name_en": "Standing Ball Throw",
+   "steps_ar": [
+    "وقّف الطفل وامسكه من حوضه.",
+    "اعطيه طابة.",
+    "خلّيه يرفع الطابة لفوق راسه ويرميها لقدّام.",
+    "بيقوّي التوازن والجذع."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-stand-ball-throw-af56cef9.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-step-over",
+   "joint": "kids_stand",
+   "name_ar": "التخطّي فوق عائق",
+   "name_en": "Stepping Over an Obstacle",
+   "steps_ar": [
+    "وقّف الطفل وحط قدّامه عائق صغير.",
+    "امسكه من حوضه.",
+    "خلّيه يرفع رجله ويتخطّى العائق.",
+    "بدّل الرجل كل مرة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-step-over-c1cde6fb.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-stand-wedge",
+   "joint": "kids_stand",
+   "name_ar": "الوقوف على الإسفنجة المائلة",
+   "name_en": "Standing on an Incline Wedge",
+   "steps_ar": [
+    "وقّف الطفل على الإسفنجة المائلة وأصابعه للجهة العالية.",
+    "امسكه من حوضه.",
+    "خلّيه يوقف ويمدّ إيده للعبة على الطاولة.",
+    "بيمطّ عضلة السمانة وبيقوّي الوقوف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-stand-wedge-da359a87.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-push-cart",
+   "joint": "kids_stand",
+   "name_ar": "المشي مع عربية الدفش",
+   "name_en": "Walking with a Push Toy",
+   "steps_ar": [
+    "وقّف الطفل ماسك عربية الدفش بإيديه.",
+    "امسكه من حوضه من ورا.",
+    "خلّيه يمشي ويدفش العربية لقدّام.",
+    "خفّف مسكتك شوي شوي."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-push-cart-f8f9c083.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-quadruped-reach",
+   "joint": "kids_wb",
+   "name_ar": "مدّ الإيد بوضعية الحبي",
+   "name_en": "Quadruped Reaching",
+   "steps_ar": [
+    "خلّي الطفل على إيديه وركبه وامسكه من حوضه.",
+    "حط لعبة قدّامه.",
+    "خلّيه يرفع إيد وحدة ويمدّها للعبة ويسند على الثانية.",
+    "بدّل الإيد كل مرة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-quadruped-reach-85eb9527.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-tall-kneel-throw",
+   "joint": "kids_wb",
+   "name_ar": "رمي الطابة وهو على ركبه",
+   "name_en": "Tall Kneeling Ball Throw",
+   "steps_ar": [
+    "خلّي الطفل على ركبه وحوضه مفرود.",
+    "امسكه من حوضه.",
+    "خلّيه يرفع الطابة لفوق ويرميها لقدّام.",
+    "وخلّي حوضه مستقيم طول الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-tall-kneel-throw-c64f1228.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-squat-play",
+   "joint": "kids_wb",
+   "name_ar": "اللعب بوضعية القرفصاء",
+   "name_en": "Squat Play",
+   "steps_ar": [
+    "وقّف الطفل وامسكه من حوضه.",
+    "حط لعبة عالأرض قدّامه.",
+    "خلّيه ينزل قرفصاء ياخذ اللعبة.",
+    "ويرجع يوقف. بيقوّي الرجلين."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-squat-play-4086721f.mp4",
+   "updated": 1796208996930
+  },
+  {
+   "id": "kids-ball-pushup",
+   "joint": "kids_wb",
+   "name_ar": "الضغط على الإيدين من الكرة",
+   "name_en": "Push-Ups over a Small Ball",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق كرة صغيرة وإيديه عالأرض.",
+    "امسكه من فخاده.",
+    "خلّيه يدفش بإيديه ويرفع صدره.",
+    "وينزل ببطء. بيقوّي الإيدين والكتاف."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-pushup-e1ed959b.mp4",
+   "updated": 1796208996930
   }
  ],
- "_updated": "2026-12-02T10:33:00.000Z",
+ "_updated": "2026-12-02T10:56:39.000Z",
  "guides": [
   {
    "id": "g-ice",
