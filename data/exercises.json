@@ -3802,9 +3802,678 @@
    },
    "video": "assets/videos/kids-ball-pushup-e1ed959b.mp4",
    "updated": 1796208996930
+  },
+  {
+   "id": "ankle-foam-balance",
+   "joint": "ankle",
+   "name_ar": "الوقوف على رجل وحدة فوق مخدة",
+   "name_en": "Single-leg Balance on Foam",
+   "steps_ar": [
+    "اوقف على مخدة أو فرشة طرية، وجنبك حيط أو كرسي للأمان.",
+    "ارفع رجلك الثانية عن الأرض.",
+    "حافظ على توازنك وركبتك مثنية شوي.",
+    "لما يسهل، جرّب تسكّر عيونك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 2,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-foam-balance-7123bde1.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "ankle-star-reach",
+   "joint": "ankle",
+   "name_ar": "مدّ الرجل لقدّام ولورا",
+   "name_en": "Star Excursion Reach",
+   "steps_ar": [
+    "اوقف على الرجل المصابة.",
+    "اثني ركبتك ومدّ الرجل الثانية لقدّام لأبعد نقطة، والمس الأرض بخفة.",
+    "ارجع للنص، وبعدين مدّها لورا والمس الأرض.",
+    "خلي ركبة الرجل الواقفة باتجاه أصابعها."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 6,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-star-reach-1b084f94.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "ankle-knee-to-wall",
+   "joint": "ankle",
+   "name_ar": "الركبة عالحيط",
+   "name_en": "Knee-to-Wall Ankle Mobility",
+   "steps_ar": [
+    "اوقف قدّام الحيط ورجلك المصابة قدّام.",
+    "قرّب ركبتك لتلمس الحيط والكعب لازق بالأرض.",
+    "إذا لمست بسهولة، بعّد رجلك شوي عن الحيط.",
+    "ارجع وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "affected"
+   },
+   "video": "assets/videos/ankle-knee-to-wall-1ba7c817.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "ankle-pogo-hops",
+   "joint": "ankle",
+   "name_ar": "النط الخفيف عالأمشاط",
+   "name_en": "Pogo Hops",
+   "steps_ar": [
+    "اوقف ورجليك بعرض حوضك.",
+    "نط نطّات صغيرة وسريعة على أمشاطك والركب مرنة.",
+    "خليه مرحلة متأخرة من العلاج وبعد ما يسمح المعالج.",
+    "وقّف إذا في وجع أو عدم ثبات."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/ankle-pogo-hops-e2d22280.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "elbow-reverse-curl",
+   "joint": "elbow",
+   "name_ar": "رفع الوزن وكفك لتحت",
+   "name_en": "Reverse Curl",
+   "steps_ar": [
+    "اوقف وامسك وزن خفيف وكفك لتحت.",
+    "ارفع الوزن بثني الكوع، والكوع لازق بجنبك.",
+    "نزّله ببطء.",
+    "مفيد لتقوية عضلات الساعد (مثل كوع التنس)."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-reverse-curl-7d7f74f9.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "elbow-triceps-kickback",
+   "joint": "elbow",
+   "name_ar": "فرد الكوع لورا بالوزن",
+   "name_en": "Triceps Kickback",
+   "steps_ar": [
+    "اسند إيد وركبة على كرسي أو ميّل لقدّام وظهرك مستقيم.",
+    "رجّع كوعك لورا جنب جسمك والساعد لتحت.",
+    "افرد كوعك لورا لحد ما الإيد تصير مفرودة، والزند ثابت.",
+    "رجّعه ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-triceps-kickback-c48a9fe7.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "elbow-band-curl",
+   "joint": "elbow",
+   "name_ar": "تقوية الباي بالمطّاط",
+   "name_en": "Band Biceps Curl",
+   "steps_ar": [
+    "دوس على المطّاط برجلك وامسك طرفه.",
+    "اسحب لفوق بثني الكوع والكوع ثابت جنبك.",
+    "نزّل ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/elbow-band-curl-22c69713.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "knee-ball-wall-squat",
+   "joint": "knee",
+   "name_ar": "القرفصاء بالكرة عالحيط",
+   "name_en": "Ball Wall Squat",
+   "steps_ar": [
+    "حط كرة الجيم بين أسفل ظهرك والحيط، ورجليك لقدّام شوي.",
+    "انزل ببطء والكرة تتدحرج مع ظهرك لحد ما تصير ركبك تقريبا ٩٠ درجة أو أقل حسب الوجع.",
+    "اثبت ثانيتين.",
+    "اطلع وادفع من كعابك.",
+    "ركبك ما تتعدى أصابع رجليك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/knee-ball-wall-squat-e3b8db2d.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "knee-step-down",
+   "joint": "knee",
+   "name_ar": "النزول عن الدرجة ببطء",
+   "name_en": "Forward Step-down",
+   "steps_ar": [
+    "اوقف على درجة على رجلك المصابة.",
+    "اثني ركبتك ببطء ونزّل كعب الرجل الثانية لحد ما يلمس الأرض قدّام الدرجة.",
+    "الركبة تضل باتجاه أصابع الرجل وما تميل لجوّا.",
+    "اطلع وافرد ركبتك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-step-down-bda1c862.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "knee-band-leg-press",
+   "joint": "knee",
+   "name_ar": "دفع المطّاط برجلك",
+   "name_en": "Supine Band Leg Press",
+   "steps_ar": [
+    "نام على ظهرك ولف المطّاط حوالين باطن رجلك وامسك طرفينه.",
+    "اثني ركبتك لصدرك.",
+    "ادفع رجلك ضد المطّاط لحد ما تنفرد.",
+    "رجّعها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-band-leg-press-7c49d987.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "knee-seated-band-hamstring-curl",
+   "joint": "knee",
+   "name_ar": "ثني الركبة بالمطّاط وانت قاعد",
+   "name_en": "Seated Band Hamstring Curl",
+   "steps_ar": [
+    "اربط المطّاط بشي ثابت قدّامك ولفه حوالين كاحلك.",
+    "اقعد على كرسي ورجلك ممدودة شوي لقدّام.",
+    "اسحب كعبك لورا لتحت الكرسي.",
+    "رجّعها ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/knee-seated-band-hamstring-curl-2502ef28.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "lowback-side-plank",
+   "joint": "lowback",
+   "name_ar": "البلانك الجانبي على الركب",
+   "name_en": "Side Plank (Knees)",
+   "steps_ar": [
+    "نام على جنبك واسند على كوعك، والكوع تحت كتفك مباشرة.",
+    "ركبك مثنيات لورا.",
+    "ارفع حوضك عن الأرض لحد ما جسمك يصير خط مستقيم من الراس للركب.",
+    "اثبت وبطنك مشدود ونَفَسك طبيعي، وبعدين نزّل.",
+    "كرّر عالجنب الثاني."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 5,
+    "hold": 10,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/lowback-side-plank-e69ae2a6.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "lowback-ball-rollout",
+   "joint": "lowback",
+   "name_ar": "دحرجة الكرة لقدّام",
+   "name_en": "Stability Ball Rollout",
+   "steps_ar": [
+    "انزل على ركبك وحط كوعك وساعدك على كرة الجيم.",
+    "شد بطنك وخلي ظهرك مستقيم.",
+    "دحرج الكرة لقدّام شوي لحد ما تقدر تحافظ على ظهرك مستقيم.",
+    "ارجع ببطء.",
+    "لا تخلي أسفل ظهرك ينزل لتحت."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-ball-rollout-93d645d2.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "lowback-romanian-deadlift",
+   "joint": "lowback",
+   "name_ar": "الرفعة الرومانية بالأوزان",
+   "name_en": "Romanian Deadlift",
+   "steps_ar": [
+    "اوقف وامسك وزن بكل إيد، وركبك مثنيات شوي.",
+    "رجّع حوضك لورا وميّل لقدّام وظهرك مستقيم، والأوزان تنزل قريب من رجليك.",
+    "انزل لحد ما تحس بشد ورا الفخذ.",
+    "اطلع بشد المؤخرة ودفع حوضك لقدّام."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-romanian-deadlift-76952748.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "lowback-bridge-march",
+   "joint": "lowback",
+   "name_ar": "الجسر مع رفع الركب بالتناوب",
+   "name_en": "Bridge with March",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنيات.",
+    "ارفع حوضك لفوق.",
+    "ارفع ركبة لفوق شوي وحوضك ثابت ما يميل، وبعدين نزّلها.",
+    "ارفع الركبة الثانية، وكمّل بالتناوب.",
+    "نزّل حوضك ببطء بالآخر."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/lowback-bridge-march-6c609593.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "neck-prone-head-lift",
+   "joint": "neck",
+   "name_ar": "رفع الراس وانت على بطنك",
+   "name_en": "Prone Neck Extension",
+   "steps_ar": [
+    "نام على بطنك وإيديك جنبك، وجبينك قريب من الأرض أو على منشفة.",
+    "دخّل ذقنك لجوّا شوي.",
+    "ارفع راسك عن الأرض لحد ما يصير بخط واحد مع ظهرك، وعينك عالأرض.",
+    "اثبت شوي وبعدين نزّل ببطء.",
+    "لا ترفع راسك لورا كثير، الحركة صغيرة ومن الرقبة بس."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-prone-head-lift-28ed1f87.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "neck-seated-retraction-extension",
+   "joint": "neck",
+   "name_ar": "إرجاع الراس لورا وانت قاعد",
+   "name_en": "Seated Retraction–Extension",
+   "steps_ar": [
+    "اقعد على كرسي وظهرك مستقيم.",
+    "رجّع ذقنك لورا كأنك بتعمل دبل ذقن.",
+    "وهو راجع، ميّل راسك لورا وطلّع لفوق بهدوء لآخر حد مريح.",
+    "ارجع للنص ببطء.",
+    "وقّف التمرين إذا الوجع نزل على الإيد أو زاد."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 1,
+    "rest": 30,
+    "perDay": 3,
+    "side": "na"
+   },
+   "video": "assets/videos/neck-seated-retraction-extension-e253ffb8.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "neck-sidelying-head-lift",
+   "joint": "neck",
+   "name_ar": "رفع الراس وانت على جنبك",
+   "name_en": "Side-lying Neck Lift",
+   "steps_ar": [
+    "نام على جنبك وراسك مرتاح على الأرض أو مخدة واطية.",
+    "ارفع راسك لفوق باتجاه السقف ببطء، والوجه لقدّام.",
+    "اثبت شوي وبعدين نزّل ببطء.",
+    "كرّر عالجنب الثاني."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/neck-sidelying-head-lift-0c1e2bc7.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "hip-band-clamshell",
+   "joint": "pelvis",
+   "name_ar": "تمرين الصدفة بالمطّاط",
+   "name_en": "Banded Clamshell",
+   "steps_ar": [
+    "حط مطّاط حوالين فخادك فوق الركب.",
+    "نام على جنبك وركبك مثنيات ورجليك فوق بعض.",
+    "افتح الركبة الفوقانية لفوق ضد المطّاط وكعابك لازقين.",
+    "سكّرها ببطء.",
+    "لا تخلي حوضك يرجع لورا."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-band-clamshell-2db0536d.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "hip-adductor-ball-squeeze",
+   "joint": "pelvis",
+   "name_ar": "ضغط الكرة بين الركب",
+   "name_en": "Adductor Ball Squeeze",
+   "steps_ar": [
+    "اقعد أو نام على ظهرك وحط كرة أو مخدة بين ركبك.",
+    "اضغط الكرة بركبك.",
+    "اثبت وبعدين ارخِ.",
+    "مفيد لآلام الفخذ الداخلي والحوض."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/hip-adductor-ball-squeeze-db8f619a.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "hip-goblet-squat",
+   "joint": "pelvis",
+   "name_ar": "القرفصاء بالوزن",
+   "name_en": "Goblet Squat",
+   "steps_ar": [
+    "امسك وزن عند صدرك ورجليك بعرض كتافك.",
+    "انزل كأنك بتقعد على كرسي، وظهرك مستقيم وصدرك لقدّام.",
+    "ركبك بنفس اتجاه أصابع رجليك.",
+    "اطلع وادفع من كعابك."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/hip-goblet-squat-63f73b36.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "hip-single-leg-deadlift",
+   "joint": "pelvis",
+   "name_ar": "الانحناء على رجل وحدة",
+   "name_en": "Single-leg Deadlift",
+   "steps_ar": [
+    "اوقف على رجل وحدة وركبتها مثنية شوي، وامسك وزن بالإيد الثانية.",
+    "ميّل لقدّام من الحوض والرجل الثانية تطلع لورا بخط واحد مع ظهرك.",
+    "حوضك يضل مستوي.",
+    "ارجع اوقف بشد المؤخرة.",
+    "ابدأ بدون وزن وجنب حيط إذا توازنك ضعيف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 8,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/hip-single-leg-deadlift-34be64ca.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "hip-ball-bridge",
+   "joint": "pelvis",
+   "name_ar": "الجسر ورجليك عالكرة",
+   "name_en": "Stability Ball Bridge",
+   "steps_ar": [
+    "نام على ظهرك وحط كعابك على كرة الجيم.",
+    "شد بطنك وارفع حوضك لفوق لحد ما جسمك يصير خط مستقيم.",
+    "اثبت ثانيتين.",
+    "نزّل ببطء."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 2,
+    "rest": 45,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/hip-ball-bridge-9d66895c.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "shoulder-band-internal-rotation",
+   "joint": "shoulder",
+   "name_ar": "لف الإيد لجوّا بالمطّاط",
+   "name_en": "Band Internal Rotation",
+   "steps_ar": [
+    "اربط المطّاط بمقبض الباب على مستوى الكوع، واوقف وجنبك للباب.",
+    "كوعك مثني ٩٠ درجة ولازق بجنبك (ممكن تحط منشفة صغيرة تحت إبطك).",
+    "لف إيدك لجوّا لحد بطنك والكوع ما يتحرك.",
+    "رجّعها ببطء لبرّا."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/shoulder-band-internal-rotation-7a3e0e3d.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "shoulder-sidelying-external-rotation",
+   "joint": "shoulder",
+   "name_ar": "لف الكتف لبرّا وانت على جنبك",
+   "name_en": "Side-lying External Rotation",
+   "steps_ar": [
+    "نام على الجنب السليم، وكوع الإيد المصابة مثني ٩٠ درجة ولازق بجنبك.",
+    "امسك وزن خفيف والإيد قدّام بطنك.",
+    "ارفع الوزن لفوق باتجاه السقف والكوع ثابت بجنبك.",
+    "نزّله ببطء.",
+    "تمرين قوي لعضلات الكفة المدوّرة."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/shoulder-sidelying-external-rotation-382ac3b1.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "shoulder-band-pulldown",
+   "joint": "shoulder",
+   "name_ar": "سحب المطّاط من فوق لتحت",
+   "name_en": "Band Lat Pulldown",
+   "steps_ar": [
+    "اربط المطّاط فوق الباب أو بمكان عالي، واقعد قدّامه.",
+    "امسك المطّاط وإيديك مفرودين لفوق.",
+    "اسحب لتحت والكوعين باتجاه جنبك، واضغط لوحي الكتف لتحت ولورا.",
+    "رجّع ببطء لفوق."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 12,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/shoulder-band-pulldown-78d1fd5d.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "shoulder-wall-pushup-plus",
+   "joint": "shoulder",
+   "name_ar": "الضغط عالحيط مع دفع الكتف",
+   "name_en": "Wall Push-up Plus",
+   "steps_ar": [
+    "اوقف قدّام الحيط وحط كفوفك عليه بمستوى كتافك.",
+    "اثني كوعك وقرّب صدرك من الحيط، وبعدين ادفع وارجع.",
+    "لما توصل وإيديك مفرودين، كمّل ادفع الحيط بكتافك لقدّام (ظهرك العلوي يتدوّر شوي).",
+    "ارخِ ورجّع.",
+    "بيقوّي العضلة المنشارية اللي بتثبّت لوح الكتف."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 10,
+    "hold": 1,
+    "rest": 45,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/shoulder-wall-pushup-plus-a253f1d5.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "wrist-ulnar-deviation",
+   "joint": "wrist",
+   "name_ar": "رفع المطرقة لورا بالرسغ",
+   "name_en": "Ulnar Deviation with Hammer",
+   "steps_ar": [
+    "اوقف وإيدك جنبك، وامسك مطرقة من طرف المسكة وراسها لورا.",
+    "ارفع راس المطرقة لورا لفوق بتحريك الرسغ بس.",
+    "نزّلها ببطء.",
+    "كل ما تمسك أبعد عن الراس بيصير التمرين أصعب."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 15,
+    "hold": 0,
+    "rest": 45,
+    "perDay": 1,
+    "side": "affected"
+   },
+   "video": "assets/videos/wrist-ulnar-deviation-0b35cc31.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "wrist-roller",
+   "joint": "wrist",
+   "name_ar": "لف الحبل بالوزن",
+   "name_en": "Wrist Roller",
+   "steps_ar": [
+    "اربط وزن خفيف بحبل بنص عصاية.",
+    "امسك العصاية بإيديك وإيديك لقدّام.",
+    "لف العصاية برسغك لحد ما يلتف الحبل ويطلع الوزن لفوق.",
+    "رجّع لف بالعكس ببطء لحد ما ينزل."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 3,
+    "hold": 0,
+    "rest": 60,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/wrist-roller-785b7110.mp4",
+   "updated": 1796209661780
+  },
+  {
+   "id": "wrist-quadruped-rock",
+   "joint": "wrist",
+   "name_ar": "تحميل الوزن على الإيدين",
+   "name_en": "Quadruped Wrist Weight Shift",
+   "steps_ar": [
+    "انزل على إيديك وركبك، والكفوف مفرودة تحت كتافك.",
+    "حرّك جسمك لقدّام شوي شوي لحد ما تحس بضغط مريح على الرسغ.",
+    "اثبت ثانيتين وارجع لورا.",
+    "مفيد بعد الكسور لإرجاع تحمّل الوزن على الإيد."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/wrist-quadruped-rock-79ced993.mp4",
+   "updated": 1796209661780
   }
  ],
- "_updated": "2026-12-02T10:56:39.000Z",
+ "_updated": "2026-12-02T11:07:47.780Z",
  "guides": [
   {
    "id": "g-ice",
