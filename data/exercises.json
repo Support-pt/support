@@ -32,6 +32,26 @@
   "ankle": {
    "ar": "الكاحل",
    "en": "Ankle & Foot"
+  },
+  "kids_trunk": {
+   "ar": "تقوية عضلات الجذع",
+   "en": "Trunk strengthening"
+  },
+  "kids_sit": {
+   "ar": "تمارين الجلوس",
+   "en": "Sitting exercises"
+  },
+  "kids_stand": {
+   "ar": "تمارين الوقوف",
+   "en": "Standing exercises"
+  },
+  "kids_head": {
+   "ar": "تمارين التحكم بالرأس",
+   "en": "Head control"
+  },
+  "kids_wb": {
+   "ar": "تمارين تحميل الأوزان على الأطراف",
+   "en": "Weight bearing on the limbs"
   }
  },
  "exercises": [

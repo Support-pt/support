@@ -92,12 +92,17 @@
     });
 
     const items = prog.items.filter(it => lib.byId[it.id]);
+    const kids = S.isKidsProgram(items, lib.byId);
+    if (kids) document.body.classList.add('kids');
     logVisit(prog.tracker || lib.tracker, prog.code);
-    document.title = 'برنامج تمارين ' + prog.name + ' · مركز الإسناد';
+    document.title = (kids ? 'تمارين البطل ' : 'برنامج تمارين ') + prog.name + ' · مركز الإسناد';
 
-    document.getElementById('hello').innerHTML =
-      '<h1 class="p-hello">أهلاً <em>' + esc(prog.name || '') + '</em>،<br>هذا برنامج تمارينك</h1>' +
-      '<p class="p-sub">من ' + esc(S.CFG.centerNameAr) + '</p>' +
+    document.getElementById('hello').innerHTML = (kids
+      ? '<div class="k-deco" aria-hidden="true"><span>🎈</span><span>⭐</span><span>🌈</span><span>🧸</span></div>' +
+        '<h1 class="p-hello">أهلاً يا بطل <em>' + esc(prog.name || '') + '</em> 🌟<br>هاي تمارينك الحلوة</h1>' +
+        '<p class="p-sub">العب وتمرّن مع ' + esc(S.CFG.centerNameAr) + '</p>'
+      : '<h1 class="p-hello">أهلاً <em>' + esc(prog.name || '') + '</em>،<br>هذا برنامج تمارينك</h1>' +
+        '<p class="p-sub">من ' + esc(S.CFG.centerNameAr) + '</p>') +
       '<div class="p-meta">' +
       (prog.date ? '<span class="chip">التاريخ: ' + esc(S.formatDate(prog.date)) + '</span>' : '') +
       (items.length ? '<span class="chip g">' + (items.length === 1 ? 'تمرين واحد' : items.length === 2 ? 'تمرينين' : items.length + (items.length <= 10 ? ' تمارين' : ' تمرين')) + '</span>' : '') +
@@ -108,7 +113,7 @@
 
     let html = '';
     if (prog.note) html += '<div class="p-note"><strong>ملاحظة من المعالج</strong>' + esc(prog.note) + '</div>';
-    if (items.length) html += '<div class="p-progress"><div class="row">تقدّمك اليوم <span id="progTxt"></span></div><div class="p-bar"><i id="progBar"></i></div></div>';
+    if (items.length) html += '<div class="p-progress"><div class="row">' + (kids ? '⭐ نجومك اليوم' : 'تقدّمك اليوم') + ' <span id="progTxt"></span></div><div class="p-bar"><i id="progBar"></i></div></div>';
     html += '<div class="p-list">';
     items.forEach((it, i) => {
       const ex = lib.byId[it.id];
@@ -124,7 +129,7 @@
         (ex.steps_ar.length ? '<ol class="steps">' + ex.steps_ar.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') +
         (it.note ? '<div class="p-ex-note">ملاحظة: ' + esc(it.note) + '</div>' : '') +
         '<label class="p-done"><input type="checkbox" data-done="' + i + '"' + (done[i] ? ' checked' : '') + '>' +
-        '<span class="box">' + CHECK + '</span><span>خلّصت التمرين اليوم</span></label>' +
+        '<span class="box">' + CHECK + '</span><span>' + (kids ? 'خلّصته! ⭐' : 'خلّصت التمرين اليوم') + '</span></label>' +
         '</div></article>';
     });
     html += '</div>';
@@ -132,10 +137,16 @@
       html += '<section class="p-guides"><h2>إرشادات من المعالج</h2><ul>' + prog.guides.map(g =>
         '<li class="g-' + S.guideKind(g) + '"><span class="g-ico">' + S.guideIcon(g) + '</span><span>' + esc(g) + '</span></li>').join('') + '</ul></section>';
     }
-    html += '<div class="p-tips"><strong>نصايح عامة</strong><ul>' +
-      '<li>اعمل التمارين ببطء وبتركيز، وتنفّس بشكل طبيعي.</li>' +
-      '<li>شد خفيف طبيعي، بس إذا صار ألم قوي وقّف التمرين وتواصل معنا.</li>' +
-      '<li>علامات «خلّصت التمرين اليوم» بتتصفّر كل يوم جديد.</li></ul></div>' + contactHTML();
+    html += (kids
+      ? '<div class="p-tips"><strong>نصايح للأهل 💛</strong><ul>' +
+        '<li>خلّوا التمرين لعبة: غنّوا، عدّوا سوا، واستعملوا ألعاب الطفل المفضّلة.</li>' +
+        '<li>اختاروا وقت يكون فيه الطفل مرتاح ومش جوعان أو نعسان.</li>' +
+        '<li>شجّعوه وامدحوه بعد كل تمرين، وإذا تضايق أو تعب وقّفوا وكمّلوا بعدين.</li>' +
+        '<li>علّموا على كل تمرين يخلّصه ليجمع نجومه، وبتتصفّر كل يوم جديد.</li></ul></div>'
+      : '<div class="p-tips"><strong>نصايح عامة</strong><ul>' +
+        '<li>اعمل التمارين ببطء وبتركيز، وتنفّس بشكل طبيعي.</li>' +
+        '<li>شد خفيف طبيعي، بس إذا صار ألم قوي وقّف التمرين وتواصل معنا.</li>' +
+        '<li>علامات «خلّصت التمرين اليوم» بتتصفّر كل يوم جديد.</li></ul></div>') + contactHTML();
     app.innerHTML = html;
     S.hydrateImages(app, lib.byId);
 
@@ -156,7 +167,7 @@
       cb.closest('.p-card').classList.toggle('done', cb.checked);
       progress();
       const n = items.length, d = Object.keys(done).length;
-      if (cb.checked && d === n) S.toast('عاش! خلّصت كل تمارين اليوم 👏', 3200);
+      if (cb.checked && d === n) S.toast(kids ? 'برافو يا بطل! جمعت كل نجوم اليوم 🏆⭐' : 'عاش! خلّصت كل تمارين اليوم 👏', 3200);
     });
   }
 

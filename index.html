@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2E86A0">
+  <meta name="theme-color" content="#FFFBF5">
   <meta name="robots" content="noindex, nofollow">
   <title>الإسناد · وصف التمارين</title>
   <link rel="icon" href="assets/logo-mark.png">
@@ -11,8 +11,9 @@
   <link rel="preload" href="assets/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>(function(){var t;try{t=localStorage.getItem('support.theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <script>try{if(localStorage.getItem('support.lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}</script>
-  <link rel="stylesheet" href="css/style.css?v=20261129g">
-  <link rel="stylesheet" href="css/redesign.css?v=20261129g">
+  <link rel="stylesheet" href="css/style.css?v=20261202a">
+  <link rel="stylesheet" href="css/redesign.css?v=20261202a">
+  <link rel="stylesheet" href="css/friendly.css?v=20261202a">
 </head>
 <body>
 
@@ -102,10 +103,7 @@
   <section class="chart-card" aria-label="شارت الجسم">
     <div class="hero"><small>مركز الإسناد للعلاج الطبيعي</small><h1>اختار المفصل،<br><em>وابني برنامج المريض</em></h1></div>
     <div class="chart-toolbar">
-      <div class="seg" role="group" aria-label="اتجاه الجسم">
-        <button type="button" data-view="front" aria-pressed="true">من الأمام</button>
-        <button type="button" data-view="back" aria-pressed="false">من الخلف</button>
-      </div>
+      <button type="button" class="kids-btn" id="kidsBtn"><span class="kb-ic" aria-hidden="true">🧸</span><span class="kb-txt"><b>قسم الأطفال</b></span><span class="cnt" hidden></span></button>
       <button type="button" class="btn btn-soft btn-sm all-btn" id="allBtn"><svg><use href="#i-grid"/></svg>كل التمارين</button>
     </div>
     <div class="body-chart" id="bodyChart"></div>
@@ -225,16 +223,16 @@
 <div class="busy" id="busy" hidden><div class="box"><div class="spinner"></div><div id="busyText">جاري تجهيز الملف…</div></div></div>
 
 
-<script src="js/i18n.js?v=20261129g"></script>
-<script src="js/config.js?v=20261129g"></script>
-<script src="js/vendor/lz-string.min.js?v=20261129g"></script>
-<script src="js/vendor/fflate.min.js?v=20261129g"></script>
-<script src="js/common.js?v=20261129g"></script>
-<script src="js/userlib.js?v=20261129g"></script>
-<script src="js/publish.js?v=20261129g"></script>
-<script src="js/pin.js?v=20261129g"></script>
-<script src="js/pdf.js?v=20261129g"></script>
-<script src="js/conditions.js?v=20261129g"></script>
-<script src="js/app.js?v=20261129g"></script>
+<script src="js/i18n.js?v=20261202a"></script>
+<script src="js/config.js?v=20261202a"></script>
+<script src="js/vendor/lz-string.min.js?v=20261202a"></script>
+<script src="js/vendor/fflate.min.js?v=20261202a"></script>
+<script src="js/common.js?v=20261202a"></script>
+<script src="js/userlib.js?v=20261202a"></script>
+<script src="js/publish.js?v=20261202a"></script>
+<script src="js/pin.js?v=20261202a"></script>
+<script src="js/pdf.js?v=20261202a"></script>
+<script src="js/conditions.js?v=20261202a"></script>
+<script src="js/app.js?v=20261202a"></script>
 </body>
 </html>

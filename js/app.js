@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const T = S.T;
-  const { esc, FIGURE, JOINT_ORDER, SIDE_OPTIONS, detailParts, toast, store } = S;
+  const { esc, FIGURE, JOINT_ORDER, KIDS, KIDS_ORDER, ALL_ORDER, isKids, SIDE_OPTIONS, detailParts, toast, store } = S;
 
   const $ = sel => document.querySelector(sel);
   const $$ = sel => Array.from(document.querySelectorAll(sel));
@@ -36,7 +36,8 @@
   const EN = S.LANG === 'en';
   const exName = ex => (EN && ex.name_en) || ex.name_ar;
   const exAlt = ex => (EN && ex.name_en ? ex.name_ar : ex.name_en) || '';
-  const jName = j => (LIB && LIB.joints[j] ? (EN ? LIB.joints[j].en : LIB.joints[j].ar) : j);
+  const jInfo = j => (LIB && LIB.joints[j]) || KIDS[j] || { ar: j, en: j };
+  const jName = j => (EN ? jInfo(j).en : jInfo(j).ar);
   function isSelected(id) { return state.selected.some(s => s.id === id); }
 
   /* ======================= Layers + Android back button ======================= */
@@ -95,7 +96,7 @@
     const counts = {};
     state.selected.forEach(s => { const e = LIB && LIB.byId[s.id]; if (e) counts[e.joint] = (counts[e.joint] || 0) + 1; });
     const activeJ = panelMode.type === 'joint' ? panelMode.joint : null;
-    let html = figureSVG(state.view);
+    let html = figureSVG('front');
     JOINT_ORDER.forEach(j => {
       const p = FIGURE.joints[j];
       const name = jName(j);
@@ -112,7 +113,13 @@
     const chart = $('#bodyChart');
     chart.innerHTML = html;
     if (activeJ) chart.querySelectorAll('.leader[data-j="' + activeJ + '"]').forEach(l => l.classList.add('active'));
-    $$('.seg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+    const kb = $('#kidsBtn');
+    if (kb) {
+      const nk = state.selected.filter(s => { const e = LIB && LIB.byId[s.id]; return e && isKids(e.joint); }).length;
+      kb.classList.toggle('active', panelMode.type === 'kids' || (panelMode.type === 'joint' && isKids(panelMode.joint)));
+      kb.querySelector('.cnt').textContent = nk || '';
+      kb.querySelector('.cnt').hidden = !nk;
+    }
   }
 
   /* ======================= Exercise list panel ======================= */
@@ -123,7 +130,7 @@
       .replace(/[-_/()]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function matches(ex, q) {
-    const hay = norm(ex.name_ar + ' ' + ex.name_en + ' ' + LIB.joints[ex.joint].ar + ' ' + LIB.joints[ex.joint].en);
+    const hay = norm(ex.name_ar + ' ' + ex.name_en + ' ' + jInfo(ex.joint).ar + ' ' + jInfo(ex.joint).en);
     return norm(q).split(' ').every(t => hay.includes(t));
   }
 
@@ -157,7 +164,7 @@
   }
 
   function groupHTML(joint, list) {
-    return '<div class="group-title"><span class="dot"></span>' + esc(jName(joint)) +
+    return '<div class="group-title j-' + joint + '"><span class="dot"></span>' + (isKids(joint) ? esc(T('الأطفال') + ' · ') : '') + esc(jName(joint)) +
       ' <span class="n">(' + list.length + ')</span></div><div class="ex-list">' + list.map(cardHTML).join('') + '</div>';
   }
 
@@ -172,7 +179,7 @@
       if (!res.length) {
         html = '<div class="empty">' + icon('search') + T('<strong>ما لقينا تمرين بهالاسم</strong>جرّب كلمة ثانية، أو بالإنجليزي.</div>');
       } else {
-        JOINT_ORDER.forEach(j => { const l = res.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
+        ALL_ORDER.forEach(j => { const l = res.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
       }
     } else if (panelMode.type === 'cond' && !condById(panelMode.cond)) {
       panelMode = { type: 'joint', joint: panelMode.joint, tab: 'dx' }; return renderPanel();
@@ -189,6 +196,28 @@
         (ids.length ? '<div class="ex-list">' + ids.map(id => cardHTML(LIB.byId[id])).join('') + '</div>'
           : '<div class="empty">' + icon('list') + '<strong>' + T('لسا ما في تمارين لهاد التشخيص') + '</strong>' +
             T('اكبس «إضافة تمرين» واختار من التمارين الموجودة.') + '</div>');
+    } else if (panelMode.type === 'kids') {
+      const total = LIB.exercises.filter(e => isKids(e.joint)).length;
+      title = T('قسم الأطفال') + ' 🎈';
+      sub = KIDS_ORDER.length + T(' أقسام') + ' · ' + (total ? countText(total) : T('جاهز تعبّيه بتمارينك'));
+      html = '<div class="kids-hero"><div class="kh-art" aria-hidden="true"><span>🎈</span><span>⭐</span><span>🧸</span></div>' +
+        '<b>' + T('أهلاً بالأبطال الصغار!') + '</b><span>' + T('اختار القسم، وضيف تمارين ممتعة للطفل') + '</span></div>' +
+        '<div class="kids-grid">' + KIDS_ORDER.map(k => {
+          const n = LIB.exercises.filter(e => e.joint === k).length;
+          return '<button type="button" class="kid-tile" data-kids-cat="' + k + '" style="--kc:' + KIDS[k].color + ';--kb:' + KIDS[k].bg + '">' +
+            '<span class="kt-ic" aria-hidden="true">' + KIDS[k].icon + '</span><b>' + esc(jName(k)) + '</b>' +
+            '<small>' + (n ? countText(n) : T('فاضي، جاهز تعبّيه')) + '</small></button>';
+        }).join('') + '</div>';
+    } else if (panelMode.type === 'joint' && isKids(panelMode.joint)) {
+      const j = panelMode.joint, k = KIDS[j] || {};
+      const list = LIB.exercises.filter(e => e.joint === j);
+      title = (k.icon ? k.icon + ' ' : '') + jName(j);
+      sub = T('قسم الأطفال') + ' · ' + countText(list.length);
+      html = '<button type="button" class="cond-back kids-back" data-kids-home>' + icon('back') + T('كل أقسام الأطفال') + '</button>' +
+        (list.length ? '<div class="ex-list">' + list.map(cardHTML).join('') + '</div>' + addTile(j)
+          : '<div class="empty kids-empty" style="--kc:' + (k.color || '#FF7A59') + ';--kb:' + (k.bg || '#FFE6DD') + '"><div class="ke-art" aria-hidden="true">🧸<i>⭐</i></div><strong>' +
+            T('لسا ما في تمارين بهاد القسم') + '</strong>' + T('ضيف أول تمرين، وبيطلع هون للأطفال.') +
+            '<div style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" data-new-ex="' + j + '">' + icon('plus') + T('إضافة تمرين') + '</button></div></div>');
     } else if (panelMode.type === 'joint') {
       const j = panelMode.joint;
       const list = LIB.exercises.filter(e => e.joint === j);
@@ -212,9 +241,10 @@
     } else {
       title = T('كل التمارين');
       sub = LIB.exercises.length ? countText(LIB.exercises.length) + T(' مقسمة حسب المفصل') : T('مكتبتك فاضية');
-      JOINT_ORDER.forEach(j => { const l = LIB.exercises.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
+      ALL_ORDER.forEach(j => { const l = LIB.exercises.filter(e => e.joint === j); if (l.length) html += groupHTML(j, l); });
       html = html ? html + addTile(null) : emptyJoint(null);
     }
+    $('#panel').classList.toggle('kids', !searchQ && (panelMode.type === 'kids' || (panelMode.type === 'joint' && isKids(panelMode.joint))));
     $('#panelTitle').textContent = title;
     $('#panelSub').textContent = sub;
     body.innerHTML = html;
@@ -439,6 +469,13 @@
 
   function showJoint(j) {
     panelMode = { type: 'joint', joint: j, tab: panelMode.tab === 'dx' || panelMode.type === 'cond' ? 'dx' : 'ex' };
+    clearSearch(false);
+    renderPanel(); renderChart();
+    $('#panelBody').scrollTop = 0;
+    openSheet();
+  }
+  function showKids() {
+    panelMode = { type: 'kids' };
     clearSearch(false);
     renderPanel(); renderChart();
     $('#panelBody').scrollTop = 0;
@@ -931,7 +968,9 @@
       toast(T('صار خطأ بتجهيز الملف، جرّب مرة ثانية'));
     }
   }
+  const kidsProg = () => S.isKidsProgram(state.selected, LIB ? LIB.byId : {});
   function pdfMessage() {
+    if (kidsProg()) return 'مرحبا! مرفق برنامج تمارين البطل ' + state.patient.name.trim() + ' 🌟 من ' + S.CFG.centerNameAr + '.';
     return 'مرحبا ' + state.patient.name.trim() + '، مرفق برنامج تمارينك من ' + S.CFG.centerNameAr + '.';
   }
   function downloadBlob(blob, name) {
@@ -946,6 +985,7 @@
     return S.siteBase() + 'patient.html#' + S.encodeProgram(program());
   }
   function linkMessage(url) {
+    if (kidsProg()) return 'مرحبا! هذا برنامج تمارين البطل ' + state.patient.name.trim() + ' 🌟 من ' + S.CFG.centerNameAr + ':\n' + url;
     return 'مرحبا ' + state.patient.name.trim() + '، هذا برنامج تمارينك من ' + S.CFG.centerNameAr + ':\n' + url;
   }
   function longNote() {
@@ -1068,6 +1108,8 @@
     };
     const jointPills = JOINT_ORDER.map(j =>
       '<button type="button" data-ef-joint="' + j + '" aria-pressed="' + (form.joint === j) + '">' + esc(jName(j)) + '</button>').join('');
+    const kidsPills = KIDS_ORDER.map(j =>
+      '<button type="button" data-ef-joint="' + j + '" aria-pressed="' + (form.joint === j) + '">' + KIDS[j].icon + ' ' + esc(jName(j)) + '</button>').join('');
     const step = (f, label, min, max, st) =>
       '<div class="num-field"><label for="ef-' + f + '">' + label + '</label><div class="stepper">' +
       '<button type="button" data-efstep="' + f + '" data-d="' + st + T('" aria-label="زيادة">+</button>') +
@@ -1076,6 +1118,7 @@
     const body =
       '<div class="stack ef">' +
       T('<div class="opt-row"><span class="lbl">المفصل *</span><div class="pills" id="efJoints">') + jointPills + '</div></div>' +
+      '<div class="opt-row ef-kids"><span class="lbl">' + T('🎈 أو قسم الأطفال') + '</span><div class="pills">' + kidsPills + '</div></div>' +
       T('<div class="field"><label for="efName">اسم التمرين بالعربي *</label><input class="input" id="efName" placeholder="مثلاً: رفع الرجل وهي مستقيمة" value="') + esc(rec ? rec.name_ar : '') + '"></div>' +
       T('<div class="field"><label for="efNameEn">الاسم بالإنجليزي <span class="hint">(اختياري)</span></label><input class="input" id="efNameEn" dir="ltr" style="text-align:right" placeholder="Straight Leg Raise" value="') + esc(rec ? rec.name_en : '') + '"></div>' +
       T('<div class="field"><label for="efSteps">طريقة العمل <span class="hint">(كل خطوة بسطر، اختياري)</span></label>') +
@@ -1230,7 +1273,7 @@
     let b;
     if ((b = e.target.closest('[data-ef-joint]'))) {
       form.joint = b.dataset.efJoint;
-      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      (b.closest('.ef') || b.parentNode).querySelectorAll('[data-ef-joint]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     } else if ((b = e.target.closest('[data-efstep]'))) {
       const f = b.dataset.efstep;
       form.defaults[f] = clampField(f, Number(form.defaults[f]) + Number(b.dataset.d));
@@ -1931,9 +1974,7 @@
       $$('#bodyChart .leader').forEach(l => l.classList.toggle('active',
         (b && l.dataset.j === b.dataset.joint) || (panelMode.type === 'joint' && l.dataset.j === panelMode.joint)));
     });
-    $$('.seg [data-view]').forEach(b => b.addEventListener('click', () => {
-      state.view = b.dataset.view; save(); renderChart();
-    }));
+    $('#kidsBtn').addEventListener('click', showKids);
     $('#allBtn').addEventListener('click', showAll);
 
     // Sheet
@@ -1947,6 +1988,9 @@
     // Exercise cards
     $('#panel').addEventListener('click', e => {
       if (handlePanelCond(e)) return;
+      const kc = e.target.closest('[data-kids-cat]');
+      if (kc) { panelMode = { type: 'joint', joint: kc.dataset.kidsCat, tab: 'ex' }; renderPanel(); renderChart(); $('#panelBody').scrollTop = 0; return; }
+      if (e.target.closest('[data-kids-home]')) { showKids(); return; }
       const nb = e.target.closest('[data-new-ex]');
       if (nb) { openExerciseForm(null, nb.dataset.newEx || (panelMode.type === 'joint' ? panelMode.joint : '')); return; }
       const b = e.target.closest('[data-act]');

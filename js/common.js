@@ -7,6 +7,23 @@
 
   const JOINT_ORDER = ['neck', 'shoulder', 'elbow', 'wrist', 'lowback', 'pelvis', 'knee', 'ankle'];
 
+  // Children's section: its own categories (not on the body chart). Ids start with "kids_".
+  const KIDS = {
+    kids_trunk: { ar: 'تقوية عضلات الجذع', en: 'Trunk strengthening', icon: '💪', color: '#FF7A59', bg: '#FFE6DD' },
+    kids_sit: { ar: 'تمارين الجلوس', en: 'Sitting exercises', icon: '🪑', color: '#8455C2', bg: '#EFE6FB' },
+    kids_stand: { ar: 'تمارين الوقوف', en: 'Standing exercises', icon: '🧍', color: '#2F9E5B', bg: '#DDF3E5' },
+    kids_head: { ar: 'تمارين التحكم بالرأس', en: 'Head control', icon: '🙂', color: '#127F93', bg: '#DCF1F5' },
+    kids_wb: { ar: 'تمارين تحميل الأوزان على الأطراف', en: 'Weight bearing on the limbs', icon: '🤸', color: '#E0A100', bg: '#FFF1C7' }
+  };
+  const KIDS_ORDER = Object.keys(KIDS);
+  const ALL_ORDER = JOINT_ORDER.concat(KIDS_ORDER);
+  const isKids = j => String(j || '').indexOf('kids_') === 0;
+  /** A program is a children's program when every exercise in it is from the children's section. */
+  const isKidsProgram = (items, byId) => {
+    const js = (items || []).map(it => (byId[it.id] || (it.c ? { joint: it.c.j } : {})).joint).filter(Boolean);
+    return js.length > 0 && js.every(isKids);
+  };
+
   // Brand-tinted colours per joint (used for placeholders and small accents).
   const JOINT_COLORS = {
     neck: ['#2E86A0', '#34AECB'],
@@ -253,7 +270,57 @@
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  function drawKidsCover(joint) {
+    const W = 800, H = 600, k = KIDS[joint] || KIDS.kids_trunk;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    let g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, k.bg);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // confetti dots and stars
+    const cols = ['#FF7A59', '#FFC94D', '#2F9E5B', '#22A6BD', '#8455C2', '#FF8FB1'];
+    let seed = joint.length * 97;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < 26; i++) {
+      ctx.globalAlpha = 0.55; ctx.fillStyle = cols[i % cols.length];
+      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 5 + rnd() * 9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const star = (x, y, r, col) => {
+      ctx.fillStyle = col; ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    };
+    star(130, 470, 34, '#FFC94D'); star(690, 120, 26, '#FF8FB1'); star(610, 500, 20, '#22A6BD');
+    // balloons
+    [[640, 230, '#FF7A59'], [710, 280, '#FFC94D'], [575, 290, k.color]].forEach(([x, y, col]) => {
+      ctx.strokeStyle = 'rgba(29,43,54,.35)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, y + 52); ctx.quadraticCurveTo(x - 14, y + 110, x + 4, y + 170); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, 40, 52, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(x - 14, y - 18, 9, 15, -0.5, 0, Math.PI * 2); ctx.fill();
+    });
+    // big rounded badge with the category name
+    ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#fff'; roundRect(ctx, 60, 190, 470, 210, 48); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0;
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = k.color; ctx.font = '800 34px Tajawal, sans-serif';
+    ctx.fillText('تمارين الأطفال', 295, 245);
+    let fs = 50; ctx.font = '800 ' + fs + 'px Tajawal, sans-serif';
+    const lines = wrapLines(ctx, k.ar, 420);
+    if (lines.length > 1) { fs = 40; ctx.font = '800 40px Tajawal, sans-serif'; }
+    const ls = wrapLines(ctx, k.ar, 420).slice(0, 2);
+    ctx.fillStyle = '#1D2B36';
+    ls.forEach((l, i) => ctx.fillText(l, 295, (ls.length > 1 ? 310 : 330) + i * (fs + 6)));
+    if (LOGO_IMG.complete && LOGO_IMG.naturalWidth) {
+      const lh = 104, lw = lh * LOGO_IMG.naturalWidth / LOGO_IMG.naturalHeight;
+      ctx.drawImage(LOGO_IMG, 40, 34, lw, lh);
+    }
+    return c.toDataURL('image/jpeg', 0.9);
+  }
   function drawCover(joint) {
+    if (isKids(joint)) return drawKidsCover(joint);
     const W = 800, H = 600;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -547,7 +614,7 @@
 
   window.S = {
     T, LANG: window.I18N ? window.I18N.lang : 'ar',
-    CFG, JOINT_ORDER, JOINT_COLORS, SIDES, SIDE_OPTIONS, FIGURE,
+    CFG, JOINT_ORDER, KIDS, KIDS_ORDER, ALL_ORDER, isKids, isKidsProgram, JOINT_COLORS, SIDES, SIDE_OPTIONS, FIGURE,
     esc, counted, detailParts, todayISO, formatDate,
     loadLibrary, placeholder, resolveImage, imageExists, hydrateImages,
     encodeProgram, decodeProgram, siteBase, normalizeSiteUrl, isPublicHost, setTheme, currentTheme,
