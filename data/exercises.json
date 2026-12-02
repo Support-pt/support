@@ -4471,9 +4471,32 @@
    },
    "video": "assets/videos/wrist-quadruped-rock-79ced993.mp4",
    "updated": 1796209661780
+  },
+  {
+   "id": "lowback-alternate-knee-to-chest",
+   "joint": "lowback",
+   "name_ar": "سحب الركبة للصدر بالتناوب",
+   "name_en": "Alternating Single Knee to Chest",
+   "steps_ar": [
+    "نام على ظهرك وركبك مثنيات ورجليك عالأرض.",
+    "اسحب ركبة وحدة لصدرك بإيديك، والرجل الثانية تضل مثنية عالأرض.",
+    "اثبت وانت حاسس بشد مريح بأسفل ظهرك، وتنفّس عادي.",
+    "رجّعها ببطء، وبعدين اسحب الركبة الثانية لحالها بنفس الطريقة.",
+    "كمّل بالتناوب، كل ركبة لحال."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 5,
+    "hold": 20,
+    "rest": 15,
+    "perDay": 2,
+    "side": "both"
+   },
+   "video": "assets/videos/lowback-alternate-knee-to-chest-f84b4e26.mp4",
+   "updated": 1796210000038
   }
  ],
- "_updated": "2026-12-02T11:07:47.780Z",
+ "_updated": "2026-12-02T11:13:20.038Z",
  "guides": [
   {
    "id": "g-ice",
