@@ -2416,9 +2416,449 @@
    },
    "video": "assets/videos/ankle-towel-calf-stretch-75d7931b.mp4",
    "updated": 1796134220350
+  },
+  {
+   "id": "kids-ball-situp",
+   "joint": "kids_trunk",
+   "name_ar": "تقوية البطن على الكرة",
+   "name_en": "Supported Sit-Ups on a Ball",
+   "steps_ar": [
+    "قعّد الطفل على الكرة العلاجية وانت راكع قدّامه، وثبّت فخاده بإيديك.",
+    "ميّله لورا ببطء لحد ما يتمدد ظهره على الكرة.",
+    "خلّيه يرفع حاله ليقعد، وشجّعه يمدّ إيديه لعندك وذقنه لصدره.",
+    "ساعده بشوي من الفخاد إذا احتاج، وقلّل المساعدة مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-situp-b4670f70.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-ball-prone-extension",
+   "joint": "kids_trunk",
+   "name_ar": "تقوية الظهر على الكرة",
+   "name_en": "Prone Back Extension on a Ball",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الكرة وانت ماسكه من فخاده أو حوضه.",
+    "حط لعبة قدّامه على الأرض أو بإيدك.",
+    "خلّيه يرفع راسه وصدره لقدّام ويمدّ إيديه للعبة.",
+    "نزّله ببطء وخلّيه يرتاح، وبعدين كرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-prone-extension-f2417999.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-bridge",
+   "joint": "kids_trunk",
+   "name_ar": "الجسر للأطفال",
+   "name_en": "Supported Bridging",
+   "steps_ar": [
+    "مدّد الطفل على ظهره وركبه مثنية ورجليه عالأرض.",
+    "ثبّت ركبه ورجليه بإيديك.",
+    "خلّيه يرفع حوضه لفوق (ممكن تحط لعبة فوق بطنه يشيلها لفوق).",
+    "اثبت شوي ونزّله ببطء."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-bridge-82128cec.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-ball-reach",
+   "joint": "kids_trunk",
+   "name_ar": "مدّ الإيدين على الكرة",
+   "name_en": "Reaching While Sitting on a Ball",
+   "steps_ar": [
+    "قعّد الطفل على الكرة ورجليه قريبة من الأرض، وامسكه من حوضه.",
+    "حط لعبة قدّامه على مسافة شوي.",
+    "خلّيه يميل لقدّام ويمسك اللعبة، وبعدين يرجع يقعد مستقيم.",
+    "غيّر مكان اللعبة (يمين، شمال، فوق) عشان يشتغل الجذع من كل الجهات."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-reach-d7d622cb.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-roll-sit-reach-up",
+   "joint": "kids_sit",
+   "name_ar": "القعدة على الرول ومدّ الإيدين لفوق",
+   "name_en": "Roll Sitting with Overhead Reach",
+   "steps_ar": [
+    "قعّد الطفل على الرول العلاجي (راكب عليه) ورجليه عالأرض.",
+    "امسكه من حوضه وثبّت الرول.",
+    "علّق لعبة أو امسكها فوق راسه، وخلّيه يرفع إيديه لفوق ليمسكها وظهره مفرود.",
+    "خلّيه ينزّل إيديه ويرتاح، وبعدين كرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-roll-sit-reach-up-b981cd68.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-floor-sit-release",
+   "joint": "kids_sit",
+   "name_ar": "القعدة بدون سند",
+   "name_en": "Independent Floor Sitting",
+   "steps_ar": [
+    "قعّد الطفل عالأرض قدّامك ورجليه لقدّام، وامسكه من خصره.",
+    "حط لعبة قدّامه عشان ينشغل فيها.",
+    "بعّد إيديك شوي شوي وخلّيه يحافظ على قعدته لحاله.",
+    "خلّي إيديك قريبة منه، وارجع امسكه إذا مال."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-floor-sit-release-30c99755.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-ball-bounce",
+   "joint": "kids_sit",
+   "name_ar": "الهزّ على الكرة",
+   "name_en": "Gentle Bouncing on a Ball",
+   "steps_ar": [
+    "قعّد الطفل على الكرة وامسكه من حوضه.",
+    "هزّه هزّات خفيفة لتحت ولفوق بإيقاع ثابت.",
+    "خلّيه يحافظ على ظهره وراسه مستقيمين وهو بنهز.",
+    "وقّف إذا انزعج الطفل أو تعب."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 30,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-ball-bounce-b11c81b4.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-bench-reach-down",
+   "joint": "kids_sit",
+   "name_ar": "مدّ الإيد للأرض من القعدة",
+   "name_en": "Sitting Reach to the Floor",
+   "steps_ar": [
+    "قعّد الطفل على كرسي صغير ورجليه مسطّحة عالأرض.",
+    "امسكه من حوضه، وحط لعبة عالأرض قدّام رجليه.",
+    "خلّيه ينزل يجيب اللعبة، وبعدين يرجع يقعد مستقيم.",
+    "بعّد اللعبة شوي شوي لما يصير أقوى."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-bench-reach-down-f760586e.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-stander",
+   "joint": "kids_stand",
+   "name_ar": "الوقوف بجهاز الوقوف",
+   "name_en": "Supported Standing in a Stander",
+   "steps_ar": [
+    "ثبّت الطفل بجهاز الوقوف بالأحزمة (الصدر، الحوض، الركب).",
+    "تأكد إن رجليه مسطّحة على القاعدة وركبه مفرودة.",
+    "حط ألعاب على الطاولة وخلّيه يلعب وهو واقف.",
+    "ابدأ بمدة قصيرة وزيدها شوي شوي حسب تعليمات المعالج."
+   ],
+   "defaults": {
+    "sets": 1,
+    "reps": 1,
+    "hold": 600,
+    "rest": 0,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-stander-fd4888b0.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-stand-reach-up",
+   "joint": "kids_stand",
+   "name_ar": "الوقوف على رؤوس الأصابع",
+   "name_en": "Standing Reach on Tiptoes",
+   "steps_ar": [
+    "وقّف الطفل وامسكه من حوضه.",
+    "امسك أو علّق لعبة أعلى من راسه شوي.",
+    "خلّيه يطلع على رؤوس أصابعه ويمدّ إيديه للعبة.",
+    "خلّيه ينزّل كعبه ببطء، وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-stand-reach-up-2db00084.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-sit-to-stand",
+   "joint": "kids_stand",
+   "name_ar": "القيام من القعدة",
+   "name_en": "Sit to Stand with Hand Support",
+   "steps_ar": [
+    "قعّد الطفل على كرسي صغير ورجليه عالأرض، وانت قدّامه ماسك إيديه.",
+    "خلّيه يميل لقدّام شوي.",
+    "ساعده يوقف على رجليه، وخلّيه يدفش بالأرض.",
+    "خلّيه يقعد ببطء، وقلّل مساعدتك مع الوقت."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-sit-to-stand-54b27a38.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-squat-to-stand",
+   "joint": "kids_stand",
+   "name_ar": "النزول والطلوع (القرفصاء)",
+   "name_en": "Squat to Stand",
+   "steps_ar": [
+    "وقّف الطفل وامسكه من حوضه، وحط لعبة عالأرض قدّامه.",
+    "خلّيه ينزل (يقرفص) يجيب اللعبة.",
+    "خلّيه يطلع يوقف مستقيم وهو ماسكها.",
+    "كرّر مع ألعاب مختلفة عشان يضل متحمس."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-squat-to-stand-5e1397bb.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-tummy-time-roll",
+   "joint": "kids_head",
+   "name_ar": "رفع الراس على البطن",
+   "name_en": "Tummy Time over a Roll",
+   "steps_ar": [
+    "مدّد الطفل على بطنه والرول (أو منشفة ملفوفة) تحت صدره، وكوعه عالأرض.",
+    "انزل لمستواه وامسك لعبة ملوّنة أو بتصوّت قدّام عيونه.",
+    "حرّك اللعبة لفوق شوي شوي عشان يرفع راسه ويتطلّع عليها.",
+    "خلّيه يرتاح كل شوي، وزيد المدة تدريجياً."
+   ],
+   "defaults": {
+    "sets": 3,
+    "reps": 1,
+    "hold": 60,
+    "rest": 30,
+    "perDay": 3,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-tummy-time-roll-5f8df1ae.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-pull-to-sit",
+   "joint": "kids_head",
+   "name_ar": "السحب للقعدة",
+   "name_en": "Pull to Sit",
+   "steps_ar": [
+    "مدّد الطفل على ظهره قدّامك وامسك إيديه أو ساعديه.",
+    "اسحبه بهدوء وببطء لحد ما يقعد.",
+    "راقب راسه: لازم يطلع مع جسمه وذقنه لصدره، مش يضل لورا.",
+    "رجّعه لورا ببطء. إذا راسه بضل لورا امسكه من كتافه بدل إيديه."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 5,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-pull-to-sit-5b5811dd.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-head-righting",
+   "joint": "kids_head",
+   "name_ar": "تعديل الراس بالقعدة",
+   "name_en": "Head Righting in Sitting",
+   "steps_ar": [
+    "قعّد الطفل قدّامك وامسكه من صدره.",
+    "ميّله لورا شوي ببطء، وخلّيه يرجّع راسه مستقيم.",
+    "وبعدين ميّله لقدّام شوي، وخلّيه يرفع راسه مستقيم.",
+    "ممكن كمان تميّله يمين وشمال. خلّي الحركة بطيئة وصغيرة."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 6,
+    "hold": 2,
+    "rest": 30,
+    "perDay": 2,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-head-righting-172c0ce2.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-roll-arm-support",
+   "joint": "kids_wb",
+   "name_ar": "الاستناد على الإيدين فوق الرول",
+   "name_en": "Arm Weight Bearing over a Roll",
+   "steps_ar": [
+    "مدّد الطفل على بطنه فوق الرول، وإيديه مفرودة عالأرض قدّامه.",
+    "امسكه من فخاده.",
+    "دحرج الرول لقدّام شوي عشان يحمّل وزنه على إيديه وهي مفرودة.",
+    "رجّعه ببطء. تأكد إن كفوفه مفتوحة ومسطّحة عالأرض."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 5,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-roll-arm-support-85c03b9a.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-quadruped-rock",
+   "joint": "kids_wb",
+   "name_ar": "وضعية الحبي والتمايل",
+   "name_en": "Quadruped Rocking",
+   "steps_ar": [
+    "خلّي الطفل على إيديه وركبه (وضعية الحبي)، وامسكه من حوضه.",
+    "ميّله لقدّام عشان يحمّل على إيديه.",
+    "ورجّعه لورا عشان يحمّل على ركبه.",
+    "حط لعبة قدّامه، ولما يقوى شجّعه يحبي لعندها."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 10,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-quadruped-rock-c300d763.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-tall-kneeling",
+   "joint": "kids_wb",
+   "name_ar": "الوقوف على الركب",
+   "name_en": "Tall Kneeling at a Table",
+   "steps_ar": [
+    "خلّي الطفل قاعد على كعابه قدّام طاولة صغيرة عليها ألعاب.",
+    "امسكه من حوضه.",
+    "خلّيه يطلع يوقف على ركبه وظهره وحوضه مستقيمين وهو بلعب.",
+    "ويرجع يقعد ببطء، وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 10,
+    "rest": 30,
+    "perDay": 1,
+    "side": "na"
+   },
+   "video": "assets/videos/kids-tall-kneeling-7404933e.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-standing-weight-shift",
+   "joint": "kids_wb",
+   "name_ar": "تحميل الوزن على رجل وحدة",
+   "name_en": "Standing Weight Shift onto One Leg",
+   "steps_ar": [
+    "وقّف الطفل ورجل قدّام ورجل ورا، وامسكه من حوضه.",
+    "حرّك حوضه لقدّام على الرجل الأمامية.",
+    "خلّيه يحمّل وزنه عليها شوي، وبعدين رجّعه للنص.",
+    "بدّل الرجلين وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 3,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-standing-weight-shift-8bd713f8.mp4",
+   "updated": 1796205228696
+  },
+  {
+   "id": "kids-step-up",
+   "joint": "kids_wb",
+   "name_ar": "طلوع الرجل على الدرجة",
+   "name_en": "Step Up onto a Low Step",
+   "steps_ar": [
+    "وقّف الطفل قدّام درجة واطية (كتاب سميك أو مكعّب) وامسكه من حوضه.",
+    "خلّيه يطلع رجل عالدرجة.",
+    "خلّيه يحمّل على الرجل الثانية شوي، وبعدين يرجّع رجله عالأرض.",
+    "بدّل الرجلين وكرّر."
+   ],
+   "defaults": {
+    "sets": 2,
+    "reps": 8,
+    "hold": 0,
+    "rest": 30,
+    "perDay": 1,
+    "side": "both"
+   },
+   "video": "assets/videos/kids-step-up-241f6c83.mp4",
+   "updated": 1796205228696
   }
  ],
- "_updated": "2026-12-01T14:27:16.977Z",
+ "_updated": "2026-12-02T09:54:01.000Z",
  "guides": [
   {
    "id": "g-ice",
